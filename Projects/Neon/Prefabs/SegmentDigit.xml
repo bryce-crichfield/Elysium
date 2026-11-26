@@ -1,0 +1,191 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <LayerComponent name="ui"/>
+            <NameComponent name="Digit"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+        <Entity id="1">
+            <LayerComponent name="ui"/>
+            <MaterialComponent padding="2" enabled="true">
+                <Layer material="Flat" enabled="true">
+                    <Uniform name="uColor" type="vec4" value="0.110000 0.040000 0.035000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegA"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="-24,0 -18,-6 18,-6 24,0 18,6 -18,6"/>
+            <TransformComponent x="0" y="-52"/>
+        </Entity>
+        <Entity id="51">
+            <LayerComponent name="glow"/>
+            <MaterialComponent padding="24" enabled="true">
+                <Layer material="Glow" enabled="true">
+                    <Uniform name="uRadius" type="float" value="9.000000"/>
+                    <Uniform name="uIntensity" type="float" value="0.000000"/>
+                    <Uniform name="uColor" type="vec4" value="1.000000 0.160000 0.040000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegAGlow"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="-24,0 -18,-6 18,-6 24,0 18,6 -18,6"/>
+            <TransformComponent x="0" y="-52"/>
+        </Entity>
+        <Entity id="2">
+            <LayerComponent name="ui"/>
+            <MaterialComponent padding="2" enabled="true">
+                <Layer material="Flat" enabled="true">
+                    <Uniform name="uColor" type="vec4" value="0.110000 0.040000 0.035000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegB"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="0,-24 6,-18 6,18 0,24 -6,18 -6,-18"/>
+            <TransformComponent x="27" y="-26"/>
+        </Entity>
+        <Entity id="52">
+            <LayerComponent name="glow"/>
+            <MaterialComponent padding="24" enabled="true">
+                <Layer material="Glow" enabled="true">
+                    <Uniform name="uRadius" type="float" value="9.000000"/>
+                    <Uniform name="uIntensity" type="float" value="0.000000"/>
+                    <Uniform name="uColor" type="vec4" value="1.000000 0.160000 0.040000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegBGlow"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="0,-24 6,-18 6,18 0,24 -6,18 -6,-18"/>
+            <TransformComponent x="27" y="-26"/>
+        </Entity>
+        <Entity id="3">
+            <LayerComponent name="ui"/>
+            <MaterialComponent padding="2" enabled="true">
+                <Layer material="Flat" enabled="true">
+                    <Uniform name="uColor" type="vec4" value="0.110000 0.040000 0.035000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegC"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="0,-24 6,-18 6,18 0,24 -6,18 -6,-18"/>
+            <TransformComponent x="27" y="26"/>
+        </Entity>
+        <Entity id="53">
+            <LayerComponent name="glow"/>
+            <MaterialComponent padding="24" enabled="true">
+                <Layer material="Glow" enabled="true">
+                    <Uniform name="uRadius" type="float" value="9.000000"/>
+                    <Uniform name="uIntensity" type="float" value="0.000000"/>
+                    <Uniform name="uColor" type="vec4" value="1.000000 0.160000 0.040000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegCGlow"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="0,-24 6,-18 6,18 0,24 -6,18 -6,-18"/>
+            <TransformComponent x="27" y="26"/>
+        </Entity>
+        <Entity id="4">
+            <LayerComponent name="ui"/>
+            <MaterialComponent padding="2" enabled="true">
+                <Layer material="Flat" enabled="true">
+                    <Uniform name="uColor" type="vec4" value="0.110000 0.040000 0.035000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegD"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="-24,0 -18,-6 18,-6 24,0 18,6 -18,6"/>
+            <TransformComponent x="0" y="52"/>
+        </Entity>
+        <Entity id="54">
+            <LayerComponent name="glow"/>
+            <MaterialComponent padding="24" enabled="true">
+                <Layer material="Glow" enabled="true">
+                    <Uniform name="uRadius" type="float" value="9.000000"/>
+                    <Uniform name="uIntensity" type="float" value="0.000000"/>
+                    <Uniform name="uColor" type="vec4" value="1.000000 0.160000 0.040000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegDGlow"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="-24,0 -18,-6 18,-6 24,0 18,6 -18,6"/>
+            <TransformComponent x="0" y="52"/>
+        </Entity>
+        <Entity id="5">
+            <LayerComponent name="ui"/>
+            <MaterialComponent padding="2" enabled="true">
+                <Layer material="Flat" enabled="true">
+                    <Uniform name="uColor" type="vec4" value="0.110000 0.040000 0.035000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegE"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="0,-24 6,-18 6,18 0,24 -6,18 -6,-18"/>
+            <TransformComponent x="-27" y="26"/>
+        </Entity>
+        <Entity id="55">
+            <LayerComponent name="glow"/>
+            <MaterialComponent padding="24" enabled="true">
+                <Layer material="Glow" enabled="true">
+                    <Uniform name="uRadius" type="float" value="9.000000"/>
+                    <Uniform name="uIntensity" type="float" value="0.000000"/>
+                    <Uniform name="uColor" type="vec4" value="1.000000 0.160000 0.040000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegEGlow"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="0,-24 6,-18 6,18 0,24 -6,18 -6,-18"/>
+            <TransformComponent x="-27" y="26"/>
+        </Entity>
+        <Entity id="6">
+            <LayerComponent name="ui"/>
+            <MaterialComponent padding="2" enabled="true">
+                <Layer material="Flat" enabled="true">
+                    <Uniform name="uColor" type="vec4" value="0.110000 0.040000 0.035000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegF"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="0,-24 6,-18 6,18 0,24 -6,18 -6,-18"/>
+            <TransformComponent x="-27" y="-26"/>
+        </Entity>
+        <Entity id="56">
+            <LayerComponent name="glow"/>
+            <MaterialComponent padding="24" enabled="true">
+                <Layer material="Glow" enabled="true">
+                    <Uniform name="uRadius" type="float" value="9.000000"/>
+                    <Uniform name="uIntensity" type="float" value="0.000000"/>
+                    <Uniform name="uColor" type="vec4" value="1.000000 0.160000 0.040000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegFGlow"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="0,-24 6,-18 6,18 0,24 -6,18 -6,-18"/>
+            <TransformComponent x="-27" y="-26"/>
+        </Entity>
+        <Entity id="7">
+            <LayerComponent name="ui"/>
+            <MaterialComponent padding="2" enabled="true">
+                <Layer material="Flat" enabled="true">
+                    <Uniform name="uColor" type="vec4" value="0.110000 0.040000 0.035000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegG"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="-24,0 -18,-6 18,-6 24,0 18,6 -18,6"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+        <Entity id="57">
+            <LayerComponent name="glow"/>
+            <MaterialComponent padding="24" enabled="true">
+                <Layer material="Glow" enabled="true">
+                    <Uniform name="uRadius" type="float" value="9.000000"/>
+                    <Uniform name="uIntensity" type="float" value="0.000000"/>
+                    <Uniform name="uColor" type="vec4" value="1.000000 0.160000 0.040000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="SegGGlow"/>
+            <ParentComponent target="0"/>
+            <PolygonComponent points="-24,0 -18,-6 18,-6 24,0 18,6 -18,6"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>
