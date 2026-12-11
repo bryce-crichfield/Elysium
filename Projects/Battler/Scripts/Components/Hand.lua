@@ -218,6 +218,8 @@ function Hand:Update(entity, dt)
                 slot.s = Widgets.Ease(slot.s, ts, 16, dt)
                 local ct = GetComponent(slot.entity, "Transform")
                 if ct then ct.localX, ct.localY, ct.localScaleX, ct.localScaleY = slot.x, slot.y, slot.s, slot.s end
+                local layer = GetComponent(slot.entity, "Layer")
+                if layer then layer.drawOrder = i end  -- each card paints whole, left under right
 
                 view.card = cards[i]
                 view.faceUp = info.faceUp

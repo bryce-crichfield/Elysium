@@ -13,6 +13,7 @@ namespace Elysium {
         c.hideInFog = el->BoolAttribute("hideInFog", c.hideInFog);
         c.flat = el->BoolAttribute("flat", c.flat);
         c.opacity = el->FloatAttribute("opacity", c.opacity);
+        c.drawOrder = el->IntAttribute("drawOrder", c.drawOrder);
     }
 
     void LayerComponent::SaveXml(const LayerComponent& c, XMLBuilder& builder) {
@@ -22,6 +23,7 @@ namespace Elysium {
         if (c.hideInFog) b.SetAttribute("hideInFog", true);
         if (c.flat) b.SetAttribute("flat", true);
         if (c.opacity != 1.0f) b.SetAttribute("opacity", c.opacity);
+        if (c.drawOrder != 0) b.SetAttribute("drawOrder", c.drawOrder);
     }
 
     FieldList LayerComponent::Fields() {
@@ -31,6 +33,7 @@ namespace Elysium {
             Field("Hide in Fog", &LayerComponent::hideInFog, "hideInFog"),
             Field("Lie Flat", &LayerComponent::flat, "flat"),
             Field("Opacity", &LayerComponent::opacity, "opacity").Range(0.0f, 1.0f),
+            Field("Draw Order", &LayerComponent::drawOrder, "drawOrder"),
         };
     }
 
@@ -41,6 +44,7 @@ namespace Elysium {
         ut["inFog"]     = &LayerComponent::inFog;
         ut["flat"]      = &LayerComponent::flat;
         ut["opacity"]   = &LayerComponent::opacity;
+        ut["drawOrder"] = &LayerComponent::drawOrder;
     }
 
     void LayerComponent::SetFromLua(LayerComponent& c, sol::object v) {

@@ -110,6 +110,10 @@ public:
 
     void Build(World& world, Scene& scene, const std::vector<DrawCommand>& drawCommands, const CameraView& view);
 
+    // Queue order: layer, then draw order, then the options' keys, then collection order.
+    static bool PaintsBefore(const RenderRecord& a, const RenderRecord& b, const SortOptions& options);
+    static int InheritedDrawOrder(const World& world, Entity entity);
+
     const std::vector<SceneLayer>& GetLayers() const { return layers_; }
     const std::vector<RenderRecord>& GetQueue() const { return queue_; }
 
