@@ -1,6 +1,7 @@
 #include <emscripten.h>
 #include <memory>
 #include "Core/Common.h"
+#include "Core/Log.h"
 #include "Core/Path.h"
 #include "Core/Project.h"
 #include "Interfaces/ISceneService.h"
@@ -51,6 +52,10 @@ void Frame() {
 int main() {
     ProjectConfig project;
     if (!ProjectConfig::FromXML(ELYSIUM_WEB_PROJECT, project)) {
+        return -1;
+    }
+    if (project.scriptLanguage != ScriptLanguage::Lua) {
+        LOG_ERROR("Main", "The Web build only runs Lua projects");
         return -1;
     }
     Path::SetAssetsRoot(project.rootDir);

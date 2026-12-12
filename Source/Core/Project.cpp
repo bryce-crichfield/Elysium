@@ -5,6 +5,12 @@
 
 namespace Elysium {
 
+std::optional<ScriptLanguage> ParseScriptLanguage(const std::string& name) {
+    if (name == "Lua") return ScriptLanguage::Lua;
+    if (name == "CSharp") return ScriptLanguage::CSharp;
+    return std::nullopt;
+}
+
 bool ProjectConfig::FromXML(const std::string& projectXmlPath, ProjectConfig& out) {
     tinyxml2::XMLDocument doc;
 
@@ -33,6 +39,16 @@ bool ProjectConfig::FromXML(const std::string& projectXmlPath, ProjectConfig& ou
 
     if (tinyxml2::XMLElement* loading = root->FirstChildElement("LoadingScene")) {
         out.loadingScene = loading->GetText() ? loading->GetText() : "";
+    }
+
+    if (tinyxml2::XMLElement* language = root->FirstChildElement("ScriptLanguage")) {
+        const std::string name = language->GetText() ? language->GetText() : "";
+        auto parsed = ParseScriptLanguage(name);
+        if (!parsed) {
+            LOG_ERRORF("Project", "Unknown <ScriptLanguage> '%s' in %s (expected Lua or CSharp)", name.c_str(), projectXmlPath.c_str());
+            return false;
+        }
+        out.scriptLanguage = *parsed;
     }
 
     if (tinyxml2::XMLElement* config = root->FirstChildElement("Config")) {

@@ -1,4 +1,5 @@
 #include "Core/ScriptModule.h"
+#include "Core/Event.h"
 
 #include <algorithm>
 #include <cmath>
@@ -92,6 +93,44 @@ World* ScriptModule::GetActiveWorld() const {
     // Scripts run outside ScriptSystem (the editor's Lua filter) act on the top scene.
     auto* scene = TopScene(services_);
     return scene ? scene->GetWorld() : nullptr;
+}
+
+std::optional<ScriptEvent> ScriptModule::DescribeEvent(const Event& event) {
+    ScriptEvent out;
+    auto at = [&](Vector2 position) {
+        out.x = position.x;
+        out.y = position.y;
+        Vector2 world = ScreenToWorld(position);
+        out.wx = world.x;
+        out.wy = world.y;
+    };
+    if (auto* e = event.As<KeyPressedEvent>()) {
+        out.type = ScriptEventType::KeyPressed;
+        out.key = e->GetKey();
+    } else if (auto* e = event.As<KeyReleasedEvent>()) {
+        out.type = ScriptEventType::KeyReleased;
+        out.key = e->GetKey();
+    } else if (auto* e = event.As<MouseButtonPressedEvent>()) {
+        out.type = ScriptEventType::MouseButtonPressed;
+        out.button = e->GetButton();
+        at(e->GetPosition());
+    } else if (auto* e = event.As<MouseButtonReleasedEvent>()) {
+        out.type = ScriptEventType::MouseButtonReleased;
+        out.button = e->GetButton();
+        at(e->GetPosition());
+    } else if (auto* e = event.As<MouseMovedEvent>()) {
+        out.type = ScriptEventType::MouseMoved;
+        at(e->GetPosition());
+        out.dx = e->GetDelta().x;
+        out.dy = e->GetDelta().y;
+    } else if (auto* e = event.As<MouseWheelEvent>()) {
+        out.type = ScriptEventType::MouseWheel;
+        out.wheel = e->GetWheelMove();
+        at(e->GetPosition());
+    } else {
+        return std::nullopt;
+    }
+    return out;
 }
 
 void ScriptModule::Log(const std::string& message) {

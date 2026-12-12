@@ -95,6 +95,9 @@ namespace Elysium {
             const char* tag = name;
             if constexpr (requires { T::XmlTag(); }) tag = T::XmlTag();
             types_.emplace(name, std::type_index(typeid(T)));
+            getters_[name] = [](World& w, Entity e) -> void* {
+                return w.HasComponent<T>(e) ? &w.GetComponent<T>(e) : nullptr;
+            };
 
             // Typed fields, by display name and by XML tag (what prefab parameters name).
             if constexpr (Reflected<T>) {
@@ -267,6 +270,13 @@ namespace Elysium {
             return it == xmlTagByName_.end() ? none : it->second;
         }
 
+        // `entity`'s component named `name` (T::Name()), for FieldInfo::address; null when the
+        // entity has none or no component has that name.
+        void* GetComponent(const std::string& name, World& world, Entity entity) const {
+            auto it = getters_.find(name);
+            return it == getters_.end() ? nullptr : it->second(world, entity);
+        }
+
         // A component's typed fields, by display name or XML tag; null if it has none.
         const FieldList* GetFields(const std::string& component) const {
             auto it = fields_.find(component);
@@ -300,6 +310,7 @@ namespace Elysium {
         std::unordered_map<std::string, XmlLoaderFunc> xmlLoaders_;
         std::map<std::string, XmlSaverFunc> xmlSavers_;
         std::map<std::string, std::type_index> types_;
+        std::unordered_map<std::string, std::function<void*(World&, Entity)>> getters_;
         std::unordered_map<std::string, PrefabFieldSupport> prefabFieldSupport_;
         std::unordered_map<std::string, XmlComponentOps> xmlComponentOps_;
         std::unordered_map<std::string, std::string> xmlTagByName_;

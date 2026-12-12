@@ -10,7 +10,7 @@ const std::vector<AssetKindFolder>& AssetKindFolders() {
     static const std::vector<AssetKindFolder> folders = {
         {"Scenes", AssetKind::Scene, {".xml"}},
         {"Prefabs", AssetKind::Prefab, {".xml"}},
-        {"Scripts", AssetKind::Script, {".lua"}},
+        {"Scripts", AssetKind::Script, {".lua", ".cs"}},
         {"Sounds", AssetKind::Sound, {".wav", ".mp3", ".ogg", ".flac"}},
         {"Sprites", AssetKind::Sprite, {".xml"}},
         {"Textures", AssetKind::Texture, {".png", ".jpg", ".jpeg"}},

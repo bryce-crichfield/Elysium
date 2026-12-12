@@ -1,0 +1,31 @@
+<Scene>
+    <Systems>
+        <System type="ScriptSystem"/>
+        <System type="TransformSystem"/>
+        <System type="RenderSystem"/>
+    </Systems>
+    <SceneConfiguration width="640" height="480">
+        <SceneLayer name="default" z="0" space="Screen2D" layerBlend="Normal" compositeBlend="Normal" isComposited="false" isVisible="true" opacity="1"/>
+    </SceneConfiguration>
+    <Entities>
+        <Entity name="CAMERA">
+            <NameComponent name="CAMERA"/>
+            <TransformComponent x="0" y="0"/>
+            <CameraComponent/>
+        </Entity>
+        <Entity name="Ball">
+            <NameComponent name="Ball"/>
+            <CircleComponent radius="24"/>
+            <LayerComponent name="default"/>
+            <MaterialComponent padding="0" enabled="true">
+                <Layer material="Flat" enabled="true">
+                    <Uniform name="uColor" type="vec4" value="1.000000 0.549000 0.165000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <ScriptComponent>
+                <Script name="Scripts/Ball.cs"/>
+            </ScriptComponent>
+            <TransformComponent x="320" y="240"/>
+        </Entity>
+    </Entities>
+</Scene>

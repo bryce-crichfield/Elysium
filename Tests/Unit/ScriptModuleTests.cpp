@@ -4,6 +4,8 @@
 #include <vector>
 #include "Core/Components/NameComponent.h"
 #include "Core/Components/TransformComponent.h"
+#include "Core/Event.h"
+#include "Core/Input.h"
 #include "Core/Network.h"
 #include "Core/ScriptModule.h"
 #include "Fakes/FakeNetworkService.h"
@@ -120,4 +122,44 @@ TEST_CASE("ScriptModule NetSend wraps the text in a ScriptMessage packet") {
     REQUIRE(bytes.size() == PacketHeader::SIZE + 8);
     CHECK(bytes[0] == static_cast<uint8_t>(PacketType::ScriptMessage));
     CHECK(std::string(bytes.begin() + PacketHeader::SIZE, bytes.end()) == "move 3 4");
+}
+
+TEST_CASE("ScriptModule describes input events as plain data for scripts") {
+    ModuleFixture f;
+
+    SUBCASE("keys") {
+        KeyPressedEvent pressed(static_cast<int>(Key::A));
+        auto e = f.module.DescribeEvent(pressed);
+        REQUIRE(e);
+        CHECK(e->type == ScriptEventType::KeyPressed);
+        CHECK(e->key == static_cast<int>(Key::A));
+
+        KeyReleasedEvent released(static_cast<int>(Key::Space));
+        CHECK(f.module.DescribeEvent(released)->type == ScriptEventType::KeyReleased);
+    }
+    SUBCASE("mouse, in screen and (without a camera, the same) world coordinates") {
+        MouseMovedEvent moved({10.0f, 20.0f}, {1.0f, 2.0f});
+        auto e = f.module.DescribeEvent(moved);
+        REQUIRE(e);
+        CHECK(e->type == ScriptEventType::MouseMoved);
+        CHECK(e->x == 10.0f);
+        CHECK(e->y == 20.0f);
+        CHECK(e->dx == 1.0f);
+        CHECK(e->dy == 2.0f);
+        CHECK(e->wx == 10.0f);
+        CHECK(e->wy == 20.0f);
+
+        MouseButtonPressedEvent button(static_cast<int>(MouseButton::Right), {5.0f, 6.0f});
+        auto b = f.module.DescribeEvent(button);
+        REQUIRE(b);
+        CHECK(b->type == ScriptEventType::MouseButtonPressed);
+        CHECK(b->button == static_cast<int>(MouseButton::Right));
+
+        MouseWheelEvent wheel(-1.5f, {0.0f, 0.0f});
+        CHECK(f.module.DescribeEvent(wheel)->wheel == -1.5f);
+    }
+    SUBCASE("events scripts don't see") {
+        MouseEnterEvent enter;
+        CHECK_FALSE(f.module.DescribeEvent(enter).has_value());
+    }
 }

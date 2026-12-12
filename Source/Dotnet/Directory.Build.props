@@ -1,0 +1,8 @@
+<Project>
+  <!-- Keeps Elysium.csproj's bin/ and obj/ out of the source tree. These must be set before the
+       SDK's props import, which is why they live here and not in the project file. -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../Build/Dotnet/Elysium/obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../../Build/Dotnet/Elysium/bin/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

@@ -1,5 +1,7 @@
+#include <filesystem>
 #include "Core/CommandLine.h"
 #include "Core/Common.h"
+#include "Core/Log.h"
 #include "Core/Path.h"
 #include "Core/Project.h"
 #include "Editor/EditorApplication.h"
@@ -7,13 +9,16 @@
 #include "Runtime/Application.h"
 #include "Runtime/ApplicationService.h"
 #include "Services/Services.h"
+#ifdef ELYSIUM_DOTNET
+#include "Services/Dotnet/DotnetScriptService.h"
+#endif
 
 namespace {
 
 using namespace Elysium;
 using namespace Elysium::Services;
 
-void RegisterServices(Application& app) {
+bool RegisterServices(Application& app, const ProjectConfig& project) {
     ServiceLocator& services = app.GetServiceLocator();
     services.Register<ApplicationService, IApplicationService>(std::make_unique<ApplicationService>(services, app));
     services.Register<LogService, ILogService>(std::make_unique<LogService>(services));
@@ -24,7 +29,21 @@ void RegisterServices(Application& app) {
     services.Register<AssetService, IAssetService>(std::make_unique<AssetService>(services));
     services.Register<AudioService, IAudioService>(std::make_unique<AudioService>(services));
     services.Register<SceneService, ISceneService>(std::make_unique<SceneService>(services));
-    services.Register<ScriptService, IScriptService>(std::make_unique<ScriptService>(services));
+    switch (project.scriptLanguage) {
+        case ScriptLanguage::Lua:
+            services.Register<ScriptService, IScriptService>(std::make_unique<ScriptService>(services));
+            return true;
+        case ScriptLanguage::CSharp:
+#ifdef ELYSIUM_DOTNET
+            services.Register<DotnetScriptService, IScriptService>(std::make_unique<DotnetScriptService>(
+                services, std::filesystem::path(project.rootDir).parent_path().filename().string()));
+            return true;
+#else
+            LOG_ERROR("Main", "This project scripts in C#, but the engine was built without a .NET SDK");
+            return false;
+#endif
+    }
+    return false;
 }
 
 // One run of the app on one project; `next` is set when the app asked to switch projects.
@@ -37,7 +56,9 @@ bool RunProject(const std::string& projectPath, bool editor, std::optional<std::
     Elysium::Path::SetAssetsRoot(project.rootDir);
 
     Elysium::Application app;
-    RegisterServices(app);
+    if (!RegisterServices(app, project)) {
+        return false;
+    }
     if (!app.Initialize(project.configPath)) {
         return false;
     }

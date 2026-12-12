@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <deque>
 #include <memory>
 #include <optional>
@@ -15,6 +16,8 @@
 
 namespace Elysium {
 
+class Event;
+
 namespace Services {
 struct LoadingState;
 }
@@ -23,6 +26,21 @@ struct LoadingState;
 struct NetScriptEvent {
     std::string type;  // "connected" | "disconnected" | "stopped" | "message"
     std::string data;
+};
+
+// An input event as scripts see it. Plain data (it crosses to C# as is: Source/Dotnet/Events.cs
+// mirrors it), with only the fields its type uses set. Mouse positions are game screen pixels,
+// w* the same point on the ground under the active camera.
+enum class ScriptEventType : int32_t { KeyPressed, KeyReleased, MouseButtonPressed, MouseButtonReleased, MouseMoved, MouseWheel };
+
+struct ScriptEvent {
+    ScriptEventType type = ScriptEventType::KeyPressed;
+    int32_t key = 0;
+    int32_t button = 0;
+    float x = 0, y = 0;
+    float wx = 0, wy = 0;
+    float dx = 0, dy = 0;
+    float wheel = 0;
 };
 
 // The engine as scripts see it: every function a script runtime exposes, in plain C++ types.
@@ -43,6 +61,9 @@ class ScriptModule {
     World* GetActiveWorld() const;
     void SetMousePosition(Vector2 position) { mousePosition_ = position; }
     Vector2 GetMousePosition() const { return mousePosition_; }
+
+    // `event` as scripts see it; nothing for the events they don't get (mouse enter/exit).
+    std::optional<ScriptEvent> DescribeEvent(const Event& event);
 
     void Log(const std::string& message);
     int Random(int min, int max);
