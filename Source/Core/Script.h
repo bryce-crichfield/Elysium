@@ -1,8 +1,10 @@
 #pragma once
 
 #include <sol/forward.hpp>
+#include <optional>
 #include <string>
 #include "Core/Path.h"
+#include "Core/Value.h"
 
 namespace Elysium {
     struct Script {
@@ -27,4 +29,11 @@ namespace Elysium {
         { T::SetFromLua(c, v) } -> std::same_as<void>;
     };
 
+    // Lua -> Value. Numbers become floats; colors (a Color, a "#RRGGBBAA" string, or an
+    // {r,g,b,a} table in 0..255) become vec4 in 0..1; {x,y[,z[,w]]} tables become vecN.
+    std::optional<Value> ValueFromLua(const sol::object& v);
+
+    // Value -> Lua. vec4 comes back as a Color (0..255): nearly every vec4 is a color, and it
+    // round-trips through ValueFromLua.
+    sol::object ValueToLua(sol::state_view lua, const Value& value);
 }

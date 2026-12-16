@@ -11,7 +11,7 @@
 namespace Elysium::Tests {
 
 // Records load requests and never loads anything: components queue preloads in LoadXml, and
-// a test only cares that they asked.
+// a test only cares that they asked. A test that needs an asset loaded puts it in with Put.
 class FakeAssetService : public Services::IAssetService {
    public:
     void Initialize() override {}
@@ -20,12 +20,21 @@ class FakeAssetService : public Services::IAssetService {
 
     Future<IAsset*> ReloadAsset(IAsset*) override { return {}; }
     void FinalizeAssets() override {}
-    bool IsAssetLoaded(Path) const override { return false; }
-    bool IsLoading() const override { return false; }
-    IAsset* GetAsset(Path) override { return nullptr; }
+    bool IsAssetLoaded(Path path) const override { return assets_.count(path) > 0; }
+    bool IsLoading() const override { return loading; }
+    IAsset* GetAsset(Path path) override {
+        auto it = assets_.find(path);
+        return it == assets_.end() ? nullptr : it->second.get();
+    }
     const std::unordered_map<Path, std::unique_ptr<IAsset>>& GetAllAssets() const override { return assets_; }
 
+    void Put(std::unique_ptr<IAsset> asset) {
+        Path path = asset->GetPath();
+        assets_[path] = std::move(asset);
+    }
+
     std::vector<std::string> requested;
+    bool loading = false;  // what IsLoading reports
 
    protected:
     Future<IAsset*> LoadAssetRaw(Path path, std::function<std::unique_ptr<IAsset>(Path)>) override {

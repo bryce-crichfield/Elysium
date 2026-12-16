@@ -30,3 +30,4 @@
 #include "Core/Components/PolygonComponent.h"
 #include "Core/Components/TeamComponent.h"
 #include "Core/Components/SoundComponent.h"
+#include "Core/Components/TimelineComponent.h"

@@ -6,6 +6,7 @@
 #include <vector>
 #include "Editor/Commands/EditorCommand.h"
 #include "Core/Entity.h"
+#include "Core/Timeline.h"
 
 namespace Elysium {
 
@@ -55,6 +56,24 @@ class ComponentEditCommand : public EditorCommand {
     std::string component_;
     std::string before_;
     std::string after_;
+    std::string label_;
+};
+
+// The active timeline tab's timeline (EditorDocument::timeline), changed: before and after,
+// whole. Timelines are small, and a whole copy covers every kind of edit with one command.
+class TimelineEditCommand : public EditorCommand {
+   public:
+    TimelineEditCommand(Timeline before, Timeline after, std::string label);
+
+    void Do(CommandContext& context) override;
+    void Undo(CommandContext& context) override;
+    const char* Label() const override { return label_.c_str(); }
+    // Absorbs a later edit, keeping this one's starting timeline: a recorded drag is one step.
+    bool MergeWith(const EditorCommand& newer) override;
+
+   private:
+    Timeline before_;
+    Timeline after_;
     std::string label_;
 };
 

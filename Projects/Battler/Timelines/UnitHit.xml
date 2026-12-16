@@ -1,0 +1,8 @@
+<!-- A unit taking a hit: its model flashes white and fades back. Units.lua does the knockback and
+     shake, which ride on the unit's live position. -->
+<Timeline prefab="Prefabs/Character.xml">
+    <Track component="Model" field="emissive">
+        <Key time="0" value="1 1 1 1" ease="Out" />
+        <Key time="0.18" value="0 0 0 1" />
+    </Track>
+</Timeline>

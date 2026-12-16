@@ -16,6 +16,7 @@
 #include "Core/Math/MathTypes.h"
 #include "Core/Prefab.h"
 #include "Core/ServiceLocator.h"
+#include "Core/Timeline.h"
 #include "Core/World.h"  // IWorldListener; needs Entity.h and Event.h ahead of it
 #include "Editor/Commands/CommandHistory.h"
 #include "Editor/Commands/EditorCommand.h"
@@ -58,6 +59,15 @@ struct EditorDocument {
     // Prefab only:
     std::unordered_map<Entity, int> localIds;     // entity -> <Entity id> in the file
     std::vector<PrefabParameter> parameters;
+    // Timeline only: the tab's own copy, which it edits and saves; the loaded asset the game
+    // plays is only refreshed on save. The world holds just the subject (Timeline::prefab),
+    // spawned to preview it on, and none of it is saved. previewValues are parameters set in
+    // the Timeline tab; the rest take their defaults.
+    std::unique_ptr<Timeline> timeline;
+    Entity subject = INVALID_ENTITY;
+    float playhead = 0.0f;  // seconds into the timeline
+    bool playing = false;
+    TimelineValues previewValues;
 
     // Undo/redo for this tab, so each open scene has its own history and closing the tab
     // discards it. Scenes and prefabs only; a content pane has nothing to undo through here.
@@ -73,6 +83,7 @@ struct EditorDocument {
 
     bool IsPrefab() const { return kind == AssetKind::Prefab; }
     bool IsScene() const { return kind == AssetKind::Scene; }
+    bool IsTimeline() const { return kind == AssetKind::Timeline; }
     // Scenes and prefabs: the Hierarchy and Inspector work on this document's entities.
     bool HasWorld() const { return scene != nullptr; }
 };
@@ -236,6 +247,7 @@ class EditorApplication : public IEditor {
     // Opens Scenes/<sceneName>.xml (ScenePath).
     void OpenScene(const std::string& sceneName);
     void OpenPrefab(const std::string& fullPath);
+    void OpenTimeline(const std::string& fullPath);
     const std::vector<std::unique_ptr<EditorDocument>>& GetDocuments() const { return documents_; }
     int GetActiveDocument() const { return activeDocument_; }
     void SetActiveDocument(int index);
@@ -326,10 +338,15 @@ class EditorApplication : public IEditor {
     // one of `layers`, trying open scenes, then the entry scene, then the rest on disk. Without
     // a match, the first of those.
     const Scene* HostScene(const std::unordered_set<std::string>& layers = {});
+    // Gives a document's scene a host scene's layers and systems, drawn plain, so the entities
+    // spawned into it render as they would in the game. `fullPath` names it in warnings.
+    void BorrowHostSetup(Scene& scene, const std::string& fullPath);
     const Scene* DiskHost(const std::string& fullPath);
     // The active prefab document's root entity, if it has one.
     Entity PrefabRoot() const;
     bool SavePrefabDocument(EditorDocument& doc);
+    // Writes the tab's timeline to `fullPath` and reloads the asset there, so play sees it.
+    bool SaveTimelineDocument(EditorDocument& doc, const std::string& fullPath);
     Entity DuplicateSubtree(World& world, Entity entity, Entity newParent);
     // Directory of the file the active tab saves to, for relative prefab paths.
     std::string ActiveOwnerDir() const;

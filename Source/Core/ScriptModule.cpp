@@ -12,6 +12,7 @@
 #include "Core/Prefab.h"
 #include "Core/RenderContext.h"
 #include "Core/Scene.h"
+#include "Core/Components/TimelineComponent.h"
 #include "Core/Systems/CollisionSystem.h"
 #include "Core/Systems/MovementSystem.h"
 #include "Core/Systems/RenderSystem.h"
@@ -465,6 +466,30 @@ std::vector<NetScriptEvent> ScriptModule::NetPoll() {
     std::vector<NetScriptEvent> events(netInbox_.begin(), netInbox_.end());
     netInbox_.clear();
     return events;
+}
+
+int ScriptModule::TimelinePlay(Entity entity, const std::string& timeline, TimelineValues parameters) {
+    auto* world = GetActiveWorld();
+    if (!world) return 0;
+    if (!world->HasComponent<TimelineComponent>(entity)) world->AddComponent(entity, TimelineComponent());
+    return world->GetComponent<TimelineComponent>(entity).Play(timeline, std::move(parameters));
+}
+
+bool ScriptModule::TimelineDone(Entity entity, int id) {
+    auto* world = GetActiveWorld();
+    return !world || !world->HasComponent<TimelineComponent>(entity) ||
+           world->GetComponent<TimelineComponent>(entity).Done(id);
+}
+
+bool ScriptModule::TimelineFired(Entity entity, int id, const std::string& event) {
+    auto* world = GetActiveWorld();
+    return !world || !world->HasComponent<TimelineComponent>(entity) ||
+           world->GetComponent<TimelineComponent>(entity).Fired(id, event);
+}
+
+void ScriptModule::TimelineStop(Entity entity, int id) {
+    auto* world = GetActiveWorld();
+    if (world && world->HasComponent<TimelineComponent>(entity)) world->GetComponent<TimelineComponent>(entity).Stop(id);
 }
 
 }  // namespace Elysium
