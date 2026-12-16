@@ -133,8 +133,7 @@ class ScriptModule {
     float GetChannelVolume(Services::ChannelId channel);
     void LoadTexture(const std::string& path);
 
-    // Timelines: queued on an entity (TimelineComponent), played in turn by TimelineSystem.
-    // Ids are per entity. A stopped or finished timeline is done and has fired every event.
+    // Timelines. Ids are per entity.
     int TimelinePlay(Entity entity, const std::string& timeline, TimelineValues parameters);
     bool TimelineDone(Entity entity, int id);
     bool TimelineFired(Entity entity, int id, const std::string& event);

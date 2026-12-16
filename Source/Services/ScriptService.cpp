@@ -458,11 +458,8 @@ void ScriptService::BindEntityAPI() {
     // be pointed at it (layer.texture = path); a no-op once it's loaded or loading.
     lua.set_function("LoadTexture", [&m](const std::string& path) { m.LoadTexture(path); });
 
-    // Timelines (Timelines/*.xml), queued on an entity and played in turn:
-    //   local id = TimelinePlay(entity, "Timelines/CardCast.xml", { StartX = 10 })
-    //   TimelineFired(entity, id, "Released")  -- passed that event (or done)
-    //   TimelineDone(entity, id)               -- finished, stopped, or couldn't play
-    //   TimelineStop(entity, id)
+    // local id = TimelinePlay(entity, "Timelines/CardCast.xml", { StartX = 10 })
+    // TimelineFired(entity, id, "Released"), TimelineDone(entity, id), TimelineStop(entity, id)
     lua.set_function("TimelinePlay", [&m](Entity entity, const std::string& timeline, sol::optional<sol::table> parameters) {
         TimelineValues values;
         if (parameters) {

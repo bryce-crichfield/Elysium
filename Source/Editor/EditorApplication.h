@@ -59,13 +59,11 @@ struct EditorDocument {
     // Prefab only:
     std::unordered_map<Entity, int> localIds;     // entity -> <Entity id> in the file
     std::vector<PrefabParameter> parameters;
-    // Timeline only: the tab's own copy, which it edits and saves; the loaded asset the game
-    // plays is only refreshed on save. The world holds just the subject (Timeline::prefab),
-    // spawned to preview it on, and none of it is saved. previewValues are parameters set in
-    // the Timeline tab; the rest take their defaults.
+    // Timeline only. The tab edits its own copy; the loaded asset is refreshed on save. The world
+    // holds the preview subject and is never saved.
     std::unique_ptr<Timeline> timeline;
     Entity subject = INVALID_ENTITY;
-    float playhead = 0.0f;  // seconds into the timeline
+    float playhead = 0.0f;
     bool playing = false;
     TimelineValues previewValues;
 
@@ -338,14 +336,11 @@ class EditorApplication : public IEditor {
     // one of `layers`, trying open scenes, then the entry scene, then the rest on disk. Without
     // a match, the first of those.
     const Scene* HostScene(const std::unordered_set<std::string>& layers = {});
-    // Gives a document's scene a host scene's layers and systems, drawn plain, so the entities
-    // spawned into it render as they would in the game. `fullPath` names it in warnings.
     void BorrowHostSetup(Scene& scene, const std::string& fullPath);
     const Scene* DiskHost(const std::string& fullPath);
     // The active prefab document's root entity, if it has one.
     Entity PrefabRoot() const;
     bool SavePrefabDocument(EditorDocument& doc);
-    // Writes the tab's timeline to `fullPath` and reloads the asset there, so play sees it.
     bool SaveTimelineDocument(EditorDocument& doc, const std::string& fullPath);
     Entity DuplicateSubtree(World& world, Entity entity, Entity newParent);
     // Directory of the file the active tab saves to, for relative prefab paths.

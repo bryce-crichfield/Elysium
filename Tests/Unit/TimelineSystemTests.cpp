@@ -15,8 +15,6 @@ using namespace Elysium;
 
 namespace {
 
-// A world with every component registered, a TimelineSystem over it, and fake assets the
-// test puts its timelines in.
 struct TimelineFixture {
     Tests::FakeServices services;
     World world;
@@ -43,7 +41,8 @@ struct TimelineFixture {
     }
 
     int Play(const std::string& path, TimelineValues parameters = {}) {
-        if (!world.HasComponent<TimelineComponent>(root)) world.AddComponent(root, TimelineComponent());
+        if (!world.HasComponent<TimelineComponent>(root))
+            world.AddComponent(root, TimelineComponent());
         return Timelines().Play(path, std::move(parameters));
     }
 
@@ -68,7 +67,7 @@ TEST_CASE("A timeline writes its fields from its first frame and is done at its 
     f.world.GetComponent<TransformComponent>(f.root).localX = 99.0f;
     int id = f.Play("Timelines/Slide.xml");
 
-    f.system.Update(0.016f);  // starts at its start
+    f.system.Update(0.016f);
     CHECK(f.X(f.root) == 0.0f);
     CHECK_FALSE(f.Timelines().Done(id));
 
@@ -273,10 +272,10 @@ TEST_CASE("Tracks find their target by name every frame, so a replaced child is 
 
 namespace {
 
-const TimelineField* FindField(const std::vector<TimelineField>& fields, const std::string& target,
-                               const std::string& component, const std::string& field) {
+const TimelineField* FindField(const std::vector<TimelineField>& fields, const std::string& target, const std::string& component, const std::string& field) {
     for (const auto& f : fields) {
-        if (f.target == target && f.component == component && f.field == field) return &f;
+        if (f.target == target && f.component == component && f.field == field)
+            return &f;
     }
     return nullptr;
 }

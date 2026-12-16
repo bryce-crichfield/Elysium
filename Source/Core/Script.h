@@ -29,11 +29,8 @@ namespace Elysium {
         { T::SetFromLua(c, v) } -> std::same_as<void>;
     };
 
-    // Lua -> Value. Numbers become floats; colors (a Color, a "#RRGGBBAA" string, or an
-    // {r,g,b,a} table in 0..255) become vec4 in 0..1; {x,y[,z[,w]]} tables become vecN.
+    // Colors (Color, "#RRGGBBAA", {r,g,b,a}) become vec4 in 0..1; {x,y[,z[,w]]} becomes vecN.
     std::optional<Value> ValueFromLua(const sol::object& v);
-
-    // Value -> Lua. vec4 comes back as a Color (0..255): nearly every vec4 is a color, and it
-    // round-trips through ValueFromLua.
+    // vec4 comes back as a Color: nearly every vec4 is one.
     sol::object ValueToLua(sol::state_view lua, const Value& value);
 }

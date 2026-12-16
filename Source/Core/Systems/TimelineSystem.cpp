@@ -18,8 +18,11 @@ void TimelineSystem::Update(float deltaTime) {
             TimelinePlayback& playback = timelines.queue.front();
             const Path path(playback.timeline);
             const Timeline* timeline = assets.Get<Timeline>(path);
+
             if (!timeline) {
-                if (requested_.insert(playback.timeline).second) assets.LoadAsset<Timeline>(path);
+                if (requested_.insert(playback.timeline).second)
+                    assets.LoadAsset<Timeline>(path);
+
                 // Nothing left loading and it isn't in: it never will be.
                 if (!assets.IsLoading()) {
                     LOG_ERRORF("TimelineSystem", "%s: can't load it", playback.timeline.c_str());
@@ -46,7 +49,8 @@ void TimelineSystem::Update(float deltaTime) {
             ApplyChannels(*world, entity, playback.channels, timeline->LocalTime(playback.time));
             timeline->ForEachEvent(from, playback.time, [&](const TimelineEvent& e) { playback.fired.insert(e.name); });
 
-            if (!timeline->Finished(playback.time)) return;
+            if (!timeline->Finished(playback.time))
+                return;
             timelines.queue.pop_front();
         }
     });

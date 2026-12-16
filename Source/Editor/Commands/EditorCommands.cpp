@@ -118,7 +118,7 @@ TimelineEditCommand::TimelineEditCommand(Timeline before, Timeline after, std::s
 
 namespace {
 Timeline* ActiveTimeline(CommandContext& context) {
-    // The history belongs to the active tab, so that's the timeline this command is about.
+    // Histories are per tab, so the active tab's timeline is this command's.
     const EditorDocument* doc = context.editor.GetActiveDocumentInfo();
     return doc && doc->timeline ? doc->timeline.get() : nullptr;
 }

@@ -5,7 +5,6 @@
 
 namespace Elysium {
 
-// A timeline (.xml in Timelines/), played on an entity by a TimelineComponent.
 class TimelineAsset : public AssetBase<TimelineAsset> {
    public:
     using AssetBase::AssetBase;

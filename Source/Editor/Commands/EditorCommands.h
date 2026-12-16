@@ -59,8 +59,7 @@ class ComponentEditCommand : public EditorCommand {
     std::string label_;
 };
 
-// The active timeline tab's timeline (EditorDocument::timeline), changed: before and after,
-// whole. Timelines are small, and a whole copy covers every kind of edit with one command.
+// Timelines are small, so whole before/after copies cover every kind of timeline edit.
 class TimelineEditCommand : public EditorCommand {
    public:
     TimelineEditCommand(Timeline before, Timeline after, std::string label);
@@ -68,7 +67,6 @@ class TimelineEditCommand : public EditorCommand {
     void Do(CommandContext& context) override;
     void Undo(CommandContext& context) override;
     const char* Label() const override { return label_.c_str(); }
-    // Absorbs a later edit, keeping this one's starting timeline: a recorded drag is one step.
     bool MergeWith(const EditorCommand& newer) override;
 
    private:

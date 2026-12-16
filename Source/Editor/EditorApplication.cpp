@@ -510,8 +510,7 @@ void EditorApplication::OpenTimeline(const std::string& fullPath) {
         World* world = doc->scene->GetWorld();
         PrefabSpawnResult spawned = subject->Spawn(world, "", registry_);
         if (!spawned.spawned.empty()) doc->subject = spawned.ids.count(0) ? spawned.ids.at(0) : spawned.spawned.front();
-        // Tracks reach into the prefabs the subject places (Card/Frame), so the preview opens them
-        // up: untagged, they're plain children to select, pick and record on. Nothing here is saved.
+        // Tracks reach inside placed prefabs (Card/Frame), so the preview unseals them.
         std::vector<Entity> placed;
         world->Query<PrefabInstanceComponent>([&](Entity entity, PrefabInstanceComponent&) { placed.push_back(entity); });
         for (Entity entity : placed) world->RemoveComponent<PrefabInstanceComponent>(entity);
@@ -1147,7 +1146,6 @@ bool EditorApplication::SaveActiveDocumentAs(const std::string& fullPath) {
         StoreGrid(*doc->scene);
         ok = SaveScene(*doc->scene, fullPath);
     } else if (doc->IsTimeline()) {
-        // It logs for itself.
         if (!SaveTimelineDocument(*doc, fullPath)) return false;
         ReplaceActiveDocument(fullPath);
         return true;

@@ -29,7 +29,8 @@ std::vector<std::string> Events(const Timeline& timeline, float from, float to) 
 
 std::vector<SampledKey> FloatKeys(std::initializer_list<std::pair<float, float>> keys, Ease ease = Ease::Linear) {
     std::vector<SampledKey> out;
-    for (auto [time, value] : keys) out.push_back({time, Value(value), ease});
+    for (auto [time, value] : keys)
+        out.push_back({time, Value(value), ease});
     return out;
 }
 
@@ -204,9 +205,9 @@ TEST_CASE("Looping timelines fire their events every pass; ping-pong on the way 
     CHECK(Events(loop, 0.0f, 2.6f).size() == 3);
 
     Timeline pingPong = Parsed(R"(<Timeline duration="1" wrap="PingPong"><Event time="0.25" name="E" /></Timeline>)");
-    CHECK(Events(pingPong, 0.0f, 1.0f).size() == 1);   // 0.25 out
-    CHECK(Events(pingPong, 1.0f, 2.0f).size() == 1);   // 1.75: 0.25 on the way back
-    CHECK(Events(pingPong, 0.0f, 2.3f).size() == 3);   // and out again at 2.25
+    CHECK(Events(pingPong, 0.0f, 1.0f).size() == 1);  // 0.25 out
+    CHECK(Events(pingPong, 1.0f, 2.0f).size() == 1);  // 1.75: 0.25 on the way back
+    CHECK(Events(pingPong, 0.0f, 2.3f).size() == 3);  // and out again at 2.25
 }
 
 TEST_CASE("Timeline names the prefab its tracks are written against") {
@@ -216,7 +217,6 @@ TEST_CASE("Timeline names the prefab its tracks are written against") {
 
 namespace {
 
-// Everything a timeline file holds, compared field by field.
 void CheckSame(const Timeline& a, const Timeline& b) {
     CHECK(a.prefab == b.prefab);
     CHECK(a.duration == b.duration);
@@ -273,7 +273,8 @@ TEST_CASE("A written timeline leaves out what's at its default") {
     const std::string xml = Parsed(R"(
         <Timeline>
             <Track component="Transform" field="x"><Key time="1" value="2" /></Track>
-        </Timeline>)").ToXml();
+        </Timeline>)")
+                                .ToXml();
     CHECK(xml.find("wrap=") == std::string::npos);
     CHECK(xml.find("target=") == std::string::npos);
     CHECK(xml.find("ease=") == std::string::npos);
