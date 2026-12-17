@@ -82,6 +82,20 @@ TEST_CASE("Timeline defaults: plays once, targets its root, and lasts until its 
     CHECK(t.duration == 1.25f);
 }
 
+TEST_CASE("Timeline content ends at its last key or event, whatever its duration") {
+    Timeline t = Parsed(R"(
+        <Timeline duration="3">
+            <Track component="Transform" field="x">
+                <Key time="0.5" value="1" />
+                <Key time="2" value="2" />
+            </Track>
+            <Event time="1.5" name="Mid" />
+        </Timeline>)");
+    CHECK(t.ContentEnd() == 2.0f);
+    CHECK(t.duration == 3.0f);
+    CHECK(Timeline{}.ContentEnd() == 0.0f);
+}
+
 TEST_CASE("Timeline sorts a track's keys by time") {
     Timeline t = Parsed(R"(
         <Timeline>

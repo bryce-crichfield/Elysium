@@ -311,15 +311,7 @@ void Timeline::Write(tinyxml2::XMLDocument& doc) const {
     if (!prefab.empty())
         root->SetAttribute("prefab", prefab.c_str());
 
-    float last = 0.0f;
-    for (const auto& track : tracks) {
-        for (const auto& key : track.keys)
-            last = std::max(last, key.time);
-    }
-    for (const auto& event : events)
-        last = std::max(last, event.time);
-
-    if (duration != last)
+    if (duration != ContentEnd())
         root->SetAttribute("duration", FloatText(duration).c_str());
     if (wrap != TimelineWrap::Once)
         root->SetAttribute("wrap", WrapName(wrap));
@@ -380,7 +372,6 @@ bool Timeline::Read(tinyxml2::XMLElement* root, std::string& error) {
     wrap = *parsedWrap;
     prefab = Attr(root, "prefab");
 
-    float last = 0.0f;
     for (auto* el = root->FirstChildElement(); el; el = el->NextSiblingElement()) {
         const std::string tag = el->Name();
         if (tag == "Parameter") {
@@ -419,7 +410,6 @@ bool Timeline::Read(tinyxml2::XMLElement* root, std::string& error) {
                     return false;
                 }
                 key.ease = *ease;
-                last = std::max(last, key.time);
                 track.keys.push_back(std::move(key));
             }
 
@@ -432,7 +422,6 @@ bool Timeline::Read(tinyxml2::XMLElement* root, std::string& error) {
                 error = "event " + event.name + "'s time is negative";
                 return false;
             }
-            last = std::max(last, event.time);
             events.push_back(std::move(event));
         }
     }
@@ -451,7 +440,7 @@ bool Timeline::Read(tinyxml2::XMLElement* root, std::string& error) {
         }
     }
 
-    duration = root->FloatAttribute("duration", last);
+    duration = root->FloatAttribute("duration", ContentEnd());
     return true;
 }
 
@@ -488,6 +477,17 @@ bool Timeline::ResolveParameters(const TimelineValues& given, TimelineValues& ou
     }
 
     return true;
+}
+
+float Timeline::ContentEnd() const {
+    float last = 0.0f;
+    for (const auto& track : tracks) {
+        for (const auto& key : track.keys)
+            last = std::max(last, key.time);
+    }
+    for (const auto& event : events)
+        last = std::max(last, event.time);
+    return last;
 }
 
 float Timeline::LocalTime(float elapsed) const {

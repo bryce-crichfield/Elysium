@@ -88,6 +88,7 @@ struct Timeline {
 
     // Fills every parameter from `given` or its default, failing at start on a typo or gap.
     bool ResolveParameters(const TimelineValues& given, TimelineValues& out, std::string& error) const;
+    float ContentEnd() const;  // the last key or event's time
     float LocalTime(float elapsed) const;
     bool Finished(float elapsed) const;
     // Visits the events play passed in (from, to] of elapsed time, once per pass when looping.
