@@ -8,6 +8,7 @@
 #include "Core/Entity.h"
 #include "Core/Event.h"
 #include "Core/Path.h"
+#include "Core/ScriptModule.h"
 #include <sol/sol.hpp>
 
 namespace Elysium::Services {
@@ -44,8 +45,11 @@ public:
 
     void SetActiveWorld(Elysium::World* w) override;
 
-    void SetMousePosition(float x, float y) override { _mousePosition = {x, y}; }
+    void SetMousePosition(float x, float y) override { module_.SetMousePosition({x, y}); }
 private:
+    ServiceLocator& services_;
+    // Everything the Lua globals do; this service only marshals it into Lua.
+    ScriptModule module_;
     sol::state lua;
 
     // Captures the script "Module" or "Class" table.
@@ -79,7 +83,6 @@ private:
     sol::table GetEntityInstance(Entity entity, Path scriptPath, bool create = false);
     sol::table GetSceneInstance(Path scriptPath, bool create = false);
 
-    Vector2 _mousePosition;
 };
 
 } // namespace Elysium::Services

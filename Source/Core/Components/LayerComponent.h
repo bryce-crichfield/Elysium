@@ -14,6 +14,9 @@ namespace Elysium {
         bool flat = false;
         // How opaque it draws, 0 to 1, times every ancestor's: fading a root fades all under it.
         float opacity = 1.0f;
+        // Paint order within its layer, plus every ancestor's: an entity and everything under it
+        // paint before anything of a higher order, so a card's parts never interleave with another's.
+        int drawOrder = 0;
         bool inFog = false;     // runtime: VisibilitySystem's verdict, never saved
 
         LayerComponent(const std::string& name = "default", bool isVisible = true);

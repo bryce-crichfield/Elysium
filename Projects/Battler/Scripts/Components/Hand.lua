@@ -19,13 +19,17 @@
 -- hand to wait off to the side (HELD); put back (chosen goes nil) it flies home. Played, the
 -- scene removes it from the cards and pushes { slot = i, faceDown = bool } onto `flights`: that
 -- card flies to the middle of the screen, jiggles, turns over (if it was face down) as it
--- grows for a look, then burns away in a burst. The hand sets the flight's `released` once it
--- starts burning (or at once, if it had no such card), which is when the play should land.
+-- grows for a look, then burns away in a burst (Timelines/CardCast.xml). The hand sets the
+-- flight's `released` once it starts burning (or at once, if it had no such card), which is
+-- when the play should land.
+--
+-- Each card comes in a Prefabs/CardSlot.xml: a pivot at its middle, which is what the hand moves
+-- and scales, so a card grows and squashes about its middle.
 local Widgets = require("Scripts/Components/Widgets")
 
 local Hand = {}
 
-local CARD = "Prefabs/Card.xml"
+local SLOT = "Prefabs/CardSlot.xml"
 local W, H = 140, 200        -- the card prefab's size
 local VISIBLE = 7
 local SPACING = 108          -- between neighbours on the wheel
@@ -36,10 +40,7 @@ local MARGIN = 8
 local HELD = { x = 1060, y = 380, s = 1.2 }   -- where the chosen card waits for its target
 local DROP = 330             -- how far the hand slides down out of view
 local PEEK = 36              -- how much of the cards' tops shows while peeking
--- A played card's show, in seconds per step.
-local TRAVEL, JIGGLE, REVEAL, LOOK, BURN, SPARKS = 0.35, 0.28, 0.3, 0.45, 0.7, 0.6
-local SWELL = 0.25  -- how much bigger it grows as it burns away
-local TRAVEL_SCALE, LOOK_SCALE = 1.15, 1.6
+local CAST = "Timelines/CardCast.xml"
 
 local function Clamp(v, lo, hi) return math.max(lo, math.min(hi, v)) end
 
@@ -49,7 +50,7 @@ function Hand:Initialize(entity)
     self.scroll, self.scrollTarget = nil, nil
     self.owner = nil
     self.drop = 0
-    self.flying = {}  -- { slot, t, x0, y0, s0, x, y }: played cards on their way out
+    self.flying = {}  -- { slot, flight, id }: played cards on their way out, id their CAST
 end
 
 -- Played cards: the card in `slot` leaves the hand's slots (so the rest still line up with
@@ -61,8 +62,13 @@ function Hand:Launch(flights)
         if slot and slot.view.card then
             slot.view.chosen, slot.view.top, slot.view.hover, slot.view.hidden = false, true, false, false
             slot.view.faceUp = not f.faceDown
-            slot.view.dissolve, slot.view.burst = 0, nil
-            self.flying[#self.flying + 1] = { slot = slot, flight = f, t = 0, x0 = slot.x, y0 = slot.y, s0 = slot.s }
+            local sw, sh = GetScreenSize()
+            local id = TimelinePlay(slot.pivot, CAST, {
+                StartX = slot.x + W * slot.s / 2, StartY = slot.y + H * slot.s / 2, StartScale = slot.s,
+                CenterX = sw / 2, CenterY = sh / 2 - 30,
+                RevealWidth = f.faceDown and 0 or nil,
+            })
+            self.flying[#self.flying + 1] = { slot = slot, flight = f, id = id }
         else
             if slot then self.slots[#self.slots + 1] = slot end
             f.released = true
@@ -70,60 +76,27 @@ function Hand:Launch(flights)
     end
 end
 
-local function Smooth(k) k = math.max(0, math.min(1, k)) return k * k * (3 - 2 * k) end
-
--- A played card at `t` seconds into its show: its middle (x, y) and its scale across and down.
-local function Pose(f, t, mx, my)
-    local cx0, cy0 = f.x0 + W * f.s0 / 2, f.y0 + H * f.s0 / 2
-    if t < TRAVEL then
-        local k = Smooth(t / TRAVEL)
-        local s = f.s0 + (TRAVEL_SCALE - f.s0) * k
-        return cx0 + (mx - cx0) * k, cy0 + (my - cy0) * k - math.sin(k * math.pi) * 40, s, s
-    end
-    t = t - TRAVEL
-    if t < JIGGLE then
-        -- Anticipation: a shiver that dies out, with a little squash.
-        local k = t / JIGGLE
-        local shake = math.sin(k * math.pi * 6) * 7 * (1 - k)
-        local squash = 1 + math.sin(k * math.pi * 3) * 0.05 * (1 - k)
-        return mx + shake, my, TRAVEL_SCALE * squash, TRAVEL_SCALE / squash
-    end
-    t = t - JIGGLE
-    local k = Smooth(math.min(1, t / REVEAL))
-    local s = TRAVEL_SCALE + (LOOK_SCALE - TRAVEL_SCALE) * k
-    if f.flight.faceDown and t < REVEAL then
-        -- Turns over: it narrows to an edge face down and widens back face up.
-        return mx, my, s * math.abs(math.cos(k * math.pi)), s
-    end
-    return mx, my, s, s
+-- Where a slot's card sits: its top-left (x, y) at scale s, by its pivot.
+local function Place(slot, x, y, s)
+    local pt = GetComponent(slot.pivot, "Transform")
+    if pt then pt.localX, pt.localY, pt.localScaleX, pt.localScaleY = x + W * s / 2, y + H * s / 2, s, s end
 end
 
-function Hand:Fly(dt)
-    local sw, sh = GetScreenSize()
-    local mx, my = sw / 2, sh / 2 - 30
+function Hand:Fly()
     for i = #self.flying, 1, -1 do
         local f = self.flying[i]
-        f.t = f.t + dt
         local slot, view = f.slot, f.slot.view
-        local x, y, sx, sy = Pose(f, f.t, mx, my)
-        local burning = f.t - (TRAVEL + JIGGLE + REVEAL + LOOK)
-        if f.flight.faceDown and f.t > TRAVEL + JIGGLE + REVEAL / 2 then view.faceUp = true end
-        if burning >= 0 then
-            f.flight.released = true
-            view.dissolve = math.min(1, burning / BURN)
-            view.burst = burning < SPARKS and burning / SPARKS or nil
-            -- Swells as it goes, fast then easing off: a pop that smoulders out.
-            local k = math.min(1, burning / BURN)
-            local swell = 1 + SWELL * (1 - (1 - k) * (1 - k))
-            sx, sy = sx * swell, sy * swell
-        end
-        slot.s = sy
-        slot.x, slot.y = x - W * sx / 2, y - H * sy / 2
-        local ct = GetComponent(slot.entity, "Transform")
-        if ct then ct.localX, ct.localY, ct.localScaleX, ct.localScaleY = slot.x, slot.y, sx, sy end
-        if burning >= math.max(BURN, SPARKS) then
-            view.hidden, view.card, view.dissolve, view.burst = true, nil, 0, nil
-            if ct then ct.localScaleX = ct.localScaleY end
+        if TimelineFired(slot.pivot, f.id, "Reveal") then view.faceUp = true end
+        if TimelineFired(slot.pivot, f.id, "Released") then f.flight.released = true end
+        if TimelineDone(slot.pivot, f.id) then
+            view.hidden, view.card = true, nil
+            -- It eases back from wherever the show left it, at its full width.
+            local pt = GetComponent(slot.pivot, "Transform")
+            if pt then
+                slot.s = pt.localScaleY
+                slot.x, slot.y = pt.localX - W * slot.s / 2, pt.localY - H * slot.s / 2
+                Place(slot, slot.x, slot.y, slot.s)
+            end
             table.remove(self.flying, i)
             self.slots[#self.slots + 1] = slot
         end
@@ -134,10 +107,12 @@ end
 function Hand:Slot(i, ax, ay)
     local slot = self.slots[i]
     if slot then return slot end
-    local e = SpawnPrefab(CARD, ax, ay)
+    local pivot = SpawnPrefab(SLOT)
+    local e = pivot and Widgets.Child(pivot, "Card")
     if not e then return nil end
     local _, sh = GetScreenSize()
-    slot = { entity = e, id = Widgets.PlacementId(e), view = { hidden = true }, x = ax - W / 2, y = sh, s = 1 }
+    slot = { entity = e, pivot = pivot, id = Widgets.PlacementId(e), view = { hidden = true }, x = ax - W / 2, y = sh, s = 1 }
+    Place(slot, slot.x, slot.y, slot.s)
     Widgets.BindView(slot.id, slot.view)
     self.slots[i] = slot
     return slot
@@ -152,7 +127,7 @@ function Hand:Update(entity, dt)
     local cards = info and info.cards or {}
     local n = #cards
     if binding and binding.flights then self:Launch(binding.flights) end
-    self:Fly(dt)
+    self:Fly()
     local hidden = binding and binding.hidden and binding.hidden() or false
     local peek = not hidden and binding and binding.peek and binding.peek() or false
     self.drop = Widgets.Ease(self.drop, hidden and DROP or peek and (SCREEN_H - PEEK - ay) or 0, 10, dt)
@@ -216,8 +191,9 @@ function Hand:Update(entity, dt)
                 slot.x = Widgets.Ease(slot.x, tx, 16, dt)
                 slot.y = Widgets.Ease(slot.y, ty, 16, dt)
                 slot.s = Widgets.Ease(slot.s, ts, 16, dt)
-                local ct = GetComponent(slot.entity, "Transform")
-                if ct then ct.localX, ct.localY, ct.localScaleX, ct.localScaleY = slot.x, slot.y, slot.s, slot.s end
+                Place(slot, slot.x, slot.y, slot.s)
+                local layer = GetComponent(slot.entity, "Layer")
+                if layer then layer.drawOrder = i end  -- each card paints whole, left under right
 
                 view.card = cards[i]
                 view.faceUp = info.faceUp

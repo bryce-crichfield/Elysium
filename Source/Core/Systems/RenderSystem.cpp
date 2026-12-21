@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <limits>
 #include <type_traits>
 #include <unordered_set>
 #include "Core/Animation.h"
@@ -554,11 +555,13 @@ void RenderSorter::CollectEntities(World& world, const CameraView& view) {
         if (world.HasComponent<ParentComponent>(entity)) {
             childIndex = (uint8_t)std::min<uint32_t>(world.GetComponent<ParentComponent>(entity).childIndex, 255u);
         }
+        const int drawOrder = InheritedDrawOrder(world, entity);
 
         // One record per matched type — a Rectangle+Text entity produces two records.
         for (size_t k = 0; k < matchedCount; k++) {
             RenderRecord rec;
             rec.layerIndex = layerIndex;
+            rec.drawOrder = drawOrder;
             rec.hierarchyDepth = hierarchyDepth;
             rec.childIndex = childIndex;
             rec.isWorldSpace = isWorldSpace;
@@ -594,7 +597,8 @@ void RenderSorter::CollectDrawCommands(const std::vector<DrawCommand>& drawComma
 
             RenderRecord rec;
             rec.layerIndex = layerIndex;
-            rec.hierarchyDepth = 255;  // defaults to drawing on top, above all entities in the layer
+            rec.drawOrder = std::numeric_limits<int>::max();  // on top of all entities in the layer
+            rec.hierarchyDepth = 255;
             rec.childIndex = 0;
             rec.isWorldSpace = (layers_[layerIndex].space != SceneLayerSpace::Screen2D) ? 1 : 0;
             rec.x = rx;
@@ -608,20 +612,34 @@ void RenderSorter::CollectDrawCommands(const std::vector<DrawCommand>& drawComma
     }
 }
 
+bool RenderSorter::PaintsBefore(const RenderRecord& a, const RenderRecord& b, const SortOptions& options) {
+    if (a.layerIndex != b.layerIndex) return a.layerIndex < b.layerIndex;
+    if (a.drawOrder != b.drawOrder) return a.drawOrder < b.drawOrder;
+    if (options.hierarchySort) {
+        if (a.hierarchyDepth != b.hierarchyDepth) return a.hierarchyDepth < b.hierarchyDepth;
+        if (a.childIndex != b.childIndex) return a.childIndex < b.childIndex;
+    }
+    // World3D cards are ordered by depth in Render3D, ground decals by layer; ties fall
+    // back to collection order.
+    return a.collectionOrder < b.collectionOrder;
+}
+
+int RenderSorter::InheritedDrawOrder(const World& world, Entity entity) {
+    int order = 0;
+    for (int depth = 0; entity != INVALID_ENTITY && depth < 64; ++depth) {
+        if (world.HasComponent<LayerComponent>(entity)) order += world.GetComponent<LayerComponent>(entity).drawOrder;
+        entity = world.HasComponent<ParentComponent>(entity) ? world.GetComponent<ParentComponent>(entity).parent : INVALID_ENTITY;
+    }
+    return order;
+}
+
 void RenderSorter::SortQueue() {
     ProfileN("Sort Renderables");
     // Every key but the layer is per-entity, so an entity's records stay contiguous
     // whichever keys are switched off (RenderRecords relies on it).
     const SortOptions options = sortOptions_;
     std::sort(queue_.begin(), queue_.end(), [options](const RenderRecord& a, const RenderRecord& b) {
-        if (a.layerIndex != b.layerIndex) return a.layerIndex < b.layerIndex;
-        if (options.hierarchySort) {
-            if (a.hierarchyDepth != b.hierarchyDepth) return a.hierarchyDepth < b.hierarchyDepth;
-            if (a.childIndex != b.childIndex) return a.childIndex < b.childIndex;
-        }
-        // World3D cards are ordered by depth in Render3D, ground decals by layer; ties fall
-        // back to collection order.
-        return a.collectionOrder < b.collectionOrder;
+        return PaintsBefore(a, b, options);
     });
 }
 
@@ -723,7 +741,7 @@ void RenderCompositor::RenderRecords(RenderContext& ctx, std::span<const RenderR
         const Entity entity = records[index].entity;
 
         // Every record an entity produced is contiguous here: the sort keys ahead of
-        // collectionOrder (layer, hierarchyDepth, childIndex, y) are all per-entity, so
+        // collectionOrder (layer, drawOrder, hierarchyDepth, childIndex) are all per-entity, so
         // two entities' records can never interleave.
         size_t end = index + 1;
         if (entity != INVALID_ENTITY) {
@@ -1022,7 +1040,7 @@ std::string World3DShaderText(const char* name) {
 
 // Light.glsl declares Light3D/Fogged for the fragment shaders that follow it.
 std::string LitFragment(const char* name) {
-    return "#version 330\n" + World3DShaderText("Light.glsl") + World3DShaderText(name);
+    return ToPlatformGlsl("#version 330\n" + World3DShaderText("Light.glsl") + World3DShaderText(name));
 }
 
 // Bones a skinned mesh can have: LitShaders::skinned moves each vertex by up to four of them
@@ -1104,8 +1122,10 @@ Entity CardAnchor(const World& world, Entity entity) {
 }  // namespace
 
 struct RenderCompositor::LitShaders {
-    ::Shader model = LoadShaderFromMemory(World3DShaderText("Model.vs").c_str(), LitFragment("Model.fs").c_str());
-    ::Shader skinned = LoadShaderFromMemory(World3DShaderText("Skinned.vs").c_str(), LitFragment("Model.fs").c_str());
+    ::Shader model = LoadShaderFromMemory(ToPlatformGlsl(World3DShaderText("Model.vs")).c_str(),
+                                          LitFragment("Model.fs").c_str());
+    ::Shader skinned = LoadShaderFromMemory(ToPlatformGlsl(World3DShaderText("Skinned.vs")).c_str(),
+                                            LitFragment("Model.fs").c_str());
     // The batch's default shader, lit at one point (uCardPos, GL) for the whole card.
     ::Shader card = LoadShaderFromMemory(nullptr, LitFragment("Card.fs").c_str());
 

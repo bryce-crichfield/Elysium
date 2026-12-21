@@ -1,0 +1,61 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <LayerComponent name="ui"/>
+            <NameComponent name="Colon"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+        <Entity id="1">
+            <LayerComponent name="ui"/>
+            <MaterialComponent padding="2" enabled="true">
+                <Layer material="Flat" enabled="true">
+                    <Uniform name="uColor" type="vec4" value="0.110000 0.040000 0.035000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="DotTop"/>
+            <ParentComponent target="0"/>
+            <CircleComponent radius="6"/>
+            <TransformComponent x="0" y="-22"/>
+        </Entity>
+        <Entity id="51">
+            <LayerComponent name="glow"/>
+            <MaterialComponent padding="24" enabled="true">
+                <Layer material="Glow" enabled="true">
+                    <Uniform name="uRadius" type="float" value="9.000000"/>
+                    <Uniform name="uIntensity" type="float" value="0.000000"/>
+                    <Uniform name="uColor" type="vec4" value="1.000000 0.160000 0.040000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="DotTopGlow"/>
+            <ParentComponent target="0"/>
+            <CircleComponent radius="6"/>
+            <TransformComponent x="0" y="-22"/>
+        </Entity>
+        <Entity id="2">
+            <LayerComponent name="ui"/>
+            <MaterialComponent padding="2" enabled="true">
+                <Layer material="Flat" enabled="true">
+                    <Uniform name="uColor" type="vec4" value="0.110000 0.040000 0.035000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="DotBottom"/>
+            <ParentComponent target="0"/>
+            <CircleComponent radius="6"/>
+            <TransformComponent x="0" y="22"/>
+        </Entity>
+        <Entity id="52">
+            <LayerComponent name="glow"/>
+            <MaterialComponent padding="24" enabled="true">
+                <Layer material="Glow" enabled="true">
+                    <Uniform name="uRadius" type="float" value="9.000000"/>
+                    <Uniform name="uIntensity" type="float" value="0.000000"/>
+                    <Uniform name="uColor" type="vec4" value="1.000000 0.160000 0.040000 1.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="DotBottomGlow"/>
+            <ParentComponent target="0"/>
+            <CircleComponent radius="6"/>
+            <TransformComponent x="0" y="22"/>
+        </Entity>
+    </Entities>
+</Prefab>

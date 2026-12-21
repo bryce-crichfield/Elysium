@@ -5,6 +5,7 @@
 #include "Editor/HierarchyEditor.h"
 #include "Editor/InspectorEditor.h"
 #include "Editor/LogEditor.h"
+#include "Editor/TimelineEditor.h"
 #include "Editor/NetworkEditor.h"
 #include "Editor/Style/Theme.h"
 #include "Editor/ViewportEditor.h"
@@ -22,6 +23,7 @@ EditorUI::EditorUI(EditorApplication& editor) : editor_(editor) {
     editors_.push_back(std::make_unique<ViewportEditor>(editor_));
     editors_.push_back(std::make_unique<AssetEditor>(editor_));
     editors_.push_back(std::make_unique<LogEditor>(editor_));
+    editors_.push_back(std::make_unique<TimelineEditor>(editor_));
     editors_.push_back(std::make_unique<NetworkEditor>(editor_));
 }
 
@@ -165,7 +167,7 @@ void EditorUI::BuildDockLayout() {
     ImGui::DockBuilderAddNode(dockspaceId, ImGuiDockNodeFlags_DockSpace);
     ImGui::DockBuilderSetNodeSize(dockspaceId, workSize);
 
-    // Hierarchy left, Inspector right, Console/Assets along the bottom of the
+    // Hierarchy left, Inspector right, Assets/Console/Timeline along the bottom of the
     // middle, the Viewport (every open asset, one tab each) in the center. The layout is fixed: panels
     // can't be closed, moved or undocked (see Editor::BeginWindow).
     ImGuiID dockLeft, dockRemain;
@@ -179,6 +181,7 @@ void EditorUI::BuildDockLayout() {
     ImGui::DockBuilderDockWindow(ViewportEditor::Title, dockCenter);
     ImGui::DockBuilderDockWindow(AssetEditor::Title, dockBottom);
     ImGui::DockBuilderDockWindow(LogEditor::Title, dockBottom);
+    ImGui::DockBuilderDockWindow(TimelineEditor::Title, dockBottom);
     ImGui::DockBuilderDockWindow(InspectorEditor::Title, dockRight);
 
     ImGui::DockBuilderFinish(dockspaceId);

@@ -1,0 +1,14 @@
+<!-- A card hung off a pivot at its middle (Scripts/Components/Hand.lua): the hand moves and
+     scales the root, so the card grows and squashes about its middle. -->
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <NameComponent name="CardSlot"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+    <PrefabInstance src="Card.xml" id="Card">
+        <Override entity="0" component="TransformComponent" field="x" value="-70"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-100"/>
+    </PrefabInstance>
+</Prefab>

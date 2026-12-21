@@ -99,7 +99,7 @@ function Units.Spawn(className, team, tile)
         x = tile.x, y = tile.y, z = tile.z,
         facing = team == Units.PLAYER and "northeast" or "southwest",
         clip = "Idle", alive = true,
-        shake = 0, flash = 0, shownHp = v.hp,
+        shake = 0, shownHp = v.hp,
         rig = c.rig and Units.Rigs[c.rig],
     }
     if u.rig then
@@ -178,13 +178,13 @@ end
 
 local TURN = 14  -- how fast a model turns to face where it's going, per second
 
-local HIT_FLASH = 0.18   -- seconds a hit unit flashes white
 local KNOCK = 14         -- ground units a hit pushes it back
 local KNOCK_TIME = 0.35  -- seconds out and back
 
--- A hit from (x, y): flashes the unit white and knocks it back, away from there.
+-- A hit from (x, y): flashes the unit white (Timelines/UnitHit.xml) and knocks it back, away
+-- from there.
 function Units.Hit(u, x, y)
-    u.flash = HIT_FLASH
+    TimelinePlay(u.entity, "Timelines/UnitHit.xml")
     local dx, dy = u.x - x, u.y - y
     local len = math.sqrt(dx * dx + dy * dy)
     if len > 0.001 then u.knock = { dx = dx / len, dy = dy / len, t = 0 } end
@@ -203,7 +203,6 @@ function Units.Update(u, dt)
         Units.Play(u, "Idle")
     end
     u.shake = math.max(0, u.shake - dt)
-    u.flash = math.max(0, u.flash - dt)
     local kx, ky = 0, 0
     if u.knock then
         u.knock.t = u.knock.t + dt
@@ -229,8 +228,6 @@ function Units.Update(u, dt)
             u.shownYaw = (u.shownYaw + turn * (1 - math.exp(-TURN * dt))) % 360
             model.yaw = u.shownYaw
         end
-        local glow = math.floor(255 * (u.flash / HIT_FLASH) ^ 2 + 0.5)
-        model.emissive = Color.new(glow, glow, glow, 255)
     end
     local t = GetComponent(u.entity, "Transform")
     if t then

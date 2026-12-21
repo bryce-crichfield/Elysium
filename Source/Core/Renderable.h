@@ -19,6 +19,7 @@ using RenderableTypeId = uint32_t;
 // Value-backed (script draw command): entity invalid, payload points at the command struct.
 struct RenderRecord {
     uint8_t layerIndex = 0;
+    int drawOrder = 0;               // LayerComponent::drawOrder summed down the hierarchy
     uint8_t hierarchyDepth = 0;
     uint8_t childIndex = 0;
     bool isWorldSpace = false;

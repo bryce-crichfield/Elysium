@@ -1,0 +1,13 @@
+<!-- A mana crystal (Prefabs/Crystal.xml) being spent: its Burst child's sparks fly. Seed varies
+     the spark pattern. -->
+<Timeline prefab="Prefabs/Crystal.xml">
+    <Parameter name="Seed" type="float" default="0" />
+
+    <Track target="Burst" component="Material" field="Burst.uSeed">
+        <Key time="0" value="$Seed" ease="Step" />
+    </Track>
+    <Track target="Burst" component="Material" field="Burst.uProgress">
+        <Key time="0" value="0" />
+        <Key time="0.45" value="1" />
+    </Track>
+</Timeline>

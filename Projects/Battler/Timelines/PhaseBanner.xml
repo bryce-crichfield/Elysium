@@ -1,0 +1,8 @@
+<Timeline prefab="Prefabs/Banner.xml">
+    <Track component="Layer" field="opacity">
+        <Key time="0" value="0"/>
+        <Key time="0.25" value="1"/>
+        <Key time="0.87" value="1"/>
+        <Key time="1.2" value="0"/>
+    </Track>
+</Timeline>

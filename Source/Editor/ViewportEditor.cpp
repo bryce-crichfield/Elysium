@@ -287,7 +287,7 @@ void ViewportEditor::DrawToolButtons(EditorApplication& editor, bool isScene) {
         if (!tool.PicksEntities() && !ruled) {
             ruled = true;
             ToolbarSeparator();
-        } else {
+        } else if (i > 0) {
             ImGui::SameLine();
         }
         if (GatedToggleIconButton(tool.Icon(), activeTool_ == i, tool.Tooltip(), unavailable_[i])) {
@@ -466,7 +466,7 @@ void ViewportEditor::DrawWorld(ISceneService& sceneService, EditorApplication& e
             renderSystem->PlaceScreenInWorld(view);
             // A prefab has no game screen to lay out: its screen pixels sit at the origin,
             // 1:1, so a UI prefab's root at (0, 0) is where the world's origin is.
-            if (const EditorDocument* doc = editor.GetActiveDocumentInfo(); doc && doc->IsPrefab()) {
+            if (const EditorDocument* doc = editor.GetActiveDocumentInfo(); doc && (doc->IsPrefab() || doc->IsTimeline())) {
                 view.screenOrigin = {0.0f, 0.0f};
                 view.screenScale = 1.0f;
             }
@@ -592,8 +592,9 @@ void ViewportEditor::DrawToolbar(EditorApplication& editor, const EditorDocument
     // prefab's parameters) and back. One button, not two: it is a toggle, so it shows the sliders
     // going in and a back arrow -- lit, like any other active toggle -- coming out. It is the only
     // thing on this bar that is not about editing, hence the separator after it.
-    const bool settings = document && document->HasWorld() && settingsOpen_.count(document->fullPath);
-    if (document && document->HasWorld()) {
+    const bool hasSettings = document && (document->IsScene() || document->IsPrefab());
+    const bool settings = hasSettings && settingsOpen_.count(document->fullPath);
+    if (hasSettings) {
         const char* icon = settings ? ICON_FA_ARROW_LEFT : ICON_FA_SLIDERS;
         const char* tooltip = settings ? "Back to the rendered view"
                               : document->IsScene() ? "Settings - the scene's layers and systems"
@@ -607,7 +608,11 @@ void ViewportEditor::DrawToolbar(EditorApplication& editor, const EditorDocument
 
     // Tools next: which one is active decides what the rest of the toolbar even means.
     const bool isSceneTab = document && document->IsScene();
-    if (document && document->HasWorld()) ToolbarSeparator();
+    // After the settings toggle, when there is one; otherwise the tools start the bar.
+    if (hasSettings) {
+        ToolbarSeparator();
+        ImGui::SameLine();
+    }
     DrawToolButtons(editor, isSceneTab);
 
     // Everything after the tool buttons is right-aligned, because the active tool's status line

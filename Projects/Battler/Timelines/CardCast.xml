@@ -1,0 +1,78 @@
+<!--
+A played card's show, on its slot (Prefabs/CardSlot.xml): a pivot at the card's middle that
+Hand moves and scales, with the card under it. Travel to the middle of the screen (0-0.35),
+jiggle (-0.63), turn over as it grows for a look (-0.93), look (-1.38), then burn away in a
+burst (-2.08). RevealWidth is how wide it is halfway through turning: 0 turns a face-down card over;
+a face-up one passes its own width (1.375) and just grows.
+-->
+<Timeline prefab="Prefabs/CardSlot.xml" wrap="Once">
+    <Parameter name="StartX" type="float" />
+    <Parameter name="StartY" type="float" />
+    <Parameter name="StartScale" type="float" default="1" />
+    <Parameter name="CenterX" type="float" />
+    <Parameter name="CenterY" type="float" />
+    <Parameter name="RevealWidth" type="float" default="1.375" />
+
+    <Track target="." component="Transform" field="x">
+        <Key time="0" value="$StartX" ease="Smooth" />
+        <Key time="0.35" value="$CenterX" />
+    </Track>
+    <Track target="." component="Transform" field="y">
+        <Key time="0" value="$StartY" ease="Smooth" />
+        <Key time="0.35" value="$CenterY" />
+    </Track>
+    <Track target="." component="Transform" field="scaleX">
+        <Key time="0" value="$StartScale" ease="Smooth" />
+        <Key time="0.35" value="1.15" ease="Smooth" />
+        <Key time="0.3967" value="1.198" ease="Smooth" />
+        <Key time="0.49" value="1.121" ease="Smooth" />
+        <Key time="0.5833" value="1.1596" ease="Smooth" />
+        <Key time="0.63" value="1.15" ease="In" />
+        <Key time="0.78" value="$RevealWidth" ease="Out" />
+        <Key time="0.93" value="1.6" />
+        <Key time="1.38" value="1.6" ease="Out" />
+        <Key time="2.08" value="2.0" />
+    </Track>
+    <Track target="." component="Transform" field="scaleY">
+        <Key time="0" value="$StartScale" ease="Smooth" />
+        <Key time="0.35" value="1.15" ease="Smooth" />
+        <Key time="0.3967" value="1.104" ease="Smooth" />
+        <Key time="0.49" value="1.1795" ease="Smooth" />
+        <Key time="0.5833" value="1.1405" ease="Smooth" />
+        <Key time="0.63" value="1.15" ease="Smooth" />
+        <Key time="0.93" value="1.6" />
+        <Key time="1.38" value="1.6" ease="Out" />
+        <Key time="2.08" value="2.0" />
+    </Track>
+
+    <!-- The card's offsets from the pivot: the card's top-left sits at (-70, -100) of it. -->
+    <Track target="Card" component="Transform" field="y">
+        <Key time="0" value="-100" ease="Out" />
+        <Key time="0.175" value="-140" ease="In" />
+        <Key time="0.35" value="-100" />
+    </Track>
+    <Track target="Card" component="Transform" field="x">
+        <Key time="0.35" value="-70" ease="Smooth" />
+        <Key time="0.3733" value="-63.58" ease="Smooth" />
+        <Key time="0.42" value="-75.25" ease="Smooth" />
+        <Key time="0.4667" value="-65.92" ease="Smooth" />
+        <Key time="0.5133" value="-72.92" ease="Smooth" />
+        <Key time="0.56" value="-68.25" ease="Smooth" />
+        <Key time="0.6067" value="-70.58" ease="Smooth" />
+        <Key time="0.63" value="-70" />
+    </Track>
+
+    <!-- The burn: Card.lua follows the frame's dissolve with the art, ink and tint. -->
+    <Track target="Card/Frame" component="Material" field="Texture.uDissolve">
+        <Key time="1.38" value="0" />
+        <Key time="2.08" value="1" />
+    </Track>
+    <Track target="Card/Burst" component="Material" field="Burst.uProgress">
+        <Key time="0" value="1" ease="Step" />
+        <Key time="1.38" value="0" />
+        <Key time="1.98" value="1" />
+    </Track>
+
+    <Event time="0.78" name="Reveal" />
+    <Event time="1.38" name="Released" />
+</Timeline>

@@ -1,6 +1,7 @@
 <!-- The battle's full-width announcement across the middle of the screen: phase changes, the
      result, and the wait while the battlefield loads. Text is the headline, Sub the line under
-     it. BattleScene.lua shows it and fades it (the fill, the Fire edge and both texts) in and out. -->
+     it. BattleScene.lua shows it; a turn's banner fades in and out by the root's opacity
+     (Timelines/PhaseBanner.xml). -->
 <Prefab>
     <Entities>
         <Entity id="0">

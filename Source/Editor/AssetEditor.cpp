@@ -7,6 +7,7 @@
 #include "Core/Script.h"
 #include "Core/Shader.h"
 #include "Core/Sprite.h"
+#include "Core/Timeline.h"
 #include "Editor/Widgets/AssetField.h"
 #include "Editor/Style/AssetStyle.h"
 #include "Editor/Widgets/Widgets.h"
@@ -458,6 +459,7 @@ void AssetEditor::HandleItem(const DiskFile& file, IAsset* asset, bool clicked, 
                     case AssetKind::Shader: assetService.LoadAsset<Shader>(path); break;
                     case AssetKind::Model: assetService.LoadAsset<Model>(path); break;
                     case AssetKind::Animation: assetService.LoadAsset<Animation>(path); break;
+                    case AssetKind::Timeline: assetService.LoadAsset<Timeline>(path); break;
                     default: break;
                 }
             }

@@ -1,0 +1,72 @@
+<Scene>
+    <SceneScript path="Scripts/ClockScene.lua"/>
+    <EditorMetadata gridDivisor="1" gridHeight="32" gridLattice="Isometric" gridShow="false" gridSnap="false" gridWidth="64"/>
+    <Systems>
+        <System type="ScriptSystem"/>
+        <System type="TransformSystem"/>
+        <System type="RenderSystem"/>
+    </Systems>
+    <SceneConfiguration width="1280" height="720">
+        <SceneLayer name="ui" z="10" space="Screen2D" layerBlend="Normal" compositeBlend="Normal" isComposited="false" isVisible="true" opacity="1"/>
+        <SceneLayer name="glow" z="11" space="Screen2D" layerBlend="Additive" compositeBlend="Normal" isComposited="false" isVisible="true" opacity="1"/>
+    </SceneConfiguration>
+    <Entities>
+        <Entity name="CAMERA">
+            <NameComponent name="CAMERA"/>
+            <TransformComponent x="0" y="0"/>
+            <CameraComponent/>
+        </Entity>
+        <Entity name="Housing">
+            <LayerComponent name="ui"/>
+            <MaterialComponent padding="40" enabled="true">
+                <Layer material="Glow" enabled="true">
+                    <Uniform name="uColor" type="vec4" value="1.000000 0.250000 0.100000 1.000000"/>
+                    <Uniform name="uIntensity" type="float" value="0.250000"/>
+                    <Uniform name="uRadius" type="float" value="18.000000"/>
+                </Layer>
+                <Layer material="Flat" enabled="true">
+                    <Uniform name="uColor" type="vec4" value="0.035000 0.025000 0.030000 1.000000"/>
+                </Layer>
+                <Layer material="Stroke" enabled="true">
+                    <Uniform name="uColor" type="vec4" value="0.250000 0.120000 0.100000 1.000000"/>
+                    <Uniform name="uWidth" type="float" value="2.000000"/>
+                </Layer>
+            </MaterialComponent>
+            <NameComponent name="Housing"/>
+            <RectangleComponent width="620" height="190" cornerRadius="0.079999998"/>
+            <TransformComponent x="314" y="265"/>
+        </Entity>
+    </Entities>
+    <PrefabInstance src="../Prefabs/SegmentColon.xml" id="Colon1">
+        <Override entity="0" component="TransformComponent" field="x" value="542"/>
+        <Override entity="0" component="TransformComponent" field="y" value="360"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Prefabs/SegmentColon.xml" id="Colon2">
+        <Override entity="0" component="TransformComponent" field="x" value="718"/>
+        <Override entity="0" component="TransformComponent" field="y" value="360"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Prefabs/SegmentDigit.xml" id="Digit1">
+        <Override entity="0" component="TransformComponent" field="x" value="410"/>
+        <Override entity="0" component="TransformComponent" field="y" value="360"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Prefabs/SegmentDigit.xml" id="Digit2">
+        <Override entity="0" component="TransformComponent" field="x" value="486"/>
+        <Override entity="0" component="TransformComponent" field="y" value="360"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Prefabs/SegmentDigit.xml" id="Digit3">
+        <Override entity="0" component="TransformComponent" field="x" value="586"/>
+        <Override entity="0" component="TransformComponent" field="y" value="360"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Prefabs/SegmentDigit.xml" id="Digit4">
+        <Override entity="0" component="TransformComponent" field="x" value="662"/>
+        <Override entity="0" component="TransformComponent" field="y" value="360"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Prefabs/SegmentDigit.xml" id="Digit5">
+        <Override entity="0" component="TransformComponent" field="x" value="762"/>
+        <Override entity="0" component="TransformComponent" field="y" value="360"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Prefabs/SegmentDigit.xml" id="Digit6">
+        <Override entity="0" component="TransformComponent" field="x" value="838"/>
+        <Override entity="0" component="TransformComponent" field="y" value="360"/>
+    </PrefabInstance>
+</Scene>
