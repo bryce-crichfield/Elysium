@@ -11,6 +11,7 @@
 #include "Core/Network.h"
 #include "Core/ServiceLocator.h"
 #include "Core/Systems/NavigationSystem.h"
+#include "Core/Timeline.h"
 #include "Interfaces/IAudioService.h"
 
 namespace Elysium {
@@ -131,6 +132,12 @@ class ScriptModule {
     void SetChannelVolume(Services::ChannelId channel, float volume);
     float GetChannelVolume(Services::ChannelId channel);
     void LoadTexture(const std::string& path);
+
+    // Timelines. Ids are per entity.
+    int TimelinePlay(Entity entity, const std::string& timeline, TimelineValues parameters);
+    bool TimelineDone(Entity entity, int id);
+    bool TimelineFired(Entity entity, int id, const std::string& event);
+    void TimelineStop(Entity entity, int id);
 
     // Network: a client sends to the server, the server to every client.
     bool NetHost(int port);

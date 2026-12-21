@@ -13,10 +13,15 @@
         <Asset path="Sounds"/>
         <Asset path="Textures/Cards"/>
         <Asset path="Textures/Ui"/>
+        <Asset path="Timelines/CardCast.xml"/>
+        <Asset path="Timelines/CrystalPop.xml"/>
+        <Asset path="Timelines/PhaseBanner.xml"/>
+        <Asset path="Timelines/UnitHit.xml"/>
     </Preload>
     <EditorMetadata gridDivisor="1" gridHeight="64" gridLattice="Isometric" gridShow="false" gridSnap="false" gridWidth="128"/>
     <Systems>
         <System type="ScriptSystem"/>
+        <System type="TimelineSystem"/>
         <System type="SpriteSystem"/>
         <System type="AnimationSystem"/>
         <System type="SoundSystem"/>

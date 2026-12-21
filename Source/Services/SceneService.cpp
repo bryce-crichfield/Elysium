@@ -13,6 +13,7 @@
 #include "Core/Prefab.h"
 #include "Core/Script.h"
 #include "Core/Sprite.h"
+#include "Core/Timeline.h"
 #include "Interfaces/IAssetService.h"
 #include "Interfaces/IApplicationService.h"
 #include "Interfaces/IScriptService.h"
@@ -148,6 +149,7 @@ std::optional<Future<IAsset*>> Preload(IAssetService& assets, const std::string&
         case AssetKind::Animation: return assets.LoadAsset<Elysium::Animation>(path);
         case AssetKind::Prefab:    return assets.LoadAsset<Elysium::Prefab>(path);
         case AssetKind::Script:    return assets.LoadAsset<Elysium::Script>(path);
+        case AssetKind::Timeline:  return assets.LoadAsset<Elysium::Timeline>(path);
         default:
             LOG_WARNINGF("SceneService", "Preload: can't preload %s", relative.c_str());
             return std::nullopt;

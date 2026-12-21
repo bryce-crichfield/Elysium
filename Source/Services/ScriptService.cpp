@@ -458,6 +458,24 @@ void ScriptService::BindEntityAPI() {
     // be pointed at it (layer.texture = path); a no-op once it's loaded or loading.
     lua.set_function("LoadTexture", [&m](const std::string& path) { m.LoadTexture(path); });
 
+    // local id = TimelinePlay(entity, "Timelines/CardCast.xml", { StartX = 10 })
+    // TimelineFired(entity, id, "Released"), TimelineDone(entity, id), TimelineStop(entity, id)
+    lua.set_function("TimelinePlay", [&m](Entity entity, const std::string& timeline, sol::optional<sol::table> parameters) {
+        TimelineValues values;
+        if (parameters) {
+            for (const auto& [key, value] : *parameters) {
+                if (!key.is<std::string>()) continue;
+                if (std::optional<Value> v = ValueFromLua(value)) values[key.as<std::string>()] = *v;
+            }
+        }
+        return m.TimelinePlay(entity, timeline, std::move(values));
+    });
+    lua.set_function("TimelineDone", [&m](Entity entity, int id) { return m.TimelineDone(entity, id); });
+    lua.set_function("TimelineFired", [&m](Entity entity, int id, const std::string& event) {
+        return m.TimelineFired(entity, id, event);
+    });
+    lua.set_function("TimelineStop", [&m](Entity entity, int id) { m.TimelineStop(entity, id); });
+
     // Quit(): closes the game after this frame.
     lua.set_function("Quit", [&m]() { m.Quit(); });
 }

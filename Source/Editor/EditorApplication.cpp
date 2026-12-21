@@ -451,6 +451,7 @@ void EditorApplication::OpenAsset(const std::string& fullPath) {
     const std::optional<AssetKind> kind = AssetKindOf(Path::FromFullPath(fullPath).GetRelativePath());
     if (!kind || *kind == AssetKind::Folder || *kind == AssetKind::Font) return;
     if (*kind == AssetKind::Prefab) return OpenPrefab(fullPath);
+    if (*kind == AssetKind::Timeline) return OpenTimeline(fullPath);
     if (*kind == AssetKind::Scene) {
         return OpenSceneFile(fullPath);
     }
@@ -484,12 +485,47 @@ void EditorApplication::OpenPrefab(const std::string& fullPath) {
 
     PrefabSpawnResult spawned = prefab->Spawn(doc->scene->GetWorld(), "", registry_);
     for (const auto& [localId, entity] : spawned.ids) doc->localIds[entity] = localId;
-    std::unordered_set<std::string> layers;
-    doc->scene->GetWorld()->Query<LayerComponent>([&](Entity, LayerComponent& layer) { layers.insert(layer.name); });
+    BorrowHostSetup(*doc->scene, fullPath);
+    AddDocument(std::move(doc));
+}
 
-    // Borrow a scene's layers and systems, so the prefab's entities find their layers and are
-    // drawn in the right space. But a preview, not the scene's look: each layer is drawn plain,
-    // without its lighting, fog, compositing or blending.
+void EditorApplication::OpenTimeline(const std::string& fullPath) {
+    if (int open = FindDocument(fullPath); open >= 0) {
+        SetActiveDocument(open);
+        return;
+    }
+    auto& assets = registry_.Get<IAssetService>();
+    const Timeline* timeline = assets.ReloadAssetNow<Timeline>(Path::FromFullPath(fullPath));
+    if (!timeline) return;
+
+    auto doc = std::make_unique<EditorDocument>();
+    doc->kind = AssetKind::Timeline;
+    doc->fullPath = fullPath;
+    doc->timeline = std::make_unique<Timeline>(*timeline);
+    doc->title = std::filesystem::path(fullPath).filename().string();
+    doc->scene = std::make_shared<Scene>(registry_);
+    if (timeline->prefab.empty()) {
+        LOG_WARNINGF("Editor", "%s names no prefab=: nothing to preview it on.", fullPath.c_str());
+    } else if (const Prefab* subject = Prefab::Get(assets, Path(timeline->prefab).GetFullPath())) {
+        World* world = doc->scene->GetWorld();
+        PrefabSpawnResult spawned = subject->Spawn(world, "", registry_);
+        if (!spawned.spawned.empty()) doc->subject = spawned.ids.count(0) ? spawned.ids.at(0) : spawned.spawned.front();
+        // Tracks reach inside placed prefabs (Card/Frame), so the preview unseals them.
+        std::vector<Entity> placed;
+        world->Query<PrefabInstanceComponent>([&](Entity entity, PrefabInstanceComponent&) { placed.push_back(entity); });
+        for (Entity entity : placed) world->RemoveComponent<PrefabInstanceComponent>(entity);
+    }
+    BorrowHostSetup(*doc->scene, fullPath);
+    AddDocument(std::move(doc));
+}
+
+void EditorApplication::BorrowHostSetup(Scene& scene, const std::string& fullPath) {
+    std::unordered_set<std::string> layers;
+    scene.GetWorld()->Query<LayerComponent>([&](Entity, LayerComponent& layer) { layers.insert(layer.name); });
+
+    // Borrow a scene's layers and systems, so the entities find their layers and are drawn in
+    // the right space. But a preview, not the scene's look: each layer is drawn plain, without
+    // its lighting, fog, compositing or blending.
     if (const Scene* host = HostScene(layers)) {
         for (const auto& name : layers) {
             const auto& own = host->GetLayers();
@@ -498,8 +534,8 @@ void EditorApplication::OpenPrefab(const std::string& fullPath) {
                              fullPath.c_str(), name.c_str());
             }
         }
-        doc->scene->CopySetupFrom(*host, false);
-        for (SceneLayer& layer : doc->scene->GetLayers()) {
+        scene.CopySetupFrom(*host, false);
+        for (SceneLayer& layer : scene.GetLayers()) {
             layer.isVisible = true;
             layer.isComposited = false;
             layer.opacity = 1.0f;
@@ -509,9 +545,8 @@ void EditorApplication::OpenPrefab(const std::string& fullPath) {
             layer.lightAmbient = {220, 220, 224, 255};  // World3D: an even light, so models read
         }
     } else {
-        LOG_WARNING("Editor", "No scene to borrow layers/systems from; the prefab won't render.");
+        LOG_WARNINGF("Editor", "No scene to borrow layers/systems from; %s won't render.", fullPath.c_str());
     }
-    AddDocument(std::move(doc));
 }
 
 void EditorApplication::SetActiveDocument(int index) {
@@ -545,9 +580,10 @@ bool EditorApplication::SaveActiveDocument() {
         LOG_ERROR("Editor", "Nothing open to save.");
         return false;
     }
-    const bool saved = doc->IsPrefab()  ? SavePrefabDocument(*doc)
-                       : doc->IsScene() ? (StoreGrid(*doc->scene), SaveScene(*doc->scene, doc->fullPath))
-                                        : false;
+    const bool saved = doc->IsPrefab()     ? SavePrefabDocument(*doc)
+                       : doc->IsScene()    ? (StoreGrid(*doc->scene), SaveScene(*doc->scene, doc->fullPath))
+                       : doc->IsTimeline() ? SaveTimelineDocument(*doc, doc->fullPath)
+                                           : false;
     if (saved) doc->history.MarkSaved();
     return saved;
 }
@@ -1015,6 +1051,17 @@ bool EditorApplication::SavePrefabDocument(EditorDocument& doc) {
     return true;
 }
 
+bool EditorApplication::SaveTimelineDocument(EditorDocument& doc, const std::string& fullPath) {
+    std::string error;
+    if (!doc.timeline->Save(fullPath, error)) {
+        LOG_ERRORF("Editor", "Failed to save %s: %s", fullPath.c_str(), error.c_str());
+        return false;
+    }
+    registry_.Get<IAssetService>().ReloadAssetNow<Timeline>(Path::FromFullPath(fullPath));
+    LOG_INFOF("Editor", "Saved timeline %s", fullPath.c_str());
+    return true;
+}
+
 namespace {
 // What a new file of each kind starts as. Scenes aren't here: they copy a scene's setup.
 const char* StarterText(AssetKind kind, const std::string& name) {
@@ -1098,6 +1145,10 @@ bool EditorApplication::SaveActiveDocumentAs(const std::string& fullPath) {
     if (doc->IsScene()) {
         StoreGrid(*doc->scene);
         ok = SaveScene(*doc->scene, fullPath);
+    } else if (doc->IsTimeline()) {
+        if (!SaveTimelineDocument(*doc, fullPath)) return false;
+        ReplaceActiveDocument(fullPath);
+        return true;
     } else {
         std::unordered_map<Entity, int> localIds = doc->localIds;  // the original keeps its own
         ok = PrefabEditing::SaveFile(doc->scene->GetWorld(), fullPath, localIds, doc->parameters, registry_,

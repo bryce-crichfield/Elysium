@@ -8,8 +8,8 @@
 --   playable  its owner can pay for it now; a card that can't be paid for is dimmed
 --   hidden    not shown at all
 --   top       drawn over the other cards (the "uiTop" layer)
---   dissolve  0 -> 1 while it burns away (played); its face goes with it
---   burst     0 -> 1 while its sparks fly (the Burst child), else nil
+-- Played, Timelines/CardCast.xml burns it: it dissolves the frame (the art, writing and tint
+-- follow it here) and plays the Burst child's sparks. Hidden, it's put back whole.
 -- Where it sits and how big is whoever binds it's business (Transform); this only draws.
 local Widgets = require("Scripts/Components/Widgets")
 local Sfx = require("Scripts/Menu/Sfx")
@@ -66,6 +66,9 @@ function Card:Update(entity, dt)
     if not view or view.hidden or not view.card then
         Widgets.SetVisible(entity, false)
         self.hover = false
+        SetDissolve(self.frame, 0)
+        local burst = self:BurstLayer()
+        if burst then burst:Set("uProgress", 1) end
         return
     end
 
@@ -73,15 +76,16 @@ function Card:Update(entity, dt)
     Show(entity, true)
     Show(self.frame, true)
     Show(self.burst, true)
-    local dissolve = view.dissolve or 0
+    local fmat = self.frame and GetComponent(self.frame, "Material")
+    local ftex = fmat and fmat:Layer("Texture")
+    local dissolve = ftex and ftex:Get("uDissolve") or 0
     -- It fades as it burns, mostly toward the end, so it smoulders away rather than just eroding.
     local fade = 1 - dissolve * dissolve
-    local ftex = SetDissolve(self.frame, dissolve)
-    if ftex then ftex:Set("uTint", Fade(WHITE, fade)) end
+    if ftex then
+        ftex:Set("uDissolveEdge", MANA_EDGE)
+        ftex:Set("uTint", Fade(WHITE, fade))
+    end
     SetDissolve(self.parts.Art, dissolve)
-    local bmat = self.burst and GetComponent(self.burst, "Material")
-    local burst = bmat and bmat:Layer("Burst")
-    if burst then burst:Set("uProgress", view.burst or 1) end
     for _, name in ipairs(FACE) do Show(self.parts[name], view.faceUp) end
     for _, name in ipairs(BACK) do Show(self.parts[name], not view.faceUp) end
 
@@ -95,8 +99,7 @@ function Card:Update(entity, dt)
     if dissolve > 0 then target = 0 end
     self.glow = Widgets.Ease(self.glow, target, 12, dt)
     Widgets.SetGlow(self.frame, self.glow)
-    local mat = self.frame and GetComponent(self.frame, "Material")
-    local stroke = mat and mat:Layer("Stroke")
+    local stroke = fmat and fmat:Layer("Stroke")
     if stroke then stroke:Set("uColor", (view.hover or view.chosen) and Widgets.HOVER or Widgets.EDGE) end
 
     if not view.faceUp then return end
@@ -108,6 +111,12 @@ function Card:Update(entity, dt)
     self:SetArt(card.art, usable, fade)
     local cost = card.cost or 0
     Widgets.ChildText(entity, "BlueCost", tostring(cost), Fade(cost > 0 and WHITE or DIM, ink))
+end
+
+-- The Burst child's sparks, which the cast timeline plays (uProgress 0 -> 1; 1 is spent).
+function Card:BurstLayer()
+    local mat = self.burst and GetComponent(self.burst, "Material")
+    return mat and mat:Layer("Burst")
 end
 
 -- The Art child's picture (a texture path, or nil for none), dimmed when the card can't be paid for

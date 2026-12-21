@@ -289,6 +289,17 @@ bool HierarchyEditor::PassesFilters(const EditorApplication& editor, const World
     return MatchesSearch(EntityLabel(world.GetEntityName(entity), entity), searchBuffer_);
 }
 
+// In a timeline tab, the entity the timeline plays on: tracks' paths start from it.
+static bool IsTimelineRoot(const EditorApplication& editor, Entity entity) {
+    const EditorDocument* doc = editor.GetActiveDocumentInfo();
+    return doc && doc->IsTimeline() && entity == doc->subject;
+}
+
+static void TimelineRootTooltip(const EditorApplication& editor) {
+    const std::string file = std::filesystem::path(editor.GetActiveDocumentInfo()->fullPath).filename().string();
+    ItemTooltip((file + " plays on this. Its tracks' paths start here.").c_str());
+}
+
 // An entity's name, and for a placed prefab the prefab it came from: "Unit1 [Unit]".
 static std::string HierarchyLabel(const World& world, Entity entity) {
     std::string label = EntityLabel(world.GetEntityName(entity), entity);
@@ -358,13 +369,17 @@ void HierarchyEditor::DrawEntityList(EditorApplication& editor) {
         // Same icon and color as the tree: a placement is a green box wherever it appears. The flat
         // list used to draw a bare name, so searching made prefabs indistinguishable from entities.
         const bool isPrefab = PrefabInstances::IsRoot(*world, entity);
-        const std::string label = std::string(isPrefab ? ICON_FA_BOX : ICON_FA_CUBE) + "  " + HierarchyLabel(*world, entity);
-        if (isPrefab) ImGui::PushStyleColor(ImGuiCol_Text, Palette().AssetPrefab);
+        const bool isTimelineRoot = IsTimelineRoot(editor, entity);
+        const char* icon = isTimelineRoot ? ICON_FA_TIMELINE : isPrefab ? ICON_FA_BOX : ICON_FA_CUBE;
+        const std::string label = std::string(icon) + "  " + HierarchyLabel(*world, entity);
+        const bool tinted = isPrefab || isTimelineRoot;
+        if (tinted) ImGui::PushStyleColor(ImGuiCol_Text, isTimelineRoot ? Palette().AssetAnimation : Palette().AssetPrefab);
         if (ImGui::Selectable(label.c_str(), editor.IsSelected(entity), ImGuiSelectableFlags_SpanAllColumns)) {
             HandleRowClick(editor, entity);
         }
-        if (isPrefab) ImGui::PopStyleColor();
-        if (isPrefab) ItemTooltip(("Prefab: " + world->GetComponent<PrefabInstanceComponent>(entity).src).c_str());
+        if (tinted) ImGui::PopStyleColor();
+        if (isTimelineRoot) TimelineRootTooltip(editor);
+        else if (isPrefab) ItemTooltip(("Prefab: " + world->GetComponent<PrefabInstanceComponent>(entity).src).c_str());
         DrawEntityContextMenu(editor, entity);
         ImGui::PopID();
 
@@ -491,11 +506,14 @@ void HierarchyEditor::DrawHierarchyNode(EditorApplication& editor, Entity entity
 
     ImGui::PushID((int)entity);
     if (hasChildren) ApplyOpenRequest(openRequest_);
-    const char* icon = isPrefab ? ICON_FA_BOX : hasChildren ? ICON_FA_LAYER_GROUP : ICON_FA_CUBE;
-    if (isPrefab) ImGui::PushStyleColor(ImGuiCol_Text, Palette().AssetPrefab);
+    const bool isTimelineRoot = IsTimelineRoot(editor, entity);
+    const char* icon = isTimelineRoot ? ICON_FA_TIMELINE : isPrefab ? ICON_FA_BOX : hasChildren ? ICON_FA_LAYER_GROUP : ICON_FA_CUBE;
+    const bool tinted = isPrefab || isTimelineRoot;
+    if (tinted) ImGui::PushStyleColor(ImGuiCol_Text, isTimelineRoot ? Palette().AssetAnimation : Palette().AssetPrefab);
     bool open = ImGui::TreeNodeEx("##node", flags, "%s  %s", icon, label.c_str());
-    if (isPrefab) ImGui::PopStyleColor();
-    if (isPrefab) ItemTooltip(("Prefab: " + world->GetComponent<PrefabInstanceComponent>(entity).src).c_str());
+    if (tinted) ImGui::PopStyleColor();
+    if (isTimelineRoot) TimelineRootTooltip(editor);
+    else if (isPrefab) ItemTooltip(("Prefab: " + world->GetComponent<PrefabInstanceComponent>(entity).src).c_str());
 
     if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())
         HandleRowClick(editor, entity);

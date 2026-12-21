@@ -111,6 +111,34 @@ bool ComponentEditCommand::MergeWith(const EditorCommand& newer) {
     return true;
 }
 
+// --- TimelineEditCommand ------------------------------------------------------------------
+
+TimelineEditCommand::TimelineEditCommand(Timeline before, Timeline after, std::string label)
+    : before_(std::move(before)), after_(std::move(after)), label_(std::move(label)) {}
+
+namespace {
+Timeline* ActiveTimeline(CommandContext& context) {
+    // Histories are per tab, so the active tab's timeline is this command's.
+    const EditorDocument* doc = context.editor.GetActiveDocumentInfo();
+    return doc && doc->timeline ? doc->timeline.get() : nullptr;
+}
+}  // namespace
+
+void TimelineEditCommand::Do(CommandContext& context) {
+    if (Timeline* timeline = ActiveTimeline(context)) *timeline = after_;
+}
+
+void TimelineEditCommand::Undo(CommandContext& context) {
+    if (Timeline* timeline = ActiveTimeline(context)) *timeline = before_;
+}
+
+bool TimelineEditCommand::MergeWith(const EditorCommand& newer) {
+    const auto* other = dynamic_cast<const TimelineEditCommand*>(&newer);
+    if (!other) return false;
+    after_ = other->after_;
+    return true;
+}
+
 // --- SubtreeCommand -----------------------------------------------------------------------
 
 void SubtreeCommand::Bind(CommandContext& context, Entity root) {

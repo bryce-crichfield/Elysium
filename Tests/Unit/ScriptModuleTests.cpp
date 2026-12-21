@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include "Core/Components/NameComponent.h"
+#include "Core/Components/TimelineComponent.h"
 #include "Core/Components/TransformComponent.h"
 #include "Core/Network.h"
 #include "Core/ScriptModule.h"
@@ -120,4 +121,27 @@ TEST_CASE("ScriptModule NetSend wraps the text in a ScriptMessage packet") {
     REQUIRE(bytes.size() == PacketHeader::SIZE + 8);
     CHECK(bytes[0] == static_cast<uint8_t>(PacketType::ScriptMessage));
     CHECK(std::string(bytes.begin() + PacketHeader::SIZE, bytes.end()) == "move 3 4");
+}
+
+TEST_CASE("ScriptModule queues timelines on an entity and reports on them") {
+    ModuleFixture f;
+    f.world.RegisterComponent<TimelineComponent>();
+    const Entity card = f.Named("Card");
+
+    const int first = f.module.TimelinePlay(card, "Timelines/A.xml", {{"X", Value(1.0f)}});
+    const int second = f.module.TimelinePlay(card, "Timelines/B.xml", {});
+    CHECK(first != second);
+    const auto& queue = f.world.GetComponent<TimelineComponent>(card).queue;
+    REQUIRE(queue.size() == 2);
+    CHECK(queue[0].timeline == "Timelines/A.xml");
+    CHECK(queue[0].parameters.at("X") == Value(1.0f));
+
+    CHECK_FALSE(f.module.TimelineDone(card, first));
+    CHECK_FALSE(f.module.TimelineFired(card, first, "Released"));
+    f.module.TimelineStop(card, first);
+    CHECK(f.module.TimelineDone(card, first));
+    CHECK(f.module.TimelineFired(card, first, "Released"));
+
+    const Entity bare = f.Named("Bare");
+    CHECK(f.module.TimelineDone(bare, 1));
 }

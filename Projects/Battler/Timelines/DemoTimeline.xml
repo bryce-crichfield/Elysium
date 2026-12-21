@@ -1,0 +1,15 @@
+<Timeline duration="2.1">
+  <Parameter name="Start"  type="Vector3" />
+  <Parameter name="Center" type="Vector3" />
+
+  <Track target="."  component="Transform" field="localPosition">
+    <Key time="0"    value="$Start"  ease="Smooth" />
+    <Key time="0.35" value="$Center" />
+  </Track>
+  <Track target="Face" component="CardView" field="dissolve">
+    <Key time="1.38" value="0" />
+    <Key time="2.08" value="1" ease="Linear" />
+  </Track>
+
+  <Event time="1.38" name="Released" />
+</Timeline>

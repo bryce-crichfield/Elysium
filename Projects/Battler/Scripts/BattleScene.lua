@@ -413,10 +413,7 @@ function Battle:Update(dt)
         f.t = f.t + dt
         if f.t > 1.1 then table.remove(self.floaters, i) end
     end
-    if self.banner then
-        self.banner.t = self.banner.t + dt
-        if self.banner.duration and self.banner.t > self.banner.duration then self.banner = nil end
-    end
+    if self.banner and self.banner.fade and TimelineDone(self:Hud("Banner"), self.banner.fade) then self.banner = nil end
 
     Board.SyncView()
     local mouse = GetMousePosition()
@@ -616,8 +613,24 @@ function Battle:Living(team)
     return list
 end
 
-function Battle:ShowBanner(text, sub, duration)
-    self.banner = { text = text, sub = sub, t = 0, duration = duration }
+-- The banner across the middle. A `timed` one (a turn's) fades in and out
+-- (Timelines/PhaseBanner.xml), and AwaitBanner waits for it; otherwise it stays up.
+function Battle:ShowBanner(text, sub, timed)
+    local root = self:Hud("Banner")
+    if root and self.banner and self.banner.fade then TimelineStop(root, self.banner.fade) end
+    self.banner = { text = text, sub = sub }
+    if not root then return end
+    if timed then
+        self.banner.fade = TimelinePlay(root, "Timelines/PhaseBanner.xml")
+    else
+        local layer = GetComponent(root, "Layer")
+        if layer then layer.opacity = 1 end
+    end
+end
+
+-- Waits (in the battle's coroutine) for a timed banner to fade out.
+function Battle:AwaitBanner()
+    while self.banner and self.banner.fade do coroutine.yield() end
 end
 
 function Battle:CheckOver()
@@ -662,8 +675,8 @@ function Battle:BeginPhase(team)
     local title
     if team == self.me then title = self.net and "YOUR PHASE" or "PLAYER PHASE"
     else title = self.net and "OPPONENT'S PHASE" or "ENEMY PHASE" end
-    self:ShowBanner(title, "Turn " .. self.turn, 1.2)
-    Wait(1.2)
+    self:ShowBanner(title, "Turn " .. self.turn, true)
+    self:AwaitBanner()
     self:Recharge()
     if team == self.me then
         local first = self:Living(self.me)[1]
@@ -1434,8 +1447,6 @@ function Battle:Hud(id)
     return e
 end
 
-local function WithAlpha(c, a) return { r = c.r, g = c.g, b = c.b, a = a } end
-
 -- The HUD is laid out for the layout size; on a bigger screen each piece keeps to its edge.
 -- (The hero frames keep to theirs themselves: Scripts/Components/HeroFrame.lua.)
 function Battle:AnchorHud()
@@ -1486,11 +1497,11 @@ function Battle:UpdateBanner()
     local root = self:Hud("Banner")
     if not root then return end
     local b = self.banner
-    if self.state == "loading" then b = { text = "Reading the battlefield...", t = 1 } end
+    if self.state == "loading" then b = { text = "Reading the battlefield..." } end
 
     -- The hero frames fade out while a turn's banner is up, and back after (a root's
     -- opacity fades everything under it).
-    local turnBanner = b ~= nil and b.duration ~= nil
+    local turnBanner = b ~= nil and b.fade ~= nil
     self.framesOpacity = Widgets.Ease(self.framesOpacity or 1, turnBanner and 0 or 1, 10, self.dt or 0)
     for _, frame in ipairs(HeroFrames and HeroFrames.Frames() or {}) do
         local layer = GetComponent(frame, "Layer")
@@ -1498,14 +1509,10 @@ function Battle:UpdateBanner()
     end
     Widgets.SetVisible(root, b ~= nil)
     if not b then return end
-    local a = b.duration and math.floor(255 * math.min(1, (b.duration - b.t) * 3, b.t * 4)) or 255
-    a = math.max(0, math.min(255, a))
-    Widgets.SetFill(root, {r = 8, g = 8, b = 14, a = math.floor(a * 0.8)})
-    local mat = GetComponent(root, "Material")
-    local fire = mat and mat:Layer("Fire")
-    if fire then fire:Set("uIntensity", 0.6 * a / 255) end
-    Widgets.ChildText(root, "Text", b.text, WithAlpha({r = 255, g = 215, b = 120}, a))
-    Widgets.ChildText(root, "Sub", b.sub or "", WithAlpha({r = 220, g = 220, b = 230}, a))
+    -- A turn's banner fades by the root's opacity (Timelines/PhaseBanner.xml).
+    Widgets.SetFill(root, {r = 8, g = 8, b = 14, a = 204})
+    Widgets.ChildText(root, "Text", b.text, {r = 255, g = 215, b = 120, a = 255})
+    Widgets.ChildText(root, "Sub", b.sub or "", {r = 220, g = 220, b = 230, a = 255})
 end
 
 return Battle
