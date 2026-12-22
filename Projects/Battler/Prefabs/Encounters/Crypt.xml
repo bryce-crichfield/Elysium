@@ -21,732 +21,943 @@
             <TransformComponent x="0" y="-288"/>
         </Entity>
         <Entity id="4">
-            <NameComponent name="Mob1:Knight"/>
+            <NameComponent name="Mob1:Skeleton"/>
             <ParentComponent target="0"/>
             <TransformComponent x="0" y="224"/>
         </Entity>
         <Entity id="5">
-            <NameComponent name="Mob2:Archer"/>
+            <NameComponent name="Mob2:SkeletonArcher"/>
             <ParentComponent target="0"/>
             <TransformComponent x="192" y="192"/>
         </Entity>
         <Entity id="6">
-            <NameComponent name="Mob3:Hulk"/>
+            <NameComponent name="Mob3:FleshGolem"/>
             <ParentComponent target="0"/>
             <TransformComponent x="-192" y="192"/>
         </Entity>
         <Entity id="7">
-            <NameComponent name="Mob4:Vampire"/>
+            <NameComponent name="Mob4:Warlock"/>
             <ParentComponent target="0"/>
             <TransformComponent x="0" y="288"/>
         </Entity>
     </Entities>
-    <PrefabInstance src="../Pillar.xml" id="Pillar0">
-        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Pillar.xml" id="Pillar1">
-        <Override entity="0" component="TransformComponent" field="y" value="160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Pillar.xml" id="Pillar2">
-        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Pillar.xml" id="Pillar3">
-        <Override entity="0" component="TransformComponent" field="x" value="192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Pillar.xml" id="Pillar4">
-        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile0_0">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone1">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
         <Override entity="0" component="TransformComponent" field="y" value="-352"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile0_1">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone2">
         <Override entity="0" component="TransformComponent" field="x" value="-64"/>
         <Override entity="0" component="TransformComponent" field="y" value="-320"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile0_10">
-        <Override entity="0" component="TransformComponent" field="x" value="-640"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile0_2">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone3">
         <Override entity="0" component="TransformComponent" field="x" value="-128"/>
         <Override entity="0" component="TransformComponent" field="y" value="-288"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile0_3">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone4">
         <Override entity="0" component="TransformComponent" field="x" value="-192"/>
         <Override entity="0" component="TransformComponent" field="y" value="-256"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile0_4">
+    <PrefabInstance src="../Props/Floor_Dirt.xml" id="Floor_Dirt1">
         <Override entity="0" component="TransformComponent" field="x" value="-256"/>
         <Override entity="0" component="TransformComponent" field="y" value="-224"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile0_5">
+    <PrefabInstance src="../Props/Floor_Dirt.xml" id="Floor_Dirt2">
         <Override entity="0" component="TransformComponent" field="x" value="-320"/>
         <Override entity="0" component="TransformComponent" field="y" value="-192"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile0_6">
+    <PrefabInstance src="../Props/Floor_Dirt.xml" id="Floor_Dirt3">
         <Override entity="0" component="TransformComponent" field="x" value="-384"/>
         <Override entity="0" component="TransformComponent" field="y" value="-160"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile0_7">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone5">
         <Override entity="0" component="TransformComponent" field="x" value="-448"/>
         <Override entity="0" component="TransformComponent" field="y" value="-128"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile0_8">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone6">
         <Override entity="0" component="TransformComponent" field="x" value="-512"/>
         <Override entity="0" component="TransformComponent" field="y" value="-96"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile0_9">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone7">
         <Override entity="0" component="TransformComponent" field="x" value="-576"/>
         <Override entity="0" component="TransformComponent" field="y" value="-64"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile10_0">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone8">
+        <Override entity="0" component="TransformComponent" field="x" value="-640"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone9">
+        <Override entity="0" component="TransformComponent" field="x" value="64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-320"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone10">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-288"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone11">
+        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-256"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone12">
+        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-224"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone13">
+        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-192"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone14">
+        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone15">
+        <Override entity="0" component="TransformComponent" field="x" value="-320"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone16">
+        <Override entity="0" component="TransformComponent" field="x" value="-384"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone1">
+        <Override entity="0" component="TransformComponent" field="x" value="-448"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone2">
+        <Override entity="0" component="TransformComponent" field="x" value="-512"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone3">
+        <Override entity="0" component="TransformComponent" field="x" value="-576"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone17">
+        <Override entity="0" component="TransformComponent" field="x" value="-640"/>
+        <Override entity="0" component="TransformComponent" field="y" value="32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone18">
+        <Override entity="0" component="TransformComponent" field="x" value="128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-288"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone19">
+        <Override entity="0" component="TransformComponent" field="x" value="64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-256"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone20">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-224"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone21">
+        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-192"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone22">
+        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone23">
+        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone24">
+        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone25">
+        <Override entity="0" component="TransformComponent" field="x" value="-320"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone4">
+        <Override entity="0" component="TransformComponent" field="x" value="-384"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone5">
+        <Override entity="0" component="TransformComponent" field="x" value="-448"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone6">
+        <Override entity="0" component="TransformComponent" field="x" value="-512"/>
+        <Override entity="0" component="TransformComponent" field="y" value="32"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone26">
+        <Override entity="0" component="TransformComponent" field="x" value="-576"/>
+        <Override entity="0" component="TransformComponent" field="y" value="64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone27">
+        <Override entity="0" component="TransformComponent" field="x" value="192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-256"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone28">
+        <Override entity="0" component="TransformComponent" field="x" value="128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-224"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone29">
+        <Override entity="0" component="TransformComponent" field="x" value="64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-192"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone30">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone31">
+        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone32">
+        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone33">
+        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone34">
+        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone7">
+        <Override entity="0" component="TransformComponent" field="x" value="-320"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone8">
+        <Override entity="0" component="TransformComponent" field="x" value="-384"/>
+        <Override entity="0" component="TransformComponent" field="y" value="32"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone9">
+        <Override entity="0" component="TransformComponent" field="x" value="-448"/>
+        <Override entity="0" component="TransformComponent" field="y" value="64"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone35">
+        <Override entity="0" component="TransformComponent" field="x" value="-512"/>
+        <Override entity="0" component="TransformComponent" field="y" value="96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Dirt.xml" id="Floor_Dirt4">
+        <Override entity="0" component="TransformComponent" field="x" value="256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-224"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone36">
+        <Override entity="0" component="TransformComponent" field="x" value="192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-192"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone37">
+        <Override entity="0" component="TransformComponent" field="x" value="128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone38">
+        <Override entity="0" component="TransformComponent" field="x" value="64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone39">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone40">
+        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone41">
+        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone42">
+        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone43">
+        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone44">
+        <Override entity="0" component="TransformComponent" field="x" value="-320"/>
+        <Override entity="0" component="TransformComponent" field="y" value="64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone45">
+        <Override entity="0" component="TransformComponent" field="x" value="-384"/>
+        <Override entity="0" component="TransformComponent" field="y" value="96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone46">
+        <Override entity="0" component="TransformComponent" field="x" value="-448"/>
+        <Override entity="0" component="TransformComponent" field="y" value="128"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Dirt.xml" id="Floor_Dirt5">
+        <Override entity="0" component="TransformComponent" field="x" value="320"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-192"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone47">
+        <Override entity="0" component="TransformComponent" field="x" value="256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone48">
+        <Override entity="0" component="TransformComponent" field="x" value="192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone49">
+        <Override entity="0" component="TransformComponent" field="x" value="128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone50">
+        <Override entity="0" component="TransformComponent" field="x" value="64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Dirt.xml" id="Floor_Dirt6">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Dirt.xml" id="Floor_Dirt7">
+        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone51">
+        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone52">
+        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone53">
+        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone54">
+        <Override entity="0" component="TransformComponent" field="x" value="-320"/>
+        <Override entity="0" component="TransformComponent" field="y" value="128"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone55">
+        <Override entity="0" component="TransformComponent" field="x" value="-384"/>
+        <Override entity="0" component="TransformComponent" field="y" value="160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Dirt.xml" id="Floor_Dirt8">
+        <Override entity="0" component="TransformComponent" field="x" value="384"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone56">
+        <Override entity="0" component="TransformComponent" field="x" value="320"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone57">
+        <Override entity="0" component="TransformComponent" field="x" value="256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone58">
+        <Override entity="0" component="TransformComponent" field="x" value="192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone59">
+        <Override entity="0" component="TransformComponent" field="x" value="128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Dirt.xml" id="Floor_Dirt9">
+        <Override entity="0" component="TransformComponent" field="x" value="64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Dirt.xml" id="Floor_Dirt10">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone60">
+        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone61">
+        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone62">
+        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="128"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone63">
+        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone64">
+        <Override entity="0" component="TransformComponent" field="x" value="-320"/>
+        <Override entity="0" component="TransformComponent" field="y" value="192"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Dirt.xml" id="Floor_Dirt11">
+        <Override entity="0" component="TransformComponent" field="x" value="448"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone65">
+        <Override entity="0" component="TransformComponent" field="x" value="384"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone66">
+        <Override entity="0" component="TransformComponent" field="x" value="320"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone67">
+        <Override entity="0" component="TransformComponent" field="x" value="256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone68">
+        <Override entity="0" component="TransformComponent" field="x" value="192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone69">
+        <Override entity="0" component="TransformComponent" field="x" value="128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone70">
+        <Override entity="0" component="TransformComponent" field="x" value="64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone71">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone72">
+        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="128"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone73">
+        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone74">
+        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="192"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone75">
+        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="224"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone76">
+        <Override entity="0" component="TransformComponent" field="x" value="512"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone10">
+        <Override entity="0" component="TransformComponent" field="x" value="448"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone11">
+        <Override entity="0" component="TransformComponent" field="x" value="384"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone12">
+        <Override entity="0" component="TransformComponent" field="x" value="320"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone13">
+        <Override entity="0" component="TransformComponent" field="x" value="256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="32"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone77">
+        <Override entity="0" component="TransformComponent" field="x" value="192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone78">
+        <Override entity="0" component="TransformComponent" field="x" value="128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone79">
+        <Override entity="0" component="TransformComponent" field="x" value="64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="128"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone80">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone81">
+        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="192"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone82">
+        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="224"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone83">
+        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="256"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone84">
+        <Override entity="0" component="TransformComponent" field="x" value="576"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone14">
+        <Override entity="0" component="TransformComponent" field="x" value="512"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone15">
+        <Override entity="0" component="TransformComponent" field="x" value="448"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-13.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone16">
+        <Override entity="0" component="TransformComponent" field="x" value="384"/>
+        <Override entity="0" component="TransformComponent" field="y" value="32"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-13.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone17">
+        <Override entity="0" component="TransformComponent" field="x" value="320"/>
+        <Override entity="0" component="TransformComponent" field="y" value="64"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone85">
+        <Override entity="0" component="TransformComponent" field="x" value="256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone86">
+        <Override entity="0" component="TransformComponent" field="x" value="192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="128"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone87">
+        <Override entity="0" component="TransformComponent" field="x" value="128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone88">
+        <Override entity="0" component="TransformComponent" field="x" value="64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="192"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone89">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="224"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone90">
+        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="256"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone91">
+        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="288"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone92">
         <Override entity="0" component="TransformComponent" field="x" value="640"/>
         <Override entity="0" component="TransformComponent" field="y" value="-32"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile10_1">
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone18">
         <Override entity="0" component="TransformComponent" field="x" value="576"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile10_10">
-        <Override entity="0" component="TransformComponent" field="y" value="288"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile10_11">
-        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="320"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile10_2">
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone19">
         <Override entity="0" component="TransformComponent" field="x" value="512"/>
         <Override entity="0" component="TransformComponent" field="y" value="32"/>
-        <Override entity="0" component="TransformComponent" field="z" value="24.4"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-13.2548"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile10_3">
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone20">
         <Override entity="0" component="TransformComponent" field="x" value="448"/>
         <Override entity="0" component="TransformComponent" field="y" value="64"/>
-        <Override entity="0" component="TransformComponent" field="z" value="24.4"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-13.2548"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile10_4">
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone21">
         <Override entity="0" component="TransformComponent" field="x" value="384"/>
         <Override entity="0" component="TransformComponent" field="y" value="96"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile10_5">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone93">
         <Override entity="0" component="TransformComponent" field="x" value="320"/>
         <Override entity="0" component="TransformComponent" field="y" value="128"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile10_6">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone94">
         <Override entity="0" component="TransformComponent" field="x" value="256"/>
         <Override entity="0" component="TransformComponent" field="y" value="160"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile10_7">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone95">
         <Override entity="0" component="TransformComponent" field="x" value="192"/>
         <Override entity="0" component="TransformComponent" field="y" value="192"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile10_8">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone96">
         <Override entity="0" component="TransformComponent" field="x" value="128"/>
         <Override entity="0" component="TransformComponent" field="y" value="224"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile10_9">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone97">
         <Override entity="0" component="TransformComponent" field="x" value="64"/>
         <Override entity="0" component="TransformComponent" field="y" value="256"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile11_1">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone98">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="288"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone99">
+        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
+        <Override entity="0" component="TransformComponent" field="y" value="320"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone22">
         <Override entity="0" component="TransformComponent" field="x" value="640"/>
         <Override entity="0" component="TransformComponent" field="y" value="32"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile11_10">
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone23">
+        <Override entity="0" component="TransformComponent" field="x" value="576"/>
+        <Override entity="0" component="TransformComponent" field="y" value="64"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-13.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone24">
+        <Override entity="0" component="TransformComponent" field="x" value="512"/>
+        <Override entity="0" component="TransformComponent" field="y" value="96"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-13.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Ledge_Stone.xml" id="Ledge_Stone25">
+        <Override entity="0" component="TransformComponent" field="x" value="448"/>
+        <Override entity="0" component="TransformComponent" field="y" value="128"/>
+        <Override entity="0" component="TransformComponent" field="z" value="-29.2548"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone100">
+        <Override entity="0" component="TransformComponent" field="x" value="384"/>
+        <Override entity="0" component="TransformComponent" field="y" value="160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone101">
+        <Override entity="0" component="TransformComponent" field="x" value="320"/>
+        <Override entity="0" component="TransformComponent" field="y" value="192"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone102">
+        <Override entity="0" component="TransformComponent" field="x" value="256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="224"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone103">
+        <Override entity="0" component="TransformComponent" field="x" value="192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="256"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone104">
+        <Override entity="0" component="TransformComponent" field="x" value="128"/>
+        <Override entity="0" component="TransformComponent" field="y" value="288"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone105">
         <Override entity="0" component="TransformComponent" field="x" value="64"/>
         <Override entity="0" component="TransformComponent" field="y" value="320"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile11_11">
+    <PrefabInstance src="../Props/Floor_Stone.xml" id="Floor_Stone106">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
         <Override entity="0" component="TransformComponent" field="y" value="352"/>
     </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile11_2">
-        <Override entity="0" component="TransformComponent" field="x" value="576"/>
-        <Override entity="0" component="TransformComponent" field="y" value="64"/>
-        <Override entity="0" component="TransformComponent" field="z" value="24.4"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile11_3">
-        <Override entity="0" component="TransformComponent" field="x" value="512"/>
-        <Override entity="0" component="TransformComponent" field="y" value="96"/>
-        <Override entity="0" component="TransformComponent" field="z" value="24.4"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile11_4">
-        <Override entity="0" component="TransformComponent" field="x" value="448"/>
-        <Override entity="0" component="TransformComponent" field="y" value="128"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile11_5">
-        <Override entity="0" component="TransformComponent" field="x" value="384"/>
-        <Override entity="0" component="TransformComponent" field="y" value="160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile11_6">
-        <Override entity="0" component="TransformComponent" field="x" value="320"/>
-        <Override entity="0" component="TransformComponent" field="y" value="192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile11_7">
-        <Override entity="0" component="TransformComponent" field="x" value="256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="224"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile11_8">
-        <Override entity="0" component="TransformComponent" field="x" value="192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="256"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile11_9">
-        <Override entity="0" component="TransformComponent" field="x" value="128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="288"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile1_0">
-        <Override entity="0" component="TransformComponent" field="x" value="64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-320"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile1_1">
-        <Override entity="0" component="TransformComponent" field="y" value="-288"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile1_10">
-        <Override entity="0" component="TransformComponent" field="x" value="-576"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile1_11">
-        <Override entity="0" component="TransformComponent" field="x" value="-640"/>
-        <Override entity="0" component="TransformComponent" field="y" value="32"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile1_2">
-        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-256"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile1_3">
-        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-224"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile1_4">
-        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile1_5">
-        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile1_6">
-        <Override entity="0" component="TransformComponent" field="x" value="-320"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile1_7">
-        <Override entity="0" component="TransformComponent" field="x" value="-384"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile1_8">
-        <Override entity="0" component="TransformComponent" field="x" value="-448"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile1_9">
-        <Override entity="0" component="TransformComponent" field="x" value="-512"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile2_0">
-        <Override entity="0" component="TransformComponent" field="x" value="128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-288"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile2_1">
-        <Override entity="0" component="TransformComponent" field="x" value="64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-256"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile2_10">
-        <Override entity="0" component="TransformComponent" field="x" value="-512"/>
-        <Override entity="0" component="TransformComponent" field="y" value="32"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile2_11">
-        <Override entity="0" component="TransformComponent" field="x" value="-576"/>
-        <Override entity="0" component="TransformComponent" field="y" value="64"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile2_2">
-        <Override entity="0" component="TransformComponent" field="y" value="-224"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile2_3">
-        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile2_4">
-        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile2_5">
-        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile2_6">
-        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile2_7">
-        <Override entity="0" component="TransformComponent" field="x" value="-320"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile2_8">
-        <Override entity="0" component="TransformComponent" field="x" value="-384"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile2_9">
-        <Override entity="0" component="TransformComponent" field="x" value="-448"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile3_0">
-        <Override entity="0" component="TransformComponent" field="x" value="192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-256"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile3_1">
-        <Override entity="0" component="TransformComponent" field="x" value="128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-224"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile3_10">
-        <Override entity="0" component="TransformComponent" field="x" value="-448"/>
-        <Override entity="0" component="TransformComponent" field="y" value="64"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile3_11">
-        <Override entity="0" component="TransformComponent" field="x" value="-512"/>
-        <Override entity="0" component="TransformComponent" field="y" value="96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile3_2">
-        <Override entity="0" component="TransformComponent" field="x" value="64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile3_3">
-        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile3_4">
-        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile3_5">
-        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile3_6">
-        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile3_7">
-        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile3_8">
-        <Override entity="0" component="TransformComponent" field="x" value="-320"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile3_9">
-        <Override entity="0" component="TransformComponent" field="x" value="-384"/>
-        <Override entity="0" component="TransformComponent" field="y" value="32"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile4_0">
-        <Override entity="0" component="TransformComponent" field="x" value="256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-224"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile4_1">
-        <Override entity="0" component="TransformComponent" field="x" value="192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile4_10">
-        <Override entity="0" component="TransformComponent" field="x" value="-384"/>
-        <Override entity="0" component="TransformComponent" field="y" value="96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile4_11">
-        <Override entity="0" component="TransformComponent" field="x" value="-448"/>
-        <Override entity="0" component="TransformComponent" field="y" value="128"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile4_2">
-        <Override entity="0" component="TransformComponent" field="x" value="128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile4_3">
-        <Override entity="0" component="TransformComponent" field="x" value="64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile4_4">
-        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile4_5">
-        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile4_6">
-        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile4_7">
-        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile4_8">
-        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="32"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile4_9">
-        <Override entity="0" component="TransformComponent" field="x" value="-320"/>
-        <Override entity="0" component="TransformComponent" field="y" value="64"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile5_0">
-        <Override entity="0" component="TransformComponent" field="x" value="320"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile5_1">
-        <Override entity="0" component="TransformComponent" field="x" value="256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile5_10">
-        <Override entity="0" component="TransformComponent" field="x" value="-320"/>
-        <Override entity="0" component="TransformComponent" field="y" value="128"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile5_11">
-        <Override entity="0" component="TransformComponent" field="x" value="-384"/>
-        <Override entity="0" component="TransformComponent" field="y" value="160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile5_2">
-        <Override entity="0" component="TransformComponent" field="x" value="192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile5_3">
-        <Override entity="0" component="TransformComponent" field="x" value="128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile5_4">
-        <Override entity="0" component="TransformComponent" field="x" value="64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile5_7">
-        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="32"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile5_8">
-        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="64"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile5_9">
-        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile6_0">
-        <Override entity="0" component="TransformComponent" field="x" value="384"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile6_1">
-        <Override entity="0" component="TransformComponent" field="x" value="320"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile6_10">
-        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile6_11">
-        <Override entity="0" component="TransformComponent" field="x" value="-320"/>
-        <Override entity="0" component="TransformComponent" field="y" value="192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile6_2">
-        <Override entity="0" component="TransformComponent" field="x" value="256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile6_3">
-        <Override entity="0" component="TransformComponent" field="x" value="192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile6_4">
-        <Override entity="0" component="TransformComponent" field="x" value="128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile6_7">
-        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="64"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile6_8">
-        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile6_9">
-        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="128"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile7_0">
-        <Override entity="0" component="TransformComponent" field="x" value="448"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-128"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile7_1">
-        <Override entity="0" component="TransformComponent" field="x" value="384"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile7_10">
-        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile7_11">
-        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="224"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile7_2">
-        <Override entity="0" component="TransformComponent" field="x" value="320"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile7_3">
-        <Override entity="0" component="TransformComponent" field="x" value="256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile7_4">
-        <Override entity="0" component="TransformComponent" field="x" value="192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile7_5">
-        <Override entity="0" component="TransformComponent" field="x" value="128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="32"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile7_6">
-        <Override entity="0" component="TransformComponent" field="x" value="64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="64"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile7_7">
-        <Override entity="0" component="TransformComponent" field="y" value="96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile7_8">
-        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="128"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile7_9">
-        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile8_0">
-        <Override entity="0" component="TransformComponent" field="x" value="512"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile8_1">
-        <Override entity="0" component="TransformComponent" field="x" value="448"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile8_10">
-        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="224"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile8_11">
-        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="256"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile8_2">
-        <Override entity="0" component="TransformComponent" field="x" value="384"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile8_3">
-        <Override entity="0" component="TransformComponent" field="x" value="320"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile8_4">
-        <Override entity="0" component="TransformComponent" field="x" value="256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="32"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile8_5">
-        <Override entity="0" component="TransformComponent" field="x" value="192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="64"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile8_6">
-        <Override entity="0" component="TransformComponent" field="x" value="128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile8_7">
-        <Override entity="0" component="TransformComponent" field="x" value="64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="128"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile8_8">
-        <Override entity="0" component="TransformComponent" field="y" value="160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile8_9">
-        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile9_0">
-        <Override entity="0" component="TransformComponent" field="x" value="576"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-64"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile9_1">
-        <Override entity="0" component="TransformComponent" field="x" value="512"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile9_10">
-        <Override entity="0" component="TransformComponent" field="x" value="-64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="256"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile9_11">
-        <Override entity="0" component="TransformComponent" field="x" value="-128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="288"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile9_2">
-        <Override entity="0" component="TransformComponent" field="x" value="448"/>
-        <Override entity="0" component="TransformComponent" field="z" value="24.4"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile9_3">
-        <Override entity="0" component="TransformComponent" field="x" value="384"/>
-        <Override entity="0" component="TransformComponent" field="y" value="32"/>
-        <Override entity="0" component="TransformComponent" field="z" value="24.4"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile9_4">
-        <Override entity="0" component="TransformComponent" field="x" value="320"/>
-        <Override entity="0" component="TransformComponent" field="y" value="64"/>
-        <Override entity="0" component="TransformComponent" field="z" value="8.3999996"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile9_5">
-        <Override entity="0" component="TransformComponent" field="x" value="256"/>
-        <Override entity="0" component="TransformComponent" field="y" value="96"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile9_6">
-        <Override entity="0" component="TransformComponent" field="x" value="192"/>
-        <Override entity="0" component="TransformComponent" field="y" value="128"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile9_7">
-        <Override entity="0" component="TransformComponent" field="x" value="128"/>
-        <Override entity="0" component="TransformComponent" field="y" value="160"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile9_8">
-        <Override entity="0" component="TransformComponent" field="x" value="64"/>
-        <Override entity="0" component="TransformComponent" field="y" value="192"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Tile.xml" id="Tile9_9">
-        <Override entity="0" component="TransformComponent" field="y" value="224"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Torch.xml" id="Torch0">
-        <Override entity="0" component="TransformComponent" field="x" value="4.4953995"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-323.83002"/>
-        <Override entity="0" component="TransformComponent" field="z" value="64.667999"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Torch.xml" id="Torch1">
-        <Override entity="0" component="TransformComponent" field="x" value="463.37634"/>
-        <Override entity="0" component="TransformComponent" field="y" value="39.715492"/>
-        <Override entity="0" component="TransformComponent" field="z" value="64.667999"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Torch.xml" id="Torch2">
-        <Override entity="0" component="TransformComponent" field="x" value="-451.38852"/>
-        <Override entity="0" component="TransformComponent" field="y" value="2.9974136"/>
-        <Override entity="0" component="TransformComponent" field="z" value="64.667999"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Torch.xml" id="Torch3">
-        <Override entity="0" component="TransformComponent" field="x" value="5.9942474"/>
-        <Override entity="0" component="TransformComponent" field="y" value="300.60025"/>
-        <Override entity="0" component="TransformComponent" field="z" value="64.668457"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_0">
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone1">
         <Override entity="0" component="TransformComponent" field="x" value="32"/>
         <Override entity="0" component="TransformComponent" field="y" value="-368"/>
     </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_1">
-        <Override entity="0" component="TransformComponent" field="x" value="-32"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-368"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_2">
-        <Override entity="0" component="TransformComponent" field="x" value="-96"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-336"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_3">
-        <Override entity="0" component="TransformComponent" field="x" value="-160"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-304"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_4">
-        <Override entity="0" component="TransformComponent" field="x" value="-224"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-272"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_5">
-        <Override entity="0" component="TransformComponent" field="x" value="-288"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-240"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_6">
-        <Override entity="0" component="TransformComponent" field="x" value="-352"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-208"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_7">
-        <Override entity="0" component="TransformComponent" field="x" value="-416"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-176"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_8">
-        <Override entity="0" component="TransformComponent" field="x" value="-480"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-144"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_9">
-        <Override entity="0" component="TransformComponent" field="x" value="-544"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-112"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_10">
-        <Override entity="0" component="TransformComponent" field="x" value="-608"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-80"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_11">
-        <Override entity="0" component="TransformComponent" field="x" value="-672"/>
-        <Override entity="0" component="TransformComponent" field="y" value="-48"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_12">
+    <PrefabInstance src="../Props/Doorway_Stone.xml" id="Doorway_Stone1">
         <Override entity="0" component="TransformComponent" field="x" value="96"/>
         <Override entity="0" component="TransformComponent" field="y" value="-336"/>
     </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_13">
-        <Override entity="0" component="TransformComponent" field="x" value="-672"/>
-        <Override entity="0" component="TransformComponent" field="y" value="16"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_14">
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone2">
         <Override entity="0" component="TransformComponent" field="x" value="160"/>
         <Override entity="0" component="TransformComponent" field="y" value="-304"/>
     </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_15">
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone3">
         <Override entity="0" component="TransformComponent" field="x" value="224"/>
         <Override entity="0" component="TransformComponent" field="y" value="-272"/>
     </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_16">
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone4">
         <Override entity="0" component="TransformComponent" field="x" value="288"/>
         <Override entity="0" component="TransformComponent" field="y" value="-240"/>
     </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_17">
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone5">
         <Override entity="0" component="TransformComponent" field="x" value="352"/>
         <Override entity="0" component="TransformComponent" field="y" value="-208"/>
     </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_18">
-        <Override entity="0" component="TransformComponent" field="x" value="-96"/>
-        <Override entity="0" component="TransformComponent" field="y" value="16"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_19">
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone6">
         <Override entity="0" component="TransformComponent" field="x" value="416"/>
         <Override entity="0" component="TransformComponent" field="y" value="-176"/>
     </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_20">
-        <Override entity="0" component="TransformComponent" field="x" value="-32"/>
-        <Override entity="0" component="TransformComponent" field="y" value="48"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_21">
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone7">
         <Override entity="0" component="TransformComponent" field="x" value="480"/>
         <Override entity="0" component="TransformComponent" field="y" value="-144"/>
     </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_22">
-        <Override entity="0" component="TransformComponent" field="x" value="96"/>
-        <Override entity="0" component="TransformComponent" field="y" value="16"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NW.xml" id="NW_23">
-        <Override entity="0" component="TransformComponent" field="x" value="32"/>
-        <Override entity="0" component="TransformComponent" field="y" value="48"/>
-    </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_24">
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone8">
         <Override entity="0" component="TransformComponent" field="x" value="544"/>
         <Override entity="0" component="TransformComponent" field="y" value="-112"/>
     </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_25">
+    <PrefabInstance src="../Props/Wall_Stone_Broken.xml" id="Wall_Stone_Broken1">
         <Override entity="0" component="TransformComponent" field="x" value="608"/>
         <Override entity="0" component="TransformComponent" field="y" value="-80"/>
     </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_26">
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone9">
         <Override entity="0" component="TransformComponent" field="x" value="672"/>
         <Override entity="0" component="TransformComponent" field="y" value="-48"/>
     </PrefabInstance>
-    <PrefabInstance src="../Wall3D_NE.xml" id="NE_27">
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone10">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.6,19.2 38.4,-12.8 25.6,-19.2 -38.4,12.8"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-32"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-368"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone11">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.6,19.2 38.4,-12.8 25.6,-19.2 -38.4,12.8"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-96"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-336"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone12">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.6,19.2 38.4,-12.8 25.6,-19.2 -38.4,12.8"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-160"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-304"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone13">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.6,19.2 38.4,-12.8 25.6,-19.2 -38.4,12.8"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-224"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-272"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone14">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.6,19.2 38.4,-12.8 25.6,-19.2 -38.4,12.8"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-288"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-240"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone15">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.6,19.2 38.4,-12.8 25.6,-19.2 -38.4,12.8"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-352"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-208"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone16">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.6,19.2 38.4,-12.8 25.6,-19.2 -38.4,12.8"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-416"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-176"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone17">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.6,19.2 38.4,-12.8 25.6,-19.2 -38.4,12.8"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-480"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-144"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone18">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.6,19.2 38.4,-12.8 25.6,-19.2 -38.4,12.8"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-544"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-112"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Window_Stone.xml" id="Window_Stone1">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.088,19.456 38.912,-12.544 25.088,-19.456 -38.912,12.544"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-608"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-80"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone19">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.6,19.2 38.4,-12.8 25.6,-19.2 -38.4,12.8"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-672"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-48"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Door_Iron.xml" id="Door_Iron1">
+        <Override entity="0" component="TransformComponent" field="x" value="71.04"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-348.48"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone20">
+        <Override entity="0" component="TransformComponent" field="x" value="-672"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-16"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone21">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.6,19.2 38.4,-12.8 25.6,-19.2 -38.4,12.8"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-672"/>
+        <Override entity="0" component="TransformComponent" field="y" value="16"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone22">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.6,19.2 38.4,-12.8 25.6,-19.2 -38.4,12.8"/>
+        <Override entity="0" component="TransformComponent" field="x" value="672"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-16"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone23">
         <Override entity="0" component="TransformComponent" field="x" value="672"/>
         <Override entity="0" component="TransformComponent" field="y" value="16"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone_Corner.xml" id="Wall_Stone_Corner1">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-384"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone_Corner.xml" id="Wall_Stone_Corner2">
+        <Override entity="0" component="TransformComponent" field="x" value="-704"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone_Corner.xml" id="Wall_Stone_Corner3">
+        <Override entity="0" component="TransformComponent" field="x" value="-640"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone_Corner.xml" id="Wall_Stone_Corner4">
+        <Override entity="0" component="TransformComponent" field="x" value="-704"/>
+        <Override entity="0" component="TransformComponent" field="y" value="32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone_Corner.xml" id="Wall_Stone_Corner5">
+        <Override entity="0" component="TransformComponent" field="x" value="704"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone_Corner.xml" id="Wall_Stone_Corner6">
+        <Override entity="0" component="TransformComponent" field="x" value="640"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone_Corner.xml" id="Wall_Stone_Corner7">
+        <Override entity="0" component="TransformComponent" field="x" value="704"/>
+        <Override entity="0" component="TransformComponent" field="y" value="32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Pillar_Stone.xml" id="Pillar_Stone1">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Pillar_Stone.xml" id="Pillar_Stone2">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="160"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Pillar_Stone.xml" id="Pillar_Stone3">
+        <Override entity="0" component="TransformComponent" field="x" value="-192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Pillar_Stone.xml" id="Pillar_Stone4">
+        <Override entity="0" component="TransformComponent" field="x" value="192"/>
+        <Override entity="0" component="TransformComponent" field="y" value="0"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Pillar_Stone.xml" id="Pillar_Stone5">
+        <Override entity="0" component="TransformComponent" field="x" value="-256"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-96"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone_Broken.xml" id="Wall_Stone_Broken2">
+        <Override entity="0" component="TransformComponent" field="x" value="-96"/>
+        <Override entity="0" component="TransformComponent" field="y" value="16"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone24">
+        <Override entity="0" component="TransformComponent" field="x" value="-32"/>
+        <Override entity="0" component="TransformComponent" field="y" value="48"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone.xml" id="Wall_Stone25">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-25.6,19.2 38.4,-12.8 25.6,-19.2 -38.4,12.8"/>
+        <Override entity="0" component="TransformComponent" field="x" value="32"/>
+        <Override entity="0" component="TransformComponent" field="y" value="48"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone_Broken.xml" id="Wall_Stone_Broken3">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-12.6406,25.6797 51.3594,-6.3203 13.8486,-25.0757 -50.1514,6.9243"/>
+        <Override entity="0" component="TransformComponent" field="x" value="96"/>
+        <Override entity="0" component="TransformComponent" field="y" value="16"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Wall_Stone_Corner.xml" id="Wall_Stone_Corner8">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="64"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Altar.xml" id="Altar1">
+        <Override entity="0" component="TransformComponent" field="x" value="0"/>
+        <Override entity="0" component="TransformComponent" field="y" value="6.4"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Gravestone.xml" id="Gravestone1">
+        <Override entity="0" component="TransformComponent" field="x" value="268.8"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-230.4"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Gravestone.xml" id="Gravestone2">
+        <Override entity="0" component="TransformComponent" field="x" value="332.8"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-198.4"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Gravestone.xml" id="Gravestone3">
+        <Override entity="0" component="TransformComponent" field="x" value="396.8"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-166.4"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Gravestone.xml" id="Gravestone4">
+        <Override entity="0" component="TransformComponent" field="x" value="460.8"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-134.4"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Gravestone.xml" id="Gravestone5">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-6.4,9.6 19.2,-3.2 6.4,-9.6 -19.2,3.2"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-268.8"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-230.4"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Gravestone.xml" id="Gravestone6">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-6.4,9.6 19.2,-3.2 6.4,-9.6 -19.2,3.2"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-332.8"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-198.4"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Gravestone.xml" id="Gravestone7">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="0" component="ColliderComponent" field="points" value="-6.4,9.6 19.2,-3.2 6.4,-9.6 -19.2,3.2"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-396.8"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-166.4"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Candles.xml" id="Candles1">
+        <Override entity="0" component="TransformComponent" field="x" value="297.6"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-212.8"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Candles.xml" id="Candles2">
+        <Override entity="0" component="TransformComponent" field="x" value="-361.6"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-180.8"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Torch_Wall.xml" id="Torch_Wall1">
+        <Override entity="0" component="TransformComponent" field="x" value="217.6"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-268.8"/>
+        <Override entity="0" component="TransformComponent" field="z" value="90"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Torch_Wall.xml" id="Torch_Wall2">
+        <Override entity="0" component="TransformComponent" field="x" value="537.6"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-108.8"/>
+        <Override entity="0" component="TransformComponent" field="z" value="90"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Torch_Wall.xml" id="Torch_Wall3">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="1" component="TransformComponent" field="x" value="20.858"/>
+        <Override entity="1" component="TransformComponent" field="y" value="10.4291"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-185.6"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-284.8"/>
+        <Override entity="0" component="TransformComponent" field="z" value="90"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Torch_Wall.xml" id="Torch_Wall4">
+        <Override entity="0" component="ModelComponent" field="yaw" value="-45"/>
+        <Override entity="1" component="TransformComponent" field="x" value="20.858"/>
+        <Override entity="1" component="TransformComponent" field="y" value="10.4291"/>
+        <Override entity="0" component="TransformComponent" field="x" value="-537.6"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-108.8"/>
+        <Override entity="0" component="TransformComponent" field="z" value="90"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Brazier.xml" id="Brazier1">
+        <Override entity="0" component="TransformComponent" field="x" value="377.6"/>
+        <Override entity="0" component="TransformComponent" field="y" value="169.6"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Brazier.xml" id="Brazier2">
+        <Override entity="0" component="TransformComponent" field="x" value="-390.4"/>
+        <Override entity="0" component="TransformComponent" field="y" value="163.2"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Chest.xml" id="Chest1">
+        <Override entity="0" component="TransformComponent" field="x" value="528"/>
+        <Override entity="0" component="TransformComponent" field="y" value="24"/>
+        <Override entity="0" component="TransformComponent" field="z" value="32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Pot_Clay.xml" id="Pot_Clay1">
+        <Override entity="0" component="TransformComponent" field="x" value="-595.2"/>
+        <Override entity="0" component="TransformComponent" field="y" value="9.6"/>
+        <Override entity="0" component="TransformComponent" field="z" value="16"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Pot_Clay.xml" id="Pot_Clay2">
+        <Override entity="0" component="TransformComponent" field="x" value="-588.8"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-9.6"/>
+        <Override entity="0" component="TransformComponent" field="z" value="16"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Rubble.xml" id="Rubble1">
+        <Override entity="0" component="TransformComponent" field="x" value="569.6"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-60.8"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Rubble.xml" id="Rubble2">
+        <Override entity="0" component="TransformComponent" field="x" value="-179.2"/>
+        <Override entity="0" component="TransformComponent" field="y" value="32"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Rubble.xml" id="Rubble3">
+        <Override entity="0" component="TransformComponent" field="x" value="134.4"/>
+        <Override entity="0" component="TransformComponent" field="y" value="48"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Bones.xml" id="Bones1">
+        <Override entity="0" component="TransformComponent" field="x" value="-140.8"/>
+        <Override entity="0" component="TransformComponent" field="y" value="-140.8"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Bones.xml" id="Bones2">
+        <Override entity="0" component="TransformComponent" field="x" value="217.6"/>
+        <Override entity="0" component="TransformComponent" field="y" value="140.8"/>
+    </PrefabInstance>
+    <PrefabInstance src="../Props/Bones.xml" id="Bones3">
+        <Override entity="0" component="TransformComponent" field="x" value="-384"/>
+        <Override entity="0" component="TransformComponent" field="y" value="44.8"/>
         <Override entity="0" component="TransformComponent" field="z" value="16"/>
     </PrefabInstance>
 </Prefab>

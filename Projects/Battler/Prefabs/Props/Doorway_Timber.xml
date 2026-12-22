@@ -1,0 +1,18 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="19.2" height="9.6" offsetX="-28.8" offsetY="-14.4" isTrigger="false" points="-38.4,-12.8 -32,-9.6 -19.2,-16 -25.6,-19.2" top="181.0193"/>
+            <ModelComponent model="Models/Props/Structure/Doorway_Timber.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Doorway_Timber"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+        <Entity id="1">
+            <ColliderComponent width="19.2" height="9.6" offsetX="28.8" offsetY="14.4" isTrigger="false" points="19.2,16 25.6,19.2 38.4,12.8 32,9.6" top="181.0193"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Jamb"/>
+            <ParentComponent target="0"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

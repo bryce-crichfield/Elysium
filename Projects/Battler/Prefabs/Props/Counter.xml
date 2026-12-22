@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="159.604" height="79.802" offsetX="-0.0089" offsetY="0.0037" isTrigger="false" points="-79.8109,-24.0888 48.1762,39.9047 79.7931,24.0963 -48.194,-39.8973" top="45.0894"/>
+            <ModelComponent model="Models/Props/Furniture/Counter.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Counter"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

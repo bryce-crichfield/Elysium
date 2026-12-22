@@ -1,0 +1,10 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ModelComponent model="Models/Props/Structure/Ledge_Stone.glb" scale="90.5097" yaw="45" centered="false" walkable="true"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Ledge_Stone"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

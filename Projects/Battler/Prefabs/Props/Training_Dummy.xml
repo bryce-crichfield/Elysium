@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="51.2" height="25.6" offsetX="0" offsetY="0" isTrigger="false" points="-25.6,0 0,12.8 25.6,0 0,-12.8" top="135.7645"/>
+            <ModelComponent model="Models/Props/Gameplay/Training_Dummy.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Training_Dummy"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

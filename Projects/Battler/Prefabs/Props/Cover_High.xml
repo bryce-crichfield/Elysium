@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="95.3418" height="47.6709" offsetX="0.1053" offsetY="-0.0365" isTrigger="false" points="-47.5656,-7.9612 15.9545,23.7989 47.7762,7.8881 -15.744,-23.872" top="126.7135"/>
+            <ModelComponent model="Models/Props/Gameplay/Cover_High.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Cover_High"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

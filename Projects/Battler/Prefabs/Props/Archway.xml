@@ -1,0 +1,18 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="21.12" height="10.56" offsetX="-27.84" offsetY="-13.92" isTrigger="false" points="-38.4,-12.8 -30.08,-8.64 -17.28,-15.04 -25.6,-19.2" top="181.0193"/>
+            <ModelComponent model="Models/Props/Structure/Archway.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Archway"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+        <Entity id="1">
+            <ColliderComponent width="21.12" height="10.56" offsetX="27.84" offsetY="13.92" isTrigger="false" points="17.28,15.04 25.6,19.2 38.4,12.8 30.08,8.64" top="181.0193"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Jamb"/>
+            <ParentComponent target="0"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

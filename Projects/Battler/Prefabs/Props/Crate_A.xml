@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="59.008" height="29.504" offsetX="0" offsetY="0" isTrigger="false" points="-29.504,0 0,14.752 29.504,0 0,-14.752" top="40.7294"/>
+            <ModelComponent model="Models/Props/Clutter/Crate_A.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Crate_A"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

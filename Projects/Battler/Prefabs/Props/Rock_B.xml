@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="60.2889" height="30.1444" offsetX="-0.3315" offsetY="0.1454" isTrigger="false" points="-30.4759,0.0213 -0.0833,15.2176 29.813,0.2695 -0.5797,-14.9268" top="35.7375"/>
+            <ModelComponent model="Models/Props/Outdoor/Rock_B.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Rock_B"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

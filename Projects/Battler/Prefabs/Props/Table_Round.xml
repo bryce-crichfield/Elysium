@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="117.76" height="58.88" offsetX="0" offsetY="0" isTrigger="false" points="-58.88,0 0,29.44 58.88,0 0,-29.44" top="40.7293"/>
+            <ModelComponent model="Models/Props/Furniture/Table_Round.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Table_Round"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="189.3277" height="94.6638" offsetX="-1.2238" offsetY="-0.6119" isTrigger="false" points="-95.8877,-15.9438 29.44,46.72 93.44,14.72 -31.8877,-47.9438" top="62.5354"/>
+            <ModelComponent model="Models/Props/Outdoor/Cart.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Cart"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

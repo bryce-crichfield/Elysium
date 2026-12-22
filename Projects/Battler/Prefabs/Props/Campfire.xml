@@ -1,0 +1,27 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="123.3882" height="61.6941" offsetX="-0.1673" offsetY="0.2774" isTrigger="false" points="-61.8613,0.4405 -0.4934,31.1244 61.5268,0.1143 0.1589,-30.5697" top="25.38"/>
+            <LightComponent color="#FF9A4AFF" intensity="2.4" radius="460" height="18.1019" flicker="0.5" vision="false"/>
+            <ModelComponent model="Models/Props/Lighting/Campfire.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Campfire"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+        <Entity id="1">
+            <CircleComponent radius="9"/>
+            <MaterialComponent padding="194" enabled="true">
+                <Layer material="Fire" enabled="true">
+                    <Uniform name="uGlowColor" type="vec3" value="1.000000 0.326493 0.050000"/>
+                    <Uniform name="uIntensity" type="float" value="1.800000"/>
+                    <Uniform name="uGlowRadius" type="float" value="9.000000"/>
+                    <Uniform name="uInteriorFade" type="float" value="15.150000"/>
+                </Layer>
+            </MaterialComponent>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Flame"/>
+            <ParentComponent target="0"/>
+            <TransformComponent x="0" y="0" z="18.1019"/>
+        </Entity>
+    </Entities>
+</Prefab>

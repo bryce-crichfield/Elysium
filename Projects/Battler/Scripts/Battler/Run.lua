@@ -7,7 +7,7 @@
 -- is false outside one (Skirmish, Versus), and the Battle then plays its default encounter.
 local Run = {}
 
-Run.PARTY = { "Knight", "Archer", "Vampire" }   -- the heroes, in their HeroN spawn order
+Run.PARTY = { "Knight", "Archer", "Wizard" }   -- the heroes, in their HeroN spawn order
 
 -- Every encounter there is. `prefab` lays out the room and its spawn points (see
 -- Prefabs/Encounters); `intro` is the flavour shown on stepping into the Portal.

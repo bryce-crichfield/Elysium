@@ -1,0 +1,27 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="64" height="32" offsetX="0" offsetY="0" isTrigger="false" points="-32,0 0,16 32,0 0,-16" top="63.3568"/>
+            <LightComponent color="#FF9A4AFF" intensity="2.4" radius="460" height="63.3568" flicker="0.5" vision="false"/>
+            <ModelComponent model="Models/Props/Lighting/Brazier.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Brazier"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+        <Entity id="1">
+            <CircleComponent radius="9"/>
+            <MaterialComponent padding="194" enabled="true">
+                <Layer material="Fire" enabled="true">
+                    <Uniform name="uGlowColor" type="vec3" value="1.000000 0.326493 0.050000"/>
+                    <Uniform name="uIntensity" type="float" value="1.800000"/>
+                    <Uniform name="uGlowRadius" type="float" value="9.000000"/>
+                    <Uniform name="uInteriorFade" type="float" value="15.150000"/>
+                </Layer>
+            </MaterialComponent>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Flame"/>
+            <ParentComponent target="0"/>
+            <TransformComponent x="0" y="0" z="63.3568"/>
+        </Entity>
+    </Entities>
+</Prefab>

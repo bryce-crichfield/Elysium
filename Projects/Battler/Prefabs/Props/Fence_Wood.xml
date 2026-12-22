@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="74.496" height="37.248" offsetX="-0.384" offsetY="0.192" isTrigger="false" points="-37.632,-13.184 26.368,18.816 36.864,13.568 -27.136,-18.432" top="54.3058"/>
+            <ModelComponent model="Models/Props/Structure/Fence_Wood.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Fence_Wood"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

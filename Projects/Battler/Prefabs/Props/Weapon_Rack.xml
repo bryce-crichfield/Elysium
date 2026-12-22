@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="88.7318" height="44.3659" offsetX="0" offsetY="0" isTrigger="false" points="-44.3659,-9.497 18.9941,22.183 44.3659,9.497 -18.9941,-22.183" top="108.434"/>
+            <ModelComponent model="Models/Props/Gameplay/Weapon_Rack.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Weapon_Rack"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

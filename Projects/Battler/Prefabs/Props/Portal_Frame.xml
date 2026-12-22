@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="141.056" height="70.528" offsetX="0" offsetY="0" isTrigger="false" points="-70.528,-22.336 44.672,35.264 70.528,22.336 -44.672,-35.264" top="226.2742"/>
+            <ModelComponent model="Models/Props/Gameplay/Portal_Frame.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Portal_Frame"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

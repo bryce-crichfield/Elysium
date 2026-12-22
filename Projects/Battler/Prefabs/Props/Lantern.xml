@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <LightComponent color="#FF9A4AFF" intensity="1.3" radius="260" height="10.4086" flicker="0.15" vision="false"/>
+            <ModelComponent model="Models/Props/Lighting/Lantern.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Lantern"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

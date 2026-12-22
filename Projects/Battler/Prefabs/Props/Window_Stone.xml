@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="77.824" height="38.912" offsetX="0" offsetY="0" isTrigger="false" points="-38.912,-12.544 25.088,19.456 38.912,12.544 -25.088,-19.456" top="181.1007"/>
+            <ModelComponent model="Models/Props/Structure/Window_Stone.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Window_Stone"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

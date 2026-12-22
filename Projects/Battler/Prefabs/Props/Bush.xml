@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="76.8" height="38.4" offsetX="0" offsetY="0" isTrigger="false" points="-38.4,0 0,19.2 38.4,0 0,-19.2" top="45.2548"/>
+            <ModelComponent model="Models/Props/Outdoor/Bush.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Bush"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

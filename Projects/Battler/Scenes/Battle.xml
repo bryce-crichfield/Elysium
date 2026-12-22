@@ -2,9 +2,19 @@
     <SceneScript path="Scripts/BattleScene.lua"/>
     <Preload>
         <Asset path="Models"/>
-        <Asset path="Models/Characters/Knight"/>
-        <Asset path="Models/Characters/Archer"/>
-        <Asset path="Models/Characters/Vampire"/>
+        <Asset path="Models/Props/Clutter"/>
+        <Asset path="Models/Props/Furniture"/>
+        <Asset path="Models/Props/Gameplay"/>
+        <Asset path="Models/Props/Lighting"/>
+        <Asset path="Models/Props/Outdoor"/>
+        <Asset path="Models/Props/Structure"/>
+        <Asset path="Models/Characters/HeroKnight"/>
+        <Asset path="Models/Characters/HeroArcher"/>
+        <Asset path="Models/Characters/HeroWizard"/>
+        <Asset path="Models/Characters/SkeletonWarrior"/>
+        <Asset path="Models/Characters/SkeletonArcher"/>
+        <Asset path="Models/Characters/FleshGolem"/>
+        <Asset path="Models/Characters/Warlock"/>
         <Asset path="Models/Characters/Hulk"/>
         <Asset path="Animations/Knight"/>
         <Asset path="Animations/Archer"/>

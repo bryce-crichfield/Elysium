@@ -1,0 +1,18 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="188.2807" height="94.1404" offsetX="-0.2249" offsetY="0.1124" isTrigger="false" points="-94.3652,-15.7586 31.5172,47.1826 93.9155,15.9835 -31.967,-46.9577" top="174.6373"/>
+            <ModelComponent model="Models/Props/Outdoor/Market_Stall.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Market_Stall"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+        <Entity id="1">
+            <ModelComponent model="Models/Props/Outdoor/Market_Stall_Awning.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Cloth"/>
+            <ParentComponent target="0"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>

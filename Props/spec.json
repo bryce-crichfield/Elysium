@@ -1,0 +1,1107 @@
+{
+ "global": {
+  "purpose": "Reusable level props for Battler, a turn-based tactics game seen from a fixed iso camera (yaw 45, pitch ~30-35). A tile is ~128px wide on screen, so silhouettes and top faces carry the read.",
+  "style": "Stylized low-poly dark fantasy. Chunky, slightly oversized rims, handles and trim. Nothing thinner than ~0.025. Mid-value albedo; no baked dark shadows. Slight hand-made irregularity (small rotations, jitter), never sloppy.",
+  "units": "1 unit = 1 tile",
+  "blender_axes": "Z up, front faces -Y, width along X, depth along Y (exports to glTF Y up, front +Z)",
+  "origin": "bottom center of the footprint, z=0 at the ground, unless the note says otherwise",
+  "edge_pieces": "length along X centered on origin, thickness centered on y=0, full 1.0 length",
+  "wall_furniture": "origin on the tile edge like a wall; walls fill y -0.1..0.1, so the prop's back is flat at y=-0.1 and it extends toward -Y",
+  "wall_mount": "origin at the wall face, at the base of the bracket; wall face is the plane y=0, prop extends toward -Y; the bracket's lowest point is z=0",
+  "size_modes": {
+   "exact": "each axis within max(0.02, 4%) of size",
+   "max": "each axis no larger than size (+0.01); the longest axis at least 80% of it unless noted"
+  },
+  "stone_course": "All Stone walls share one course layout so any two mate: plinth z 0-0.2, then courses 0.3 tall at z 0.2,0.5,0.8,1.1,1.4, cap 1.7-2.0 (split 1.7-1.86 course, 1.86-2.0 cap). Running bond with blocks 0.5 long; odd courses offset by 0.25, so their end stones are cut halves sharing one rnd and lp_origin.",
+  "materials": "Use only names in materials.py NAMES. Patterns are 3D and follow each part's own longest axis. All bake into one albedo atlas per prop, exported as one material named after the prop.",
+  "assumptions": [
+   "GLB is the game-ready format (the prop list asks for it and the engine loads it); an OBJ/MTL set is exported from the same meshes.",
+   "Textures are procedural and baked: no third-party sources or licenses.",
+   "Door openings are 0.8 x 1.5: a 1-unit opening can't fit in a 1-unit segment with jambs.",
+   "ModelComponent tint colors the whole model, so tintable cloth (Banner_Stand, Market_Stall) ships as a second GLB.",
+   "Portal_Frame is 1.8 wide, not 1 edge: a 2.5-tall ring with a usable hole can't be 1 wide. It overhangs each neighboring tile by 0.4.",
+   "Engine scale is world units per model unit: a tile edge is 64*sqrt(2)=90.51, so prefabs use scale 90.51 and centered=false."
+  ]
+ },
+ "props": {
+  "Floor_Stone": {
+   "category": "Structure",
+   "priority": 0,
+   "size": [
+    1,
+    1,
+    0.1
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "2-4 flagstones; seamless on all 4 sides; top flat enough to walk on"
+  },
+  "Floor_Wood": {
+   "category": "Structure",
+   "priority": 0,
+   "size": [
+    1,
+    1,
+    0.1
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "planks along X, seamless"
+  },
+  "Floor_Dirt": {
+   "category": "Structure",
+   "priority": 1,
+   "size": [
+    1,
+    1,
+    0.05
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "slightly uneven top; border vertices at one constant height so tiles meet"
+  },
+  "Floor_Cobble": {
+   "category": "Structure",
+   "priority": 1,
+   "size": [
+    1,
+    1,
+    0.1
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "rounded cobbles; seamless"
+  },
+  "Wall_Stone": {
+   "category": "Structure",
+   "priority": 0,
+   "size": [
+    1,
+    0.2,
+    2
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "stone courses, plinth and cap; seamless along X (cut stones share rnd and lp_origin across the ends)"
+  },
+  "Wall_Stone_Short": {
+   "category": "Structure",
+   "priority": 1,
+   "size": [
+    1,
+    0.2,
+    0.75
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "same courses as Wall_Stone, with cap"
+  },
+  "Wall_Stone_Corner": {
+   "category": "Structure",
+   "priority": 0,
+   "size": [
+    0.24,
+    0.24,
+    2
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 256,
+   "note": "post; slightly wider than the wall so it hides the joint and never z-fights"
+  },
+  "Wall_Stone_End": {
+   "category": "Structure",
+   "priority": 1,
+   "size": [
+    1,
+    0.2,
+    2
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "+X end finished with quoins, inside the 1-unit length; -X end mates with Wall_Stone"
+  },
+  "Wall_Stone_Broken": {
+   "category": "Structure",
+   "priority": 1,
+   "size": [
+    1,
+    0.6,
+    2
+   ],
+   "mode": "max",
+   "tris": 800,
+   "tex": 512,
+   "note": "jagged top; rubble at base may spill to 0.3 either side; both ends mate with Wall_Stone's courses"
+  },
+  "Wall_Timber": {
+   "category": "Structure",
+   "priority": 0,
+   "size": [
+    1,
+    0.2,
+    2
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "plaster with dark beams; half-width posts at each end so neighbours form one full post"
+  },
+  "Wall_Timber_Short": {
+   "category": "Structure",
+   "priority": 1,
+   "size": [
+    1,
+    0.2,
+    0.75
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "cutaway version with top rail"
+  },
+  "Doorway_Stone": {
+   "category": "Structure",
+   "priority": 0,
+   "size": [
+    1,
+    0.2,
+    2
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "opening 0.8 wide centered, jambs 1.38 high, segmental arch to apex 1.5; voussoirs; ends mate with Wall_Stone"
+  },
+  "Doorway_Timber": {
+   "category": "Structure",
+   "priority": 0,
+   "size": [
+    1,
+    0.2,
+    2
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "opening 0.8 x 1.5, lintel beam; small corner braces in the rear half of the thickness (y>0.03) following the same arch curve, so Door_Wood leaves no gap"
+  },
+  "Door_Wood": {
+   "category": "Structure",
+   "priority": 0,
+   "size": [
+    0.78,
+    0.12,
+    1.48
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "HINGE AT ORIGIN: leaf spans x 0..0.78, bottom at z 0, leaf ~0.06 thick centered on y=0; top edge follows the arch (corners 1.36, apex 1.48); iron bands and ring handle on both faces"
+  },
+  "Door_Iron": {
+   "category": "Structure",
+   "priority": 2,
+   "size": [
+    0.78,
+    0.12,
+    1.48
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 256,
+   "note": "same hinge rule and outline; chunky bars, >=0.035 thick"
+  },
+  "Window_Stone": {
+   "category": "Structure",
+   "priority": 1,
+   "size": [
+    1,
+    0.2,
+    2
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "small arched window with a sill, open through; ends mate with Wall_Stone"
+  },
+  "Window_Timber": {
+   "category": "Structure",
+   "priority": 1,
+   "size": [
+    1,
+    0.22,
+    2
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "shutters part of mesh, open flat against the wall; ends mate with Wall_Timber"
+  },
+  "Archway": {
+   "category": "Structure",
+   "priority": 1,
+   "size": [
+    1,
+    0.2,
+    2
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "freestanding: two piers and an arch, no infill above"
+  },
+  "Pillar_Stone": {
+   "category": "Structure",
+   "priority": 1,
+   "size": [
+    0.5,
+    0.5,
+    2
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "square, base and capital"
+  },
+  "Stairs_Stone": {
+   "category": "Structure",
+   "priority": 1,
+   "size": [
+    1,
+    1,
+    0.5
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "4 steps rising toward the back (+Y); solid sides"
+  },
+  "Ledge_Stone": {
+   "category": "Structure",
+   "priority": 2,
+   "size": [
+    1,
+    1,
+    0.5
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 512,
+   "note": "platform block; top matches Floor_Stone; sides coursed"
+  },
+  "Fence_Wood": {
+   "category": "Structure",
+   "priority": 1,
+   "size": [
+    1,
+    0.2,
+    0.6
+   ],
+   "mode": "max",
+   "tris": 800,
+   "tex": 256,
+   "note": "half posts at each end so runs join; two rails; full 1.0 length and 0.6 height"
+  },
+  "Railing_Stone": {
+   "category": "Structure",
+   "priority": 2,
+   "size": [
+    1,
+    0.2,
+    0.6
+   ],
+   "mode": "exact",
+   "tris": 800,
+   "tex": 256,
+   "note": "balusters, rail, plinth; seamless along X"
+  },
+  "Table_Long": {
+   "category": "Furniture",
+   "priority": 0,
+   "size": [
+    2,
+    1,
+    0.45
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "heavy plank top 1.9-2.0 long, trestle legs"
+  },
+  "Table_Round": {
+   "category": "Furniture",
+   "priority": 1,
+   "size": [
+    1,
+    1,
+    0.45
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 512,
+   "note": "tavern table, pedestal or three legs; dia ~0.9"
+  },
+  "Chair": {
+   "category": "Furniture",
+   "priority": 0,
+   "size": [
+    0.4,
+    0.4,
+    0.55
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 256,
+   "note": "back at +Y, seat ~0.27 high"
+  },
+  "Bench": {
+   "category": "Furniture",
+   "priority": 0,
+   "size": [
+    2,
+    0.4,
+    0.25
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "pairs with Table_Long"
+  },
+  "Stool": {
+   "category": "Furniture",
+   "priority": 1,
+   "size": [
+    0.3,
+    0.3,
+    0.25
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 256,
+   "note": "three legs"
+  },
+  "Bed": {
+   "category": "Furniture",
+   "priority": 1,
+   "size": [
+    1,
+    2,
+    0.5
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "headboard at +Y; mattress top ~0.35; blanket and pillow"
+  },
+  "Shelf": {
+   "category": "Furniture",
+   "priority": 1,
+   "size": [
+    1,
+    0.3,
+    1.2
+   ],
+   "mode": "exact",
+   "tris": 1500,
+   "tex": 512,
+   "note": "WALL FURNITURE; books and jars"
+  },
+  "Bookcase": {
+   "category": "Furniture",
+   "priority": 2,
+   "size": [
+    1,
+    0.3,
+    1.6
+   ],
+   "mode": "exact",
+   "tris": 1500,
+   "tex": 512,
+   "note": "WALL FURNITURE; full of books, a couple leaning"
+  },
+  "Cabinet": {
+   "category": "Furniture",
+   "priority": 2,
+   "size": [
+    1,
+    0.35,
+    1
+   ],
+   "mode": "exact",
+   "tris": 1500,
+   "tex": 512,
+   "note": "WALL FURNITURE; closed doors"
+  },
+  "Counter": {
+   "category": "Furniture",
+   "priority": 1,
+   "size": [
+    2,
+    0.5,
+    0.5
+   ],
+   "mode": "exact",
+   "tris": 1500,
+   "tex": 512,
+   "note": "customer side is -Y"
+  },
+  "Throne": {
+   "category": "Furniture",
+   "priority": 2,
+   "size": [
+    1,
+    1,
+    1
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "boss centerpiece, ~1.0 tall, seat facing -Y"
+  },
+  "Rug_Rect": {
+   "category": "Furniture",
+   "priority": 1,
+   "size": [
+    2,
+    1,
+    0.02
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 512,
+   "note": "woven border and motif, built from flat inlaid polygons or a pattern material; no coplanar faces"
+  },
+  "Rug_Round": {
+   "category": "Furniture",
+   "priority": 2,
+   "size": [
+    1,
+    1,
+    0.02
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 512,
+   "note": "same"
+  },
+  "Barrel_A": {
+   "category": "Clutter",
+   "priority": 0,
+   "size": [
+    0.4,
+    0.4,
+    0.55
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 256,
+   "note": "iron hoops"
+  },
+  "Barrel_B": {
+   "category": "Clutter",
+   "priority": 1,
+   "size": [
+    0.55,
+    0.46,
+    0.42
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "lying along X, wedged by chocks"
+  },
+  "Barrel_Stack": {
+   "category": "Clutter",
+   "priority": 1,
+   "size": [
+    1,
+    1,
+    0.85
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "two lying down, one on top; axes along Y"
+  },
+  "Crate_A": {
+   "category": "Clutter",
+   "priority": 0,
+   "size": [
+    0.45,
+    0.45,
+    0.45
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 256,
+   "note": "planks and frame"
+  },
+  "Crate_B": {
+   "category": "Clutter",
+   "priority": 1,
+   "size": [
+    0.4,
+    0.4,
+    0.42
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "0.35 cube, lid ajar"
+  },
+  "Crate_Stack": {
+   "category": "Clutter",
+   "priority": 1,
+   "size": [
+    1,
+    1,
+    1
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "mixed crates"
+  },
+  "Chest": {
+   "category": "Clutter",
+   "priority": 0,
+   "size": [
+    0.5,
+    0.35,
+    0.35
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 256,
+   "note": "closed; lid is part 'Lid' with its pivot at the rear hinge line"
+  },
+  "Sack": {
+   "category": "Clutter",
+   "priority": 1,
+   "size": [
+    0.3,
+    0.3,
+    0.3
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 256,
+   "note": "tied top"
+  },
+  "Sack_Pile": {
+   "category": "Clutter",
+   "priority": 2,
+   "size": [
+    1,
+    1,
+    0.6
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "several sacks"
+  },
+  "Pot_Clay": {
+   "category": "Clutter",
+   "priority": 1,
+   "size": [
+    0.25,
+    0.25,
+    0.3
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 256,
+   "note": "open top with visible interior"
+  },
+  "Bucket": {
+   "category": "Clutter",
+   "priority": 2,
+   "size": [
+    0.24,
+    0.24,
+    0.26
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "0.2 dia, 0.2 tall body plus handle"
+  },
+  "Rubble": {
+   "category": "Clutter",
+   "priority": 1,
+   "size": [
+    1,
+    1,
+    0.2
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "scatter of broken stone"
+  },
+  "Bones": {
+   "category": "Clutter",
+   "priority": 2,
+   "size": [
+    1,
+    1,
+    0.2
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "skull and scattered bones"
+  },
+  "Books_Pile": {
+   "category": "Clutter",
+   "priority": 2,
+   "size": [
+    0.3,
+    0.3,
+    0.25
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "stack"
+  },
+  "Plates_Mugs": {
+   "category": "Clutter",
+   "priority": 2,
+   "size": [
+    0.4,
+    0.3,
+    0.16
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "table dressing"
+  },
+  "Torch_Wall": {
+   "category": "Lighting",
+   "priority": 0,
+   "size": [
+    0.24,
+    0.4,
+    0.7
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "WALL MOUNT; torch tilts out; Flame empty"
+  },
+  "Torch_Standing": {
+   "category": "Lighting",
+   "priority": 1,
+   "size": [
+    0.3,
+    0.3,
+    1.2
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 256,
+   "note": "tripod or post; Flame empty"
+  },
+  "Brazier": {
+   "category": "Lighting",
+   "priority": 0,
+   "size": [
+    0.5,
+    0.5,
+    0.7
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 256,
+   "note": "iron bowl on legs, coals; Flame empty"
+  },
+  "Candles": {
+   "category": "Lighting",
+   "priority": 1,
+   "size": [
+    0.2,
+    0.2,
+    0.25
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "cluster of 3, melted wax; Flame empty at the tallest wick"
+  },
+  "Candelabra": {
+   "category": "Lighting",
+   "priority": 2,
+   "size": [
+    0.3,
+    0.3,
+    0.6
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "three or more arms; Flame empty"
+  },
+  "Chandelier": {
+   "category": "Lighting",
+   "priority": 2,
+   "size": [
+    1,
+    1,
+    1
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "HANGS: origin at top, everything at z<=0; Flame empty at the ring's center"
+  },
+  "Lantern": {
+   "category": "Lighting",
+   "priority": 2,
+   "size": [
+    0.15,
+    0.15,
+    0.3
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 256,
+   "note": "Flame empty inside"
+  },
+  "Campfire": {
+   "category": "Lighting",
+   "priority": 1,
+   "size": [
+    1,
+    1,
+    0.3
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "stone ring, logs, embers; Flame empty"
+  },
+  "Tree_A": {
+   "category": "Outdoor",
+   "priority": 1,
+   "size": [
+    1.4,
+    1.4,
+    3
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "trunk within the tile; faceted canopy clumps; 3 tall"
+  },
+  "Tree_Dead": {
+   "category": "Outdoor",
+   "priority": 1,
+   "size": [
+    1.4,
+    1.4,
+    2.5
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "bare, twisted; 2.5 tall"
+  },
+  "Bush": {
+   "category": "Outdoor",
+   "priority": 1,
+   "size": [
+    0.6,
+    0.6,
+    0.5
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 256,
+   "note": ""
+  },
+  "Rock_A": {
+   "category": "Outdoor",
+   "priority": 1,
+   "size": [
+    1,
+    1,
+    0.8
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "boulder, blocking cover"
+  },
+  "Rock_B": {
+   "category": "Outdoor",
+   "priority": 1,
+   "size": [
+    0.5,
+    0.5,
+    0.4
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "boulder"
+  },
+  "Grass_Tuft": {
+   "category": "Outdoor",
+   "priority": 2,
+   "size": [
+    0.3,
+    0.3,
+    0.25
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "solid low-poly blades, not alpha cards"
+  },
+  "Well": {
+   "category": "Outdoor",
+   "priority": 1,
+   "size": [
+    1,
+    1,
+    1.5
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "stone ring, wooden roof, crank; 1.5 tall; roof must leave the ring readable"
+  },
+  "Cart": {
+   "category": "Outdoor",
+   "priority": 2,
+   "size": [
+    2,
+    1,
+    0.8
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "hand cart, handles toward -X"
+  },
+  "Market_Stall": {
+   "category": "Outdoor",
+   "priority": 1,
+   "size": [
+    2,
+    1,
+    2
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "counter, posts and a little produce; NO cloth (see Market_Stall_Awning)"
+  },
+  "Market_Stall_Awning": {
+   "category": "Outdoor",
+   "priority": 1,
+   "size": [
+    2,
+    1,
+    2
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 512,
+   "note": "cloth only, cloth_neutral, same origin as Market_Stall and registered to its posts"
+  },
+  "Signpost": {
+   "category": "Outdoor",
+   "priority": 1,
+   "size": [
+    0.9,
+    0.3,
+    1.5
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "post plus two arrow boards; 1.5 tall"
+  },
+  "Hanging_Sign": {
+   "category": "Outdoor",
+   "priority": 2,
+   "size": [
+    0.24,
+    0.7,
+    0.7
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "WALL MOUNT; bracket sticks out along -Y, board hangs from it"
+  },
+  "Lamp_Post": {
+   "category": "Outdoor",
+   "priority": 2,
+   "size": [
+    0.4,
+    0.4,
+    2
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "2 tall; Flame empty in the lamp"
+  },
+  "Hay_Bale": {
+   "category": "Outdoor",
+   "priority": 2,
+   "size": [
+    1,
+    0.5,
+    0.4
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 256,
+   "note": "two ropes, loose straw"
+  },
+  "Gravestone": {
+   "category": "Outdoor",
+   "priority": 2,
+   "size": [
+    0.4,
+    0.2,
+    0.6
+   ],
+   "mode": "exact",
+   "tris": 500,
+   "tex": 256,
+   "note": "slight lean is fine within size"
+  },
+  "Cover_Low": {
+   "category": "Gameplay",
+   "priority": 0,
+   "size": [
+    1,
+    0.4,
+    0.6
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "sandbag wall; full 1.0 length and 0.6 height"
+  },
+  "Cover_High": {
+   "category": "Gameplay",
+   "priority": 1,
+   "size": [
+    1,
+    0.5,
+    1.4
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "stacked crates and planks; 1.4 tall"
+  },
+  "Portal_Frame": {
+   "category": "Gameplay",
+   "priority": 1,
+   "size": [
+    1.8,
+    0.4,
+    2.5
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "standing stone ring, 2.5 tall; clear circular hole of radius >=0.55 centered at z 1.25"
+  },
+  "Banner_Stand": {
+   "category": "Gameplay",
+   "priority": 1,
+   "size": [
+    0.6,
+    0.3,
+    2
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "pole, base, crossbar; NO cloth"
+  },
+  "Banner_Stand_Cloth": {
+   "category": "Gameplay",
+   "priority": 1,
+   "size": [
+    0.6,
+    0.3,
+    2
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "cloth only, cloth_neutral, same origin as Banner_Stand, hangs from its crossbar"
+  },
+  "Spawn_Marker": {
+   "category": "Gameplay",
+   "priority": 2,
+   "size": [
+    1,
+    1,
+    0.04
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 512,
+   "note": "carved floor sigil, slab with raised or inlaid rings and runes"
+  },
+  "Altar": {
+   "category": "Gameplay",
+   "priority": 2,
+   "size": [
+    1,
+    1,
+    0.8
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "shrine; 0.8 tall"
+  },
+  "Weapon_Rack": {
+   "category": "Gameplay",
+   "priority": 2,
+   "size": [
+    1,
+    0.4,
+    1.2
+   ],
+   "mode": "max",
+   "tris": 1500,
+   "tex": 512,
+   "note": "swords and spears, chunky; 1.2 tall"
+  },
+  "Training_Dummy": {
+   "category": "Gameplay",
+   "priority": 2,
+   "size": [
+    0.8,
+    0.4,
+    1.5
+   ],
+   "mode": "max",
+   "tris": 500,
+   "tex": 256,
+   "note": "straw and burlap on a post; arms may overhang; 1.5 tall"
+  }
+ }
+}

@@ -5,7 +5,7 @@ local Widgets = require("Scripts/Components/Widgets")
 
 local Units = {}
 
-Units.HEAD = 130   -- the height of the health bar over a unit's feet (a unit is ~105 tall)
+Units.HEAD = 330   -- the height of the health bar over a unit's feet (a unit is ~290 tall)
 
 Units.PLAYER, Units.ENEMY = 0, 1
 
@@ -19,30 +19,42 @@ local function Clips(folder, names)
     return clips
 end
 
+-- The Knight and Hulk have no Attack clip baked: the swing is Cast1.
+local KNIGHT_CLIPS = Clips("Animations/Knight/Knight_", {
+    Idle = "Idle", Walk = "Run", Attack = "Cast1", Hurt = "Hurt", Death = "Death",
+    Cast1 = "Cast1", Cast2 = "Cast2", Cast3 = "Cast3" })
+local HULK_CLIPS = Clips("Animations/Hulk/Hulk_", {
+    Idle = "Idle", Walk = "Run", Attack = "Cast1", Hurt = "Hurt", Death = "Death", Cast1 = "Cast1" })
+local VAMPIRE_CLIPS = Clips("Animations/Vampire/Vampire_", {
+    Idle = "Idle", Walk = "Running", Attack = "Attack", Hurt = "Hurt", Death = "Death",
+    Cast1 = "Cast_1", Cast2 = "Cast_2", Cast3 = "Cast_3" })
+local ARCHER_CLIPS = Clips("Animations/Archer/Archer_", {
+    Idle = "Idle", Walk = "Run", Attack = "Attack", Hurt = "Hurt", Death = "Death" })
+
 Units.Rigs = {
     Knight = {
-        model = "Models/Characters/Knight/Knight.mesh", scale = 25, runRate = 1,
-        -- No Attack clip baked: the swing is Cast1.
-        clips = Clips("Animations/Knight/Knight_", {
-            Idle = "Idle", Walk = "Run", Attack = "Cast1", Hurt = "Hurt", Death = "Death",
-            Cast1 = "Cast1", Cast2 = "Cast2", Cast3 = "Cast3" }),
+        model = "Models/Characters/HeroKnight/HeroKnight.mesh", scale = 68.75, runRate = 1, clips = KNIGHT_CLIPS,
     },
-    Vampire = {
-        model = "Models/Characters/Vampire/Vampire.mesh", scale = 25, runRate = 1,
-        clips = Clips("Animations/Vampire/Vampire_", {
-            Idle = "Idle", Walk = "Running", Attack = "Attack", Hurt = "Hurt", Death = "Death",
-            Cast1 = "Cast_1", Cast2 = "Cast_2", Cast3 = "Cast_3" }),
+    Skeleton = {
+        model = "Models/Characters/SkeletonWarrior/SkeletonWarrior.mesh", scale = 68.75, runRate = 1, clips = KNIGHT_CLIPS,
+    },
+    Wizard = {
+        model = "Models/Characters/HeroWizard/HeroWizard.mesh", scale = 68.75, runRate = 1, clips = VAMPIRE_CLIPS,
+    },
+    Warlock = {
+        model = "Models/Characters/Warlock/Warlock.mesh", scale = 68.75, runRate = 1, clips = VAMPIRE_CLIPS,
     },
     Hulk = {
-        model = "Models/Characters/Hulk/Hulk.mesh", scale = 25, runRate = 1,
-        -- No Attack clip baked: the swing is Cast1.
-        clips = Clips("Animations/Hulk/Hulk_", {
-            Idle = "Idle", Walk = "Run", Attack = "Cast1", Hurt = "Hurt", Death = "Death", Cast1 = "Cast1" }),
+        model = "Models/Characters/Hulk/Hulk.mesh", scale = 68.75, runRate = 1, clips = HULK_CLIPS,
+    },
+    FleshGolem = {
+        model = "Models/Characters/FleshGolem/FleshGolem.mesh", scale = 68.75, runRate = 1, clips = HULK_CLIPS,
     },
     Archer = {
-        model = "Models/Characters/Archer/Archer.mesh", scale = 25, runRate = 1,
-        clips = Clips("Animations/Archer/Archer_", {
-            Idle = "Idle", Walk = "Run", Attack = "Attack", Hurt = "Hurt", Death = "Death" }),
+        model = "Models/Characters/HeroArcher/HeroArcher.mesh", scale = 68.75, runRate = 1, clips = ARCHER_CLIPS,
+    },
+    SkeletonArcher = {
+        model = "Models/Characters/SkeletonArcher/SkeletonArcher.mesh", scale = 68.75, runRate = 1, clips = ARCHER_CLIPS,
     },
 }
 
@@ -52,11 +64,20 @@ Units.Rigs = {
 Units.Classes = {
     Knight  = { prefab = "Prefabs/Character.xml", rig = "Knight", label = "Knight", role = "Warrior", deck = "Warrior",
                 str = 6, int = 1, agi = 3, stamina = 5, portrait = "Textures/Portraits/Knight.jpg" },
-    Vampire = { prefab = "Prefabs/Character.xml", rig = "Vampire", label = "Vampire", role = "Mage", deck = "Mage",
+    -- Placeholder portraits: the Skeletons, Wizard, Warlock and Flesh Golem have none of their own yet.
+    Skeleton = { prefab = "Prefabs/Character.xml", rig = "Skeleton", label = "Skeleton", role = "Warrior", deck = "Warrior",
+                str = 6, int = 1, agi = 3, stamina = 5, portrait = "Textures/Portraits/Knight.jpg" },
+    Wizard  = { prefab = "Prefabs/Character.xml", rig = "Wizard", label = "Wizard", role = "Mage", deck = "Mage",
+                str = 1, int = 6, agi = 3, stamina = 4, portrait = "Textures/Portraits/Vampire.jpg", cast = "Cast1" },
+    Warlock = { prefab = "Prefabs/Character.xml", rig = "Warlock", label = "Warlock", role = "Mage", deck = "Mage",
                 str = 1, int = 6, agi = 3, stamina = 4, portrait = "Textures/Portraits/Vampire.jpg", cast = "Cast1" },
     Archer  = { prefab = "Prefabs/Character.xml", rig = "Archer", label = "Archer", role = "Rogue", deck = "Rogue",
                 str = 3, int = 1, agi = 6, stamina = 7, portrait = "Textures/Portraits/Archer.jpg" },
+    SkeletonArcher = { prefab = "Prefabs/Character.xml", rig = "SkeletonArcher", label = "Skeleton Archer", role = "Rogue", deck = "Rogue",
+                str = 3, int = 1, agi = 6, stamina = 7, portrait = "Textures/Portraits/Archer.jpg" },
     Hulk    = { prefab = "Prefabs/Character.xml", rig = "Hulk", label = "Hulk", role = "Warrior", deck = "Warrior",
+                str = 8, int = 0, agi = 1, stamina = 4, portrait = "Textures/Portraits/Hulk.jpg" },
+    FleshGolem = { prefab = "Prefabs/Character.xml", rig = "FleshGolem", label = "Flesh Golem", role = "Warrior", deck = "Warrior",
                 str = 8, int = 0, agi = 1, stamina = 4, portrait = "Textures/Portraits/Hulk.jpg" },
 }
 

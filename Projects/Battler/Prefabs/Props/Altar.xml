@@ -1,0 +1,11 @@
+<Prefab>
+    <Entities>
+        <Entity id="0">
+            <ColliderComponent width="121.6" height="60.8" offsetX="0" offsetY="0" isTrigger="false" points="-60.8,-1.6 3.2,30.4 60.8,1.6 -3.2,-30.4" top="71.9552"/>
+            <ModelComponent model="Models/Props/Gameplay/Altar.glb" scale="90.5097" yaw="45" centered="false"/>
+            <LayerComponent name="entity"/>
+            <NameComponent name="Altar"/>
+            <TransformComponent x="0" y="0"/>
+        </Entity>
+    </Entities>
+</Prefab>
