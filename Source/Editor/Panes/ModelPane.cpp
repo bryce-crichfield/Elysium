@@ -52,8 +52,7 @@ void main()
 }
 )";
 
-// A model preview: the model, shaded, on a slow turntable, framed to its bounds. Drag to turn
-// it by hand. Nothing to edit, so nothing to save.
+// Turntable preview of a model. Drag orbits, middle-drag pans, the wheel zooms.
 class ModelPane : public ContentPane {
    public:
     ModelPane(ServiceLocator& services, const EditorDocument& document)
@@ -68,6 +67,8 @@ class ModelPane : public ContentPane {
 
     void DrawToolbar() override {
         if (ToggleIconButton(ICON_FA_ROTATE, spin_, "Turntable")) spin_ = !spin_;
+        ImGui::SameLine();
+        if (IconButton(ICON_FA_CROSSHAIRS, "Reset view")) view_ = {};
         if (const Model* model = services_.Get<Services::IAssetService>().Get<Model>(path_)) {
             char info[96];
             snprintf(info, sizeof(info), "%d meshes   %.2f x %.2f x %.2f", model->meshCount,
@@ -89,9 +90,21 @@ class ModelPane : public ContentPane {
         const ImVec2 origin = ImGui::GetCursorScreenPos();
         const ImVec2 avail = ImGui::GetContentRegionAvail();
         const int width = std::max(1, (int)avail.x), height = std::max(1, (int)avail.y);
-        ImGui::InvisibleButton("##preview", avail);
-        if (ImGui::IsItemActive()) angle_ += ImGui::GetIO().MouseDelta.x * 0.01f;
-        else if (spin_) angle_ += ImGui::GetIO().DeltaTime * 0.6f;
+        ImGui::InvisibleButton("##preview", ImVec2((float)width, (float)height),
+                               ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight | ImGuiButtonFlags_MouseButtonMiddle);
+        const ImGuiIO& io = ImGui::GetIO();
+        const bool dragging = ImGui::IsItemActive();
+        const bool panning = dragging && ImGui::IsMouseDown(ImGuiMouseButton_Middle);
+        if (dragging && !panning && (io.MouseDelta.x != 0.0f || io.MouseDelta.y != 0.0f)) {
+            spin_ = false;
+            view_.yaw -= io.MouseDelta.x * 0.01f;
+            view_.pitch = std::clamp(view_.pitch + io.MouseDelta.y * 0.01f, -1.5f, 1.5f);
+        } else if (spin_ && !dragging) {
+            view_.yaw += io.DeltaTime * 0.6f;
+        }
+        if (ImGui::IsItemHovered() && io.MouseWheel != 0.0f) {
+            view_.distance = std::clamp(view_.distance * std::pow(0.9f, io.MouseWheel), 0.1f, 5.0f);
+        }
 
         if (target_.id == 0 || target_.texture.width != width || target_.texture.height != height) {
             if (target_.id != 0) UnloadRenderTexture(target_);
@@ -106,13 +119,22 @@ class ModelPane : public ContentPane {
         const ::Vector3 center{0.0f, (max.y - min.y) * 0.5f, 0.0f};
         const float radius = 0.5f * std::sqrt((max.x - min.x) * (max.x - min.x) + (max.y - min.y) * (max.y - min.y) +
                                               (max.z - min.z) * (max.z - min.z));
-        constexpr float kFov = 40.0f, kPitch = 0.45f;
-        const float distance = std::max(radius, 0.001f) / std::sin(kFov * 0.5f * DEG2RAD) * 1.1f;
+        constexpr float kFov = 40.0f;
+        const float distance = std::max(radius, 0.001f) / std::sin(kFov * 0.5f * DEG2RAD) * 1.1f * view_.distance;
+        const ::Vector3 toCamera{std::cos(view_.pitch) * std::sin(view_.yaw), std::sin(view_.pitch),
+                                 std::cos(view_.pitch) * std::cos(view_.yaw)};
+        const ::Vector3 right = Vector3Normalize(Vector3CrossProduct({0.0f, 1.0f, 0.0f}, toCamera));
+        if (panning) {
+            // Pan is in bounding radii, so it feels the same for any model.
+            const float perPixel = 2.0f * distance * std::tan(kFov * 0.5f * DEG2RAD) / height / std::max(radius, 0.001f);
+            const ::Vector3 up = Vector3CrossProduct(toCamera, right);
+            view_.pan = Vector3Add(view_.pan, Vector3Scale(right, -io.MouseDelta.x * perPixel));
+            view_.pan = Vector3Add(view_.pan, Vector3Scale(up, io.MouseDelta.y * perPixel));
+        }
 
         ::Camera3D camera{};
-        camera.target = center;
-        camera.position = {center.x + distance * std::cos(kPitch) * std::sin(angle_), center.y + distance * std::sin(kPitch),
-                           center.z + distance * std::cos(kPitch) * std::cos(angle_)};
+        camera.target = Vector3Add(center, Vector3Scale(view_.pan, radius));
+        camera.position = Vector3Add(camera.target, Vector3Scale(toCamera, distance));
         camera.up = {0.0f, 1.0f, 0.0f};
         camera.fovy = kFov;
         camera.projection = CAMERA_PERSPECTIVE;
@@ -126,8 +148,6 @@ class ModelPane : public ContentPane {
             // The key light turns with the camera, from over its left shoulder.
             if (shader_.id == 0) shader_ = LoadShaderFromMemory(kPreviewVertex, kPreviewFragment);
             ::Shader& shader = shader_;
-            const ::Vector3 toCamera = Vector3Normalize(Vector3Subtract(camera.position, center));
-            const ::Vector3 right = Vector3Normalize(Vector3CrossProduct(camera.up, toCamera));
             const ::Vector3 key = Vector3Normalize(Vector3Add(Vector3Add(toCamera, Vector3Scale(right, -0.6f)), {0.0f, 0.8f, 0.0f}));
             SetShaderValue(shader, GetShaderLocation(shader, "uKey"), &key, SHADER_UNIFORM_VEC3);
             ::Model& native = *static_cast<::Model*>(model->native);
@@ -162,7 +182,13 @@ class ModelPane : public ContentPane {
     Path path_;
     ::RenderTexture2D target_{};
     ::Shader shader_{};
-    float angle_ = 0.6f;
+    // Radians; distance 1 frames the whole model, pan is in bounding radii.
+    struct View {
+        float yaw = 0.6f, pitch = 0.45f;
+        float distance = 1.0f;
+        ::Vector3 pan{0.0f, 0.0f, 0.0f};
+    };
+    View view_;
     bool spin_ = true;
 };
 

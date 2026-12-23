@@ -51,6 +51,8 @@ public:
 
     // Even-odd ray cast.
     bool Contains(Vector2 point) const;
+    // Whether any of it lies in `rect`. Convex polygons only.
+    bool OverlapsRect(const Rectangle& rect) const;
 
     // The nearest point on the outline to `point`. Inside or out, so a caller resolving
     // penetration still gets the nearest way out. `scale` stretches the space distances are

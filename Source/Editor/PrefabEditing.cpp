@@ -87,7 +87,7 @@ bool WritePrefab(World* world, const std::string& fullPath, const std::vector<En
         }
     }
 
-    PrefabInstances::Save(builder, world, services, host, placements);
+    PrefabInstances::Save(builder, world, services, host, placements, &localIds);
 
     // Placements' `src` is relative to where they were placed; make it relative to this file.
     std::unordered_map<std::string, std::string> ownerDirs;

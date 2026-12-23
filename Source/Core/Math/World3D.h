@@ -1,6 +1,8 @@
 #pragma once
 
+#include <array>
 #include <functional>
+#include <utility>
 #include <optional>
 #include "Core/Math/MathTypes.h"
 
@@ -62,6 +64,15 @@ std::optional<float> PickDepth(const Matrix& modelMatrix, const Model& model, Ve
 // The default view: the one the ground picture is drawn from.
 inline constexpr float kDefaultPitch = 30.0f;
 
+struct Box {
+    Vector3 min, max;
+    void Merge(const Box& other);
+    std::array<std::pair<Vector3, Vector3>, 12> Edges() const;
+};
+
+// `m` taking draw space (ground x, ground y, height) where it took GL points.
+Matrix FromGround(const Matrix& m);
+
 // A ray in GL space; `direction` is unit length.
 struct Ray {
     Vector3 origin;
@@ -101,6 +112,10 @@ struct View {
     // GL -> (framebuffer x, framebuffer y, depth). Depth only orders points: larger is nearer
     // the camera. A point behind a perspective camera lands far off screen.
     Vector3 Project(Vector3 gl) const;
+    // Lines must be cut to what's in front of a perspective camera before projecting; false if none is.
+    bool ClipSegment(Vector3& a, Vector3& b) const;
+    Matrix CameraMatrix() const;
+    Matrix ProjectionMatrix() const;
     // A ground position at height z -> framebuffer pixel.
     Vector2 WorldToFramebuffer(float x, float y, float z = 0.0f) const;
     // The ray from the camera through a framebuffer pixel.
@@ -122,6 +137,7 @@ struct View {
    private:
     View() = default;
     void FillRows();
+    float NearPlane() const;
 };
 
 }  // namespace World3D

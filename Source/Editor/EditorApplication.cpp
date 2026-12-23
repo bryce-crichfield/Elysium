@@ -246,6 +246,38 @@ bool EditorApplication::IsEntityLocked(Entity entity) const {
     return !layer.empty() && IsLayerLocked(layer);
 }
 
+void EditorApplication::ToggleEntityHidden(Entity entity) {
+    const uint64_t id = StableIdOf(entity);
+    if (id == 0) return;
+    auto& hidden = ActiveDocument()->hidden;
+    if (!hidden.erase(id)) hidden.insert(id);
+}
+
+bool EditorApplication::IsEntityToggledHidden(Entity entity) const {
+    const auto* doc = ActiveDocument();
+    if (!doc) return false;
+    const auto id = doc->stableIdByEntity.find(entity);
+    return id != doc->stableIdByEntity.end() && doc->hidden.count(id->second) > 0;
+}
+
+bool EditorApplication::IsEntityHidden(Entity entity) const {
+    const auto* world = GetWorld();
+    for (; world && entity != INVALID_ENTITY; entity = world->GetParent(entity)) {
+        if (IsEntityToggledHidden(entity)) return true;
+    }
+    return false;
+}
+
+std::unordered_set<Entity> EditorApplication::GetHiddenEntities() const {
+    std::unordered_set<Entity> entities;
+    if (const auto* doc = ActiveDocument()) {
+        for (uint64_t id : doc->hidden) {
+            if (const Entity entity = EntityForStableId(id); entity != INVALID_ENTITY) entities.insert(entity);
+        }
+    }
+    return entities;
+}
+
 GridSettings& EditorApplication::GetGrid() { return EditState().grid; }
 
 Vector2 EditorApplication::SnapToGrid(Vector2 world) const {
@@ -324,6 +356,7 @@ int EditorApplication::FindDocument(const std::string& fullPath) const {
 
 void EditorApplication::AddDocument(std::unique_ptr<EditorDocument> doc) {
     LOG_INFOF("Editor", "Opened %s", doc->fullPath.c_str());
+    editState_[doc->fullPath].activeParent = 0;  // ids start over with the document
     documents_.push_back(std::move(doc));
 
     // Parallel entry, so bindings_ and documents_ stay index-aligned even for the documents
@@ -485,6 +518,8 @@ void EditorApplication::OpenPrefab(const std::string& fullPath) {
 
     PrefabSpawnResult spawned = prefab->Spawn(doc->scene->GetWorld(), "", registry_);
     for (const auto& [localId, entity] : spawned.ids) doc->localIds[entity] = localId;
+    // A prefab file has nowhere to keep a grid, and painting tiles needs one.
+    if (auto [state, inserted] = editState_.try_emplace(fullPath); inserted) state->second.grid.snapEnabled = true;
     BorrowHostSetup(*doc->scene, fullPath);
     AddDocument(std::move(doc));
 }
@@ -706,6 +741,195 @@ void EditorApplication::StableIdBinding::OnEntityDestroyed(Entity entity) {
 
 
 // =============================================================================
+// Parents as one thing
+// =============================================================================
+
+bool EditorApplication::IsParent(Entity entity) const {
+    auto* world = GetWorld();
+    if (!world || entity == INVALID_ENTITY || !world->IsAlive(entity)) return false;
+    const auto& children = world->GetChildren(entity);
+    return std::any_of(children.begin(), children.end(), [&](Entity e) { return !PrefabInstances::IsInternal(*world, e); });
+}
+
+Entity EditorApplication::DocumentRoot() const {
+    auto* doc = ActiveDocument();
+    return doc && doc->IsTimeline() ? doc->subject : PrefabRoot();
+}
+
+Entity EditorApplication::GetActiveParent() const { return EntityForStableId(EditState().activeParent); }
+
+void EditorApplication::EnterParent(Entity parent) {
+    if (parent == DocumentRoot()) parent = INVALID_ENTITY;
+    if (parent == GetActiveParent()) return;
+    EditState().activeParent = StableIdOf(parent);
+    ClearSelection();
+}
+
+void EditorApplication::LeaveParent() {
+    const Entity left = GetActiveParent();
+    if (left == INVALID_ENTITY) return;
+    EnterParent(GetWorld()->GetParent(left));
+    SelectEntity(left);
+}
+
+Entity EditorApplication::PickTarget(Entity entity) const {
+    auto* world = GetWorld();
+    const Entity active = GetActiveParent();
+    const Entity inside = active != INVALID_ENTITY ? active : DocumentRoot();
+    Entity target = PrefabInstances::RootOf(*world, entity);
+    if (target == inside) return target;
+    if (active != INVALID_ENTITY && !world->IsAncestorOf(active, target)) return INVALID_ENTITY;
+    for (Entity e = world->GetParent(target); e != INVALID_ENTITY && e != inside; e = world->GetParent(e)) target = e;
+    return target;
+}
+
+Vector2 EditorApplication::ToLocal(Entity parent, Vector2 at) const {
+    auto* world = GetWorld();
+    if (parent == INVALID_ENTITY || !world->HasComponent<TransformComponent>(parent)) return at;
+    // Inverse of TransformSystem::ComposeRecursive.
+    const auto& p = world->GetComponent<TransformComponent>(parent);
+    const float rad = -p.worldRotation * DegToRad;
+    const float c = cosf(rad), s = sinf(rad);
+    const Vector2 d{at.x - p.worldX, at.y - p.worldY};
+    return {(d.x * c - d.y * s) / (p.worldScaleX != 0.0f ? p.worldScaleX : 1.0f),
+            (d.x * s + d.y * c) / (p.worldScaleY != 0.0f ? p.worldScaleY : 1.0f)};
+}
+
+std::string EditorApplication::UniqueName(const std::string& base) const {
+    auto* world = GetWorld();
+    std::string name = base;
+    Entity taken = INVALID_ENTITY;
+    for (int n = 2; world->GetEntityByName(name, &taken); ++n) name = base + " " + std::to_string(n);
+    return name;
+}
+
+Entity EditorApplication::DefaultParent() const {
+    const Entity group = GetActiveParent();
+    return group != INVALID_ENTITY ? group : PrefabRoot();
+}
+
+Entity EditorApplication::CreateParent(const std::string& name, Vector2 at, const std::string& layer) {
+    auto* world = GetWorld();
+    if (!world) return INVALID_ENTITY;
+    const Entity parent = DefaultParent();
+    const Vector2 local = ToLocal(parent, at);
+
+    const std::string unique = UniqueName(name);
+    const Entity group = world->CreateEntity();
+    world->AddComponent(group, NameComponent(unique));
+    TransformComponent transform(local.x, local.y);
+    transform.worldX = at.x;
+    transform.worldY = at.y;
+    if (parent != INVALID_ENTITY && world->HasComponent<TransformComponent>(parent)) {
+        const auto& p = world->GetComponent<TransformComponent>(parent);
+        transform.worldZ = p.worldZ;
+        transform.worldRotation = p.worldRotation;
+        transform.worldScaleX = p.worldScaleX;
+        transform.worldScaleY = p.worldScaleY;
+    }
+    world->AddComponent(group, transform);
+    if (!layer.empty()) world->AddComponent(group, LayerComponent(layer));
+    if (parent != INVALID_ENTITY) world->AddChild(parent, group);
+    RecordSpawn(group, "Create Group");
+    return group;
+}
+
+void EditorApplication::ReparentInPlace(Entity entity, Entity parent) {
+    auto* world = GetWorld();
+    Reparent(entity, parent);
+    if (world->GetParent(entity) != parent || !world->HasComponent<TransformComponent>(entity)) return;
+
+    const std::string tag = ComponentRegistry::Instance().GetXmlTag(TransformComponent::Name());
+    std::string before = EntityXml::SaveComponent(*world, entity, tag);
+    auto& t = world->GetComponent<TransformComponent>(entity);
+    const TransformComponent was = t;
+    const Vector2 local = ToLocal(parent, {t.worldX, t.worldY});
+    const TransformComponent p = parent != INVALID_ENTITY && world->HasComponent<TransformComponent>(parent)
+                                     ? world->GetComponent<TransformComponent>(parent) : TransformComponent(0.0f, 0.0f);
+    t.localX = local.x;
+    t.localY = local.y;
+    t.localZ = t.worldZ - p.worldZ;
+    t.localRotation = t.worldRotation - p.worldRotation;
+    t.localScaleX = p.worldScaleX != 0.0f ? t.worldScaleX / p.worldScaleX : t.worldScaleX;
+    t.localScaleY = p.worldScaleY != 0.0f ? t.worldScaleY / p.worldScaleY : t.worldScaleY;
+    std::string after = EntityXml::SaveComponent(*world, entity, tag);
+    if (after == before) return;
+    Execute(std::make_unique<ComponentEditCommand>(EntityRef{StableIdOf(entity)}, tag, std::move(before), std::move(after), "Move Entity"));
+
+    // The command reloads the component, which seeds its world position from the local one.
+    auto& moved = world->GetComponent<TransformComponent>(entity);
+    moved.worldX = was.worldX;
+    moved.worldY = was.worldY;
+    moved.worldZ = was.worldZ;
+    moved.worldRotation = was.worldRotation;
+    moved.worldScaleX = was.worldScaleX;
+    moved.worldScaleY = was.worldScaleY;
+}
+
+bool EditorApplication::CanGroupSelection() const {
+    auto* world = GetWorld();
+    if (!world || selectedEntities_.empty()) return false;
+    return std::none_of(selectedEntities_.begin(), selectedEntities_.end(), [&](Entity e) {
+        return !world->IsAlive(e) || e == DocumentRoot() || e == GetActiveParent() || IsEntityLocked(e);
+    });
+}
+
+void EditorApplication::GroupSelection() {
+    if (!CanGroupSelection()) return;
+    auto* world = GetWorld();
+    std::vector<Entity> members;
+    for (Entity entity : selectedEntities_) {
+        const bool carried = std::any_of(selectedEntities_.begin(), selectedEntities_.end(),
+                                         [&](Entity other) { return other != entity && world->IsAncestorOf(other, entity); });
+        if (!carried) members.push_back(entity);
+    }
+
+    // Around the first member, so a row of tiles keeps whole-number positions.
+    const Entity first = members.front();
+    Vector2 at{0.0f, 0.0f};
+    if (world->HasComponent<TransformComponent>(first)) {
+        const auto& t = world->GetComponent<TransformComponent>(first);
+        at = {t.worldX, t.worldY};
+    }
+    const std::string name = PrefabInstances::IsRoot(*world, first)
+                                 ? std::filesystem::path(world->GetComponent<PrefabInstanceComponent>(first).src).stem().string() + " Group"
+                                 : "Group";
+    BeginTransaction("Group");
+    const Entity group = CreateParent(name, at, GetEntityLayer(first));
+    for (Entity entity : members) ReparentInPlace(entity, group);
+    EndTransaction();
+    SelectEntity(group);
+}
+
+bool EditorApplication::CanUngroup(Entity parent) const {
+    if (!IsParent(parent) || parent == DocumentRoot() || IsEntityLocked(parent)) return false;
+    auto* world = GetWorld();
+    if (world->HasComponent<PrefabInstanceComponent>(parent)) return false;
+    const auto& registry = ComponentRegistry::Instance();
+    for (const auto& [name, type] : registry.GetComponentTypes()) {
+        if (name == NameComponent::Name() || name == TransformComponent::Name() || name == ParentComponent::Name() ||
+            name == LayerComponent::Name()) continue;
+        const auto* ops = registry.GetXmlOps(registry.GetXmlTag(name));
+        if (ops && ops->has(world, parent)) return false;
+    }
+    return true;
+}
+
+void EditorApplication::Ungroup(Entity group) {
+    if (!CanUngroup(group)) return;
+    auto* world = GetWorld();
+    if (GetActiveParent() == group) LeaveParent();
+    const Entity parent = world->GetParent(group);
+    const std::vector<Entity> members(world->GetChildren(group));
+    BeginTransaction("Ungroup");
+    for (Entity entity : members) ReparentInPlace(entity, parent);
+    DeleteEntity(group);
+    EndTransaction();
+    ClearSelection();
+    for (Entity entity : members) SelectEntity(entity, true);
+}
+
+// =============================================================================
 // Clipboard
 // =============================================================================
 
@@ -800,34 +1024,35 @@ Entity EditorApplication::Paste(Vector2 at) {
 
     const Vector2 anchor = SnapToGrid(at);
     const std::string layer = GetActiveLayer();
+    const Entity parent = DefaultParent();
     Entity first = INVALID_ENTITY;
     std::vector<Entity> pasted;
 
     BeginTransaction("Paste");
     for (tinyxml2::XMLElement* subtree = clipboard->FirstChildElement(); subtree;
          subtree = subtree->NextSiblingElement()) {
-        if (!CanBeRoot(INVALID_ENTITY)) {
-            LOG_WARNING("Editor", "A prefab has a single root; paste into a scene instead.");
-            break;
-        }
-
         tinyxml2::XMLPrinter printer;
         subtree->Accept(&printer);
 
         std::vector<Entity> created;
-        const Entity root = EntityXml::LoadSubtree(*world, printer.CStr(), INVALID_ENTITY, registry_, &created);
+        const Entity root = EntityXml::LoadSubtree(*world, printer.CStr(), parent, registry_, &created);
         if (root == INVALID_ENTITY) continue;
 
         // A pasted placement is a new placement, so it needs an instance id of its own -- sharing
         // the original's would merge the two into one <PrefabInstance> the next time this saves.
         PrefabInstances::Reinstance(world, created);
+        // A scene's entities find their parent by name.
+        for (Entity entity : created) {
+            if (!world->HasComponent<PrefabInstanceComponent>(entity) && IsParent(entity)) RenameCopiedParent(entity);
+        }
 
         if (world->HasComponent<TransformComponent>(root)) {
             auto& transform = world->GetComponent<TransformComponent>(root);
-            transform.localX = anchor.x + subtree->FloatAttribute("offsetX");
-            transform.localY = anchor.y + subtree->FloatAttribute("offsetY");
-            transform.worldX = transform.localX;
-            transform.worldY = transform.localY;
+            transform.worldX = anchor.x + subtree->FloatAttribute("offsetX");
+            transform.worldY = anchor.y + subtree->FloatAttribute("offsetY");
+            const Vector2 local = ToLocal(parent, {transform.worldX, transform.worldY});
+            transform.localX = local.x;
+            transform.localY = local.y;
         }
         // Pasted entities join the layer being worked on rather than the one they were copied
         // from: the active layer is where the user is looking.
@@ -877,6 +1102,7 @@ Entity EditorApplication::DuplicateSubtree(World& world, Entity entity, Entity n
         copy = PrefabInstances::RootOf(world, spawned.front());
     } else {
         copy = world.CloneEntity(entity);
+        if (IsParent(entity)) RenameCopiedParent(copy);
     }
 
     EditorOps::Reparent(world, copy, newParent);
@@ -887,6 +1113,21 @@ Entity EditorApplication::DuplicateSubtree(World& world, Entity entity, Entity n
         if (!PrefabInstances::IsInternal(world, child)) DuplicateSubtree(world, child, copy);
     }
     return copy;
+}
+
+void EditorApplication::RenameCopiedParent(Entity parent) {
+    auto* world = GetWorld();
+    std::string base = world->GetEntityName(parent);
+    if (base.empty()) base = "Group";
+    // Count up from the original's name: a copy of "Floor 2" is "Floor 3", not "Floor 2 2".
+    if (const size_t space = base.rfind(' ');
+        space != std::string::npos && space + 1 < base.size() && base.find_first_not_of("0123456789", space + 1) == std::string::npos) {
+        base.resize(space);
+    }
+    const std::string name = UniqueName(base);
+    if (world->HasComponent<NameComponent>(parent)) world->GetComponent<NameComponent>(parent).name = name;
+    else world->AddComponent(parent, NameComponent(name));
+    for (Entity child : world->GetChildren(parent)) world->GetComponent<ParentComponent>(child).targetName = name;
 }
 
 Entity EditorApplication::PrefabRoot() const {
@@ -1224,15 +1465,16 @@ Entity EditorApplication::InstantiatePrefab(const std::string& fullPath) {
         }
     }
 
-    const Entity prefabRoot = PrefabRoot();
+    const Entity parent = DefaultParent();  // a prefab has a single root
     Entity root = PrefabEditing::Instantiate(world, fullPath, ActiveOwnerDir(), registry_);
-    if (root != INVALID_ENTITY && prefabRoot != INVALID_ENTITY && world->GetParent(root) == INVALID_ENTITY) {
-        world->AddChild(prefabRoot, root);  // a prefab has a single root
+    if (root != INVALID_ENTITY && parent != INVALID_ENTITY && world->GetParent(root) == INVALID_ENTITY) {
+        world->AddChild(parent, root);
     }
     if (root != INVALID_ENTITY && world->HasComponent<TransformComponent>(root)) {
         auto& transform = world->GetComponent<TransformComponent>(root);
-        transform.localX = editorCamera_.position.x;
-        transform.localY = editorCamera_.position.y;
+        const Vector2 local = ToLocal(parent, editorCamera_.position);
+        transform.localX = local.x;
+        transform.localY = local.y;
     }
     SelectEntity(root);
     RecordSpawn(root, "Place Prefab");

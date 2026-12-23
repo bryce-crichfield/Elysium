@@ -16,7 +16,7 @@ namespace Elysium {
 //
 // Selection happens on mouse *release*, not on press, because a press is ambiguous -- it might be
 // the start of a box drag. Clicking the same spot repeatedly cycles through overlapping entities,
-// which is how you reach something behind a floor tile.
+// which is how you reach something behind a wall.
 class SelectTool : public ViewportTool {
    public:
     // `gizmo` None is the plain select tool, which picks without a manipulator in the way.
@@ -46,12 +46,11 @@ class SelectTool : public ViewportTool {
     // travelled far enough that this is clearly a drag and not a click.
     bool pressed_ = false;
     bool boxing_ = false;
-    Vector2 pressWorld_{};
     Vector2 pressFb_{};
 
     // Click cycling: repeat-clicking one spot advances through what is stacked there.
     Vector2 lastClickFb_{-1.0f, -1.0f};
-    size_t lastClickIndex_ = 0;
+    Entity lastPicked_ = INVALID_ENTITY;
 };
 
 }  // namespace Elysium

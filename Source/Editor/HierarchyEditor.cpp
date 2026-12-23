@@ -374,13 +374,14 @@ void HierarchyEditor::DrawEntityList(EditorApplication& editor) {
         const std::string label = std::string(icon) + "  " + HierarchyLabel(*world, entity);
         const bool tinted = isPrefab || isTimelineRoot;
         if (tinted) ImGui::PushStyleColor(ImGuiCol_Text, isTimelineRoot ? Palette().AssetAnimation : Palette().AssetPrefab);
-        if (ImGui::Selectable(label.c_str(), editor.IsSelected(entity), ImGuiSelectableFlags_SpanAllColumns)) {
+        if (ImGui::Selectable(label.c_str(), editor.IsSelected(entity), ImGuiSelectableFlags_SpanAllColumns | ImGuiSelectableFlags_AllowOverlap)) {
             HandleRowClick(editor, entity);
         }
         if (tinted) ImGui::PopStyleColor();
         if (isTimelineRoot) TimelineRootTooltip(editor);
         else if (isPrefab) ItemTooltip(("Prefab: " + world->GetComponent<PrefabInstanceComponent>(entity).src).c_str());
         DrawEntityContextMenu(editor, entity);
+        DrawVisibilityToggle(editor, {entity});
         ImGui::PopID();
 
         ImGui::TableSetColumnIndex(1);
@@ -395,6 +396,23 @@ void HierarchyEditor::DrawCreateEntityMenu(EditorApplication& editor) {
         editor.CreateEntity();
     }
     if (!editor.CanBeRoot(INVALID_ENTITY)) ItemTooltip(kSingleRootTip);
+}
+
+void HierarchyEditor::DrawVisibilityToggle(EditorApplication& editor, const std::vector<Entity>& entities) {
+    const bool off = std::all_of(entities.begin(), entities.end(),
+                                 [&](Entity e) { return editor.IsEntityToggledHidden(e); });
+    const bool hidden = editor.IsEntityHidden(entities.front());
+
+    ImGui::SameLine(ImGui::GetContentRegionMax().x - ImGui::GetFrameHeight());
+    ImGui::PushStyleColor(ImGuiCol_Text, off ? Palette().Warning : Palette().TextMuted);
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{});
+    if (ImGui::SmallButton(hidden ? ICON_FA_EYE_SLASH "##visible" : ICON_FA_EYE "##visible")) {
+        for (Entity entity : entities) {
+            if (editor.IsEntityToggledHidden(entity) == off) editor.ToggleEntityHidden(entity);
+        }
+    }
+    ImGui::PopStyleColor(2);
+    ItemTooltip(off ? "Show in the viewport" : "Hide in the viewport (editor only, not saved)");
 }
 
 void HierarchyEditor::DrawEntityContextMenu(EditorApplication& editor, Entity entity) {
@@ -417,6 +435,19 @@ void HierarchyEditor::DrawEntityContextMenu(EditorApplication& editor, Entity en
         if (ImGui::MenuItem(ICON_FA_BOX "  Pack Prefab...")) BeginCreatePrefab(editor, entity);
         ItemTooltip("Save this entity and its children as a new prefab, placed here in their stead");
         ImGui::Separator();
+    }
+    if (editor.IsParent(entity)) {
+        if (ImGui::MenuItem(ICON_FA_ARROW_RIGHT_TO_BRACKET "  Go Inside", nullptr, false, editor.GetActiveParent() != entity)) {
+            pendingAction_ = [&editor, entity] { editor.EnterParent(entity); };
+        }
+        ItemTooltip("Pick and paint only what's in here, until you leave (Esc)");
+        if (ImGui::MenuItem(ICON_FA_OBJECT_UNGROUP "  Ungroup", "Ctrl+Shift+G", false, editor.CanUngroup(entity))) {
+            pendingAction_ = [&editor, entity] { editor.Ungroup(entity); };
+        }
+        ImGui::Separator();
+    }
+    if (ImGui::MenuItem(ICON_FA_OBJECT_GROUP "  Group Selection", "Ctrl+G", false, editor.CanGroupSelection())) {
+        pendingAction_ = [&editor] { editor.GroupSelection(); };
     }
     if (ImGui::MenuItem(ICON_FA_PLUS "  Create Child")) {
         pendingAction_ = [&editor, entity] { editor.CreateEntity(entity); };
@@ -498,7 +529,10 @@ void HierarchyEditor::DrawHierarchyNode(EditorApplication& editor, Entity entity
     const std::string label = HierarchyLabel(*world, entity);
 
     ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick |
-                               ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_DrawLinesToNodes;
+                               ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_DrawLinesToNodes |
+                               ImGuiTreeNodeFlags_AllowOverlap;
+    const bool entersOnDoubleClick = hasChildren && !isPrefab;
+    if (entersOnDoubleClick) flags &= ~ImGuiTreeNodeFlags_OpenOnDoubleClick;
     if (!hasChildren)
         flags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
     if (editor.IsSelected(entity))
@@ -508,8 +542,11 @@ void HierarchyEditor::DrawHierarchyNode(EditorApplication& editor, Entity entity
     if (hasChildren) ApplyOpenRequest(openRequest_);
     const bool isTimelineRoot = IsTimelineRoot(editor, entity);
     const char* icon = isTimelineRoot ? ICON_FA_TIMELINE : isPrefab ? ICON_FA_BOX : hasChildren ? ICON_FA_LAYER_GROUP : ICON_FA_CUBE;
-    const bool tinted = isPrefab || isTimelineRoot;
-    if (tinted) ImGui::PushStyleColor(ImGuiCol_Text, isTimelineRoot ? Palette().AssetAnimation : Palette().AssetPrefab);
+    const bool isActive = editor.GetActiveParent() == entity;
+    const bool tinted = isPrefab || isTimelineRoot || isActive;
+    if (tinted) {
+        ImGui::PushStyleColor(ImGuiCol_Text, isActive ? Palette().Accent : isTimelineRoot ? Palette().AssetAnimation : Palette().AssetPrefab);
+    }
     bool open = ImGui::TreeNodeEx("##node", flags, "%s  %s", icon, label.c_str());
     if (tinted) ImGui::PopStyleColor();
     if (isTimelineRoot) TimelineRootTooltip(editor);
@@ -519,6 +556,9 @@ void HierarchyEditor::DrawHierarchyNode(EditorApplication& editor, Entity entity
         HandleRowClick(editor, entity);
     if (isPrefab && ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
         DeferOpenPrefab(editor, *world, entity);
+    if (entersOnDoubleClick && ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+        pendingAction_ = [&editor, entity] { editor.EnterParent(entity); };
+    }
 
     // Drag source: let this node be dragged.
     if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_None)) {
@@ -550,6 +590,7 @@ void HierarchyEditor::DrawHierarchyNode(EditorApplication& editor, Entity entity
     }
 
     DrawEntityContextMenu(editor, entity);
+    DrawVisibilityToggle(editor, {entity});
 
     // Children draw inside this node's ID scope; TreePop must match the TreeNodeEx push
     // before the PopID, or ImGui's tree stack desyncs.
@@ -606,7 +647,7 @@ void HierarchyEditor::DrawGroupNode(EditorApplication& editor, const RootRow& ro
     ImGui::PushID(row.layer.c_str());
 
     ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick |
-                               ImGuiTreeNodeFlags_SpanAvailWidth;
+                               ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_AllowOverlap;
     if (anySelected) flags |= ImGuiTreeNodeFlags_Selected;
 
     ImGui::PushStyleColor(ImGuiCol_Text, Palette().AssetPrefab);
@@ -644,6 +685,8 @@ void HierarchyEditor::DrawGroupNode(EditorApplication& editor, const RootRow& ro
             selectionAnchor_ = row.members.front();
         }
     }
+
+    DrawVisibilityToggle(editor, row.members);
 
     if (open) {
         for (Entity member : row.members) DrawHierarchyNode(editor, member);

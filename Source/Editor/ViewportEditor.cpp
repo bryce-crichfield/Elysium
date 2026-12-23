@@ -108,27 +108,6 @@ void MoveGizmoCamera(const CameraView& view, Vector3 at, Matrix4& viewMatrix, Ma
     projection.m[15] = 1.0f;
 }
 
-// The grid's two lattice steps on the ground (2D world units): the diamond's edges for an
-// isometric grid, the cell's sides for a square one.
-void GridAxes(const GridSettings& grid, Vector2& a, Vector2& b) {
-    const Vector2 cell = grid.Cell();
-    if (grid.lattice == GridLattice::Isometric) {
-        a = {cell.x * 0.5f, cell.y * 0.5f};
-        b = {cell.x * 0.5f, -cell.y * 0.5f};
-    } else {
-        a = {cell.x, 0.0f};
-        b = {0.0f, cell.y};
-    }
-}
-
-// `p` in lattice coordinates (multiples of a and b), and back.
-Vector2 ToLattice(Vector2 p, Vector2 a, Vector2 b) {
-    const float det = a.x * b.y - a.y * b.x;
-    if (std::fabs(det) < 1e-6f) return p;
-    return {(p.x * b.y - p.y * b.x) / det, (a.x * p.y - a.y * p.x) / det};
-}
-Vector2 FromLattice(Vector2 l, Vector2 a, Vector2 b) { return {l.x * a.x + l.y * b.x, l.x * a.y + l.y * b.y}; }
-
 // Same composition as TransformSystem: translate * rotate * scale.
 Matrix4 EntityMatrix(Vector2 position, float rotationDegrees, float scaleX, float scaleY) {
     const float c = cosf(rotationDegrees * DegToRad), s = sinf(rotationDegrees * DegToRad);
@@ -139,30 +118,44 @@ Matrix4 EntityMatrix(Vector2 position, float rotationDegrees, float scaleX, floa
     return e;
 }
 
-// What a click under the cursor can select, most likely intent first.
-// - A placed prefab is a black box, picked as its root. Its internal entities only stand in
-//   for it when the root draws nothing itself, so a big child (a light's glow) doesn't make
-//   the whole area around the prefab grab clicks.
-// - Smallest drawn area first: the thing you aimed at, not the backdrop it sits on. Ties
-//   keep paint order (topmost first).
-std::vector<Entity> PickTargets(const World& world, Systems::RenderSystem& renderSystem, const std::vector<Entity>& hits) {
+// A placement's internals stand in for it: always a model, anything else only when the root draws
+// nothing itself, so a light's glow doesn't grab clicks around it.
+bool StandsInForRoot(const World& world, Systems::RenderSystem& renderSystem, Entity entity, Entity root) {
+    return entity == root || world.HasComponent<ModelComponent>(entity) || !renderSystem.GetEntityRenderInfo(root).bounds;
+}
+
+// Models go frontmost first. Flat things have no depth, so they go smallest first, ahead of the
+// models only when smaller than the front one.
+std::vector<Entity> PickTargets(const World& world, EditorApplication& editor, Systems::RenderSystem& renderSystem,
+                                const std::vector<Entity>& hits) {
     auto area = [&](Entity entity) {
         const auto bounds = renderSystem.GetEntityRenderInfo(entity).bounds;
         return bounds ? std::fabs(bounds->width * bounds->height) : FLT_MAX;
     };
-    std::vector<Entity> targets;
+    std::vector<Entity> models, flat;
     for (Entity entity : hits) {
-        const Entity root = PrefabInstances::RootOf(world, entity);
-        if (root != entity && renderSystem.GetEntityRenderInfo(root).bounds) continue;
-        if (std::find(targets.begin(), targets.end(), root) == targets.end()) targets.push_back(root);
+        if (!StandsInForRoot(world, renderSystem, entity, PrefabInstances::RootOf(world, entity))) continue;
+        (world.HasComponent<ModelComponent>(entity) ? models : flat).push_back(entity);
     }
-    std::stable_sort(targets.begin(), targets.end(), [&](Entity a, Entity b) { return area(a) < area(b); });
+    std::stable_sort(flat.begin(), flat.end(), [&](Entity a, Entity b) { return area(a) < area(b); });
+    const float frontArea = models.empty() ? 0.0f : area(models.front());
+    const auto behind = std::find_if(flat.begin(), flat.end(), [&](Entity e) { return area(e) >= frontArea; });
+    models.insert(models.end(), behind, flat.end());
+    models.insert(models.begin(), flat.begin(), behind);
+
+    std::vector<Entity> targets;
+    for (Entity entity : models) {
+        // A locked layer is click-through, so you can work on what's behind it.
+        if (editor.IsEntityLocked(PrefabInstances::RootOf(world, entity))) continue;
+        const Entity target = editor.PickTarget(entity);
+        if (target != INVALID_ENTITY && std::find(targets.begin(), targets.end(), target) == targets.end()) targets.push_back(target);
+    }
     return targets;
 }
 
-// With the editor camera turned, a World3D entity isn't drawn on the ground plane: a model is
-// its box seen from the camera, anything else a screen-facing card at its anchor (its topmost
-// ancestor with a Transform, see RenderSystem's Render3D). The framebuffer rect it covers, or
+// With the editor camera turned or the entity raised, a World3D entity isn't drawn on the ground
+// plane: a model is its box seen from the camera, anything else a screen-facing card at its
+// anchor (see Systems::CardAnchor). The framebuffer rect it covers, or
 // nothing for an entity on the ground plane. `bounds` is its 2D (default view) bounds.
 std::optional<Rectangle> TurnedOutline(const World& world, EditorApplication& editor, Entity entity,
                                        const CameraView& view, Rectangle bounds) {
@@ -188,30 +181,78 @@ std::optional<Rectangle> TurnedOutline(const World& world, EditorApplication& ed
             add({p.x, p.y});
         }
     } else {
-        Entity anchor = entity;
-        while (world.GetParent(anchor) != INVALID_ENTITY && world.HasComponent<TransformComponent>(world.GetParent(anchor))) {
-            anchor = world.GetParent(anchor);
-        }
+        const Entity anchor = Systems::CardAnchor(world, entity);
         if (!world.HasComponent<TransformComponent>(anchor)) return std::nullopt;
         const auto& t = world.GetComponent<TransformComponent>(anchor);
         const Vector2 at = v.WorldToFramebuffer(t.worldX, t.worldY, t.worldZ);
         // The card is drawn 1:1 around its anchor's ground position.
-        add({at.x + (bounds.x - t.worldX) * v.zoom, at.y + (bounds.y - t.worldY) * v.zoom});
-        add({at.x + (bounds.x + bounds.width - t.worldX) * v.zoom, at.y + (bounds.y + bounds.height - t.worldY) * v.zoom});
+        const float scale = v.PixelsPerUnit(World3D::ToGL(t.worldX, t.worldY, t.worldZ));
+        add({at.x + (bounds.x - t.worldX) * scale, at.y + (bounds.y - t.worldY) * scale});
+        add({at.x + (bounds.x + bounds.width - t.worldX) * scale, at.y + (bounds.y + bounds.height - t.worldY) * scale});
     }
     return Rectangle{minX, minY, maxX - minX, maxY - minY};
+}
+
+std::optional<World3D::Box> ModelBox(const World& world, EditorApplication& editor, Entity root) {
+    auto* scene = editor.GetViewportScene();
+    if (!scene) return std::nullopt;
+    std::optional<World3D::Box> all;
+    for (Entity entity : world.GetSubtree(root)) {
+        if (!world.HasComponent<ModelComponent>(entity) || !world.HasComponent<TransformComponent>(entity) ||
+            !world.HasComponent<LayerComponent>(entity)) continue;
+        const SceneLayer* layer = scene->GetLayer(world.GetComponent<LayerComponent>(entity).name);
+        const auto& component = world.GetComponent<ModelComponent>(entity);
+        if (!layer || layer->space != SceneLayerSpace::World3D || !component.loaded || !component.loaded->native) continue;
+        World3D::Box box;
+        World3D::ModelBounds(World3D::ModelMatrix(world.GetComponent<TransformComponent>(entity), component, *component.loaded),
+                             *component.loaded, box.min, box.max);
+        if (all) all->Merge(box);
+        else all = box;
+    }
+    return all;
+}
+
+std::optional<Rectangle> ParentOutline(const World& world, EditorApplication& editor, Systems::RenderSystem& renderSystem,
+                                      Entity parent, const CameraView& view) {
+    std::optional<Rectangle> all;
+    for (Entity entity : world.GetSubtree(parent)) {
+        const auto info = renderSystem.GetEntityRenderInfo(entity);
+        if (!info.isWorldSpace || !info.bounds) continue;
+        const auto drawn = TurnedOutline(world, editor, entity, view, *info.bounds);
+        if (!drawn) continue;
+        if (!all) {
+            all = drawn;
+            continue;
+        }
+        const float right = std::max(all->x + all->width, drawn->x + drawn->width);
+        const float bottom = std::max(all->y + all->height, drawn->y + drawn->height);
+        all->x = std::min(all->x, drawn->x);
+        all->y = std::min(all->y, drawn->y);
+        all->width = right - all->x;
+        all->height = bottom - all->y;
+    }
+    return all;
 }
 
 // Whether a handle along GL direction `axis` is worth showing from this camera: not when the
 // axis points (nearly) at the eye, where it shrinks to a stub that drags erratically. Within
 // ~25 degrees of the view direction counts as pointing at it.
-bool AxisFacesSideways(const World3D::View& view, Vector3 axis) {
-    const Vector3 eye = view.TowardCamera();
+bool AxisFacesSideways(const World3D::View& view, Vector3 at, Vector3 axis) {
+    const Vector3 eye = view.TowardCamera(at);
     const float eyeLength = std::sqrt(eye.x * eye.x + eye.y * eye.y + eye.z * eye.z);
     const float axisLength = std::sqrt(axis.x * axis.x + axis.y * axis.y + axis.z * axis.z);
     if (eyeLength <= 0.0f || axisLength <= 0.0f) return true;
     const float alignment = std::fabs(eye.x * axis.x + eye.y * axis.y + eye.z * axis.z) / (eyeLength * axisLength);
     return alignment < 0.9f;
+}
+
+bool ClipGroundLine(const CameraView& view, Vector2& from, Vector2& to) {
+    if (!view.perspective) return true;
+    Vector3 a = World3D::ToGL(from.x, from.y, 0.0f), b = World3D::ToGL(to.x, to.y, 0.0f);
+    if (!Systems::RenderProjector::View3D(view).ClipSegment(a, b)) return false;
+    from = {a.x, a.z / World3D::kGroundDepth};
+    to = {b.x, b.z / World3D::kGroundDepth};
+    return true;
 }
 
 float WrapDegrees(float degrees) {
@@ -321,8 +362,10 @@ void ViewportEditor::HandleToolShortcuts(EditorApplication& editor, bool isScene
         if (!unavailable_[i]) SetActiveTool(i, editor);
     }
     // Esc always lands on Select, so there is one key that reliably gets you out of a mode.
-    if (ImGui::IsKeyPressed(ImGuiKey_Escape, false) && activeTool_ != kSelectTool) {
-        SetActiveTool(kSelectTool, editor);
+    // From there, it leaves the parent being worked inside.
+    if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+        if (activeTool_ != kSelectTool) SetActiveTool(kSelectTool, editor);
+        else editor.LeaveParent();
     }
 }
 
@@ -447,7 +490,11 @@ void ViewportEditor::DrawWorld(ISceneService& sceneService, EditorApplication& e
     }
     const bool imageHovered = ImGui::IsItemHovered();
     const bool imageClicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
-    const bool imageRightClicked = ImGui::IsItemClicked(ImGuiMouseButton_Right);
+    // A right drag orbits, so a right click is one let go without dragging.
+    if (ImGui::IsItemClicked(ImGuiMouseButton_Right)) isRightPressed_ = true;
+    const bool imageRightClicked = imageHovered && isRightPressed_ && !isOrbitingCamera_ &&
+                                   ImGui::IsMouseReleased(ImGuiMouseButton_Right);
+    if (!ImGui::IsMouseDown(ImGuiMouseButton_Right)) isRightPressed_ = false;
     sceneService.SetViewportRect(imageScreenRect);
 
     // Snapshot the view that produced the currently-displayed framebuffer image
@@ -461,6 +508,7 @@ void ViewportEditor::DrawWorld(ISceneService& sceneService, EditorApplication& e
     };
     view.yaw = editorCam.yaw;
     view.pitch = editorCam.pitch;
+    view.perspective = editorCam.perspective;
     if (auto* scene = editor.GetViewportScene()) {
         if (auto* renderSystem = scene->GetSystem<Systems::RenderSystem>()) {
             renderSystem->PlaceScreenInWorld(view);
@@ -473,6 +521,7 @@ void ViewportEditor::DrawWorld(ISceneService& sceneService, EditorApplication& e
             // The layer drawer's hide/solo, re-pushed every frame. The sorter applies it to its
             // own copy of the layer list, so the scene's SceneLayer flags stay untouched.
             renderSystem->SetHiddenLayerOverride(editor.GetHiddenLayers());
+            renderSystem->SetHiddenEntityOverride(editor.GetHiddenEntities());
             renderSystem->SetUnlitOverride(!lightingOn_);
             renderSystem->SetViewOverride(view);
         }
@@ -496,8 +545,7 @@ void ViewportEditor::DrawWorld(ISceneService& sceneService, EditorApplication& e
 
     // The gizmo comes first, and only for a tool that carries one: a paint stroke that also
     // dragged the last selection around would be unusable.
-    // The camera's own controls come before anything that edits: the orientation widget, and Alt
-    // with the left button, which orbits instead of clicking.
+    // Camera controls come before anything that edits.
     const bool widgetOwnsMouse = editor.GetViewportScene() && DrawOrientationWidget(editor, view, imageScreenRect);
     const bool cameraOwnsMouse = widgetOwnsMouse || isOrbitingCamera_ || (imageHovered && ImGui::GetIO().KeyAlt);
 
@@ -614,6 +662,13 @@ void ViewportEditor::DrawToolbar(EditorApplication& editor, const EditorDocument
         ImGui::SameLine();
     }
     DrawToolButtons(editor, isSceneTab);
+    if (const Entity parent = editor.GetActiveParent(); parent != INVALID_ENTITY) {
+        ToolbarSeparator();
+        ImGui::AlignTextToFramePadding();
+        ColoredText(Palette().Accent, (std::string(ICON_FA_LAYER_GROUP "  ") + EntityLabel(editor.GetWorld()->GetEntityName(parent), parent)).c_str());
+        ImGui::SameLine();
+        if (IconButton(ICON_FA_XMARK "##leaveparent", "Go back out (Esc)")) editor.LeaveParent();
+    }
 
     // Everything after the tool buttons is right-aligned, because the active tool's status line
     // sits between them and is a different length for every tool and every state -- anything left
@@ -663,6 +718,11 @@ void ViewportEditor::DrawFooter(EditorApplication& editor, bool isSceneTab) {
     ImGui::SameLine();
     if (ToggleIconButton(ICON_FA_LIGHTBULB, lightingOn_, lightingOn_ ? "Lighting (on)" : "Lighting (off: drawn fully lit)")) {
         lightingOn_ = !lightingOn_;
+    }
+    ImGui::SameLine();
+    bool& perspective = editor.GetEditorCamera().perspective;
+    if (ToggleIconButton(ICON_FA_CUBE, perspective, perspective ? "Perspective camera (on)" : "Perspective camera (off: isometric)")) {
+        perspective = !perspective;
     }
     ImGui::SameLine();
     DrawOverlayToggles(overlays_);
@@ -745,16 +805,23 @@ void ViewportEditor::HandleEditorCameraInput(ISceneService& sceneService, Editor
         now.zoom = cam.zoom != 0.0f ? cam.zoom : 1.0f;
         now.yaw = cam.yaw;
         now.pitch = cam.pitch;
+        now.perspective = cam.perspective;
         return now;
     };
 
     if (hovered && Input::IsMouseButtonPressed(MouseButton::Middle)) isPanningCamera_ = true;
     if (!Input::IsMouseButtonDown(MouseButton::Middle)) isPanningCamera_ = false;
-    if (hovered && ImGui::GetIO().KeyAlt && Input::IsMouseButtonPressed(MouseButton::Left)) isOrbitingCamera_ = true;
-    if (!Input::IsMouseButtonDown(MouseButton::Left)) isOrbitingCamera_ = false;
+    if (hovered && ImGui::GetIO().KeyAlt && Input::IsMouseButtonPressed(MouseButton::Left)) {
+        isOrbitingCamera_ = true;
+        orbitButton_ = MouseButton::Left;
+    } else if (!isOrbitingCamera_ && isRightPressed_ && ImGui::IsMouseDragging(ImGuiMouseButton_Right)) {
+        isOrbitingCamera_ = true;
+        orbitButton_ = MouseButton::Right;
+    }
+    if (!Input::IsMouseButtonDown(orbitButton_)) isOrbitingCamera_ = false;
 
     // Not on the press itself: its delta is wherever the mouse was before.
-    if (isOrbitingCamera_ && !Input::IsMouseButtonPressed(MouseButton::Left)) {
+    if (isOrbitingCamera_ && !Input::IsMouseButtonPressed(orbitButton_)) {
         // About the ground point at the middle of the view, which the orbit keeps fixed.
         const Vector2 delta = Input::GetMouseDelta();
         cam.yaw += delta.x * 0.4f;
@@ -880,7 +947,7 @@ bool ViewportEditor::DrawOrientationWidget(EditorApplication& editor, const Came
     } else if (hot >= 0) {
         ImGui::SetTooltip(axes[hot].gl.y > 0.0f ? "View from above" : "View from this side");
     } else if (overWidget && !isOrbitingCamera_) {
-        ImGui::SetTooltip("Drag to orbit (or Alt + drag in the viewport)");
+        ImGui::SetTooltip("Drag to orbit (or right-drag in the viewport)");
     }
 
     if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
@@ -895,7 +962,10 @@ bool ViewportEditor::DrawOrientationWidget(EditorApplication& editor, const Came
             cam.targetPitch = axes[hot].pitch;
             return true;
         }
-        if (overWidget) isOrbitingCamera_ = true;  // a drag on the widget orbits
+        if (overWidget) {
+            isOrbitingCamera_ = true;
+            orbitButton_ = MouseButton::Left;
+        }
     }
     return overWidget || overHome || isOrbitingCamera_;
 }
@@ -912,7 +982,7 @@ bool ViewportEditor::HandleGizmo(ISceneService& sceneService, EditorApplication&
     }
     const Entity entity = selected.back();
     // Locked layer: no gizmo at all, so there's nothing to drag it by.
-    if (editor.IsEntityLocked(entity)) {
+    if (editor.IsEntityLocked(entity) || editor.IsEntityHidden(entity)) {
         gizmoDragEntities_.clear();
         return false;
     }
@@ -924,7 +994,7 @@ bool ViewportEditor::HandleGizmo(ISceneService& sceneService, EditorApplication&
     for (Entity other : selected) {
         if (other == entity || !world->IsAlive(other)) continue;
         if (!world->HasComponent<TransformComponent>(other)) continue;
-        if (editor.IsEntityLocked(other)) continue;
+        if (editor.IsEntityLocked(other) || editor.IsEntityHidden(other)) continue;
         const bool carriedByAncestor = std::any_of(selected.begin(), selected.end(), [&](Entity ancestor) {
             return ancestor != other && world->IsAncestorOf(ancestor, other);
         });
@@ -963,8 +1033,7 @@ bool ViewportEditor::HandleGizmo(ISceneService& sceneService, EditorApplication&
     // Moving a world entity: the gizmo in GL space, its arrows along the grid's lattice (an
     // isometric grid's tile rows), so dragging one walks the entity along a row of tiles.
     const bool moveIn3D = gizmo == GizmoMode::Move && isWorldSpace;
-    Vector2 latticeA, latticeB;
-    GridAxes(editor.GetGrid(), latticeA, latticeB);
+    const Lattice lattice = editor.GetGrid().CellLattice();
     if (moveIn3D) {
 
         auto glAxis = [](Vector2 ground) {
@@ -972,18 +1041,25 @@ bool ViewportEditor::HandleGizmo(ISceneService& sceneService, EditorApplication&
             const float length = std::sqrt(gl.x * gl.x + gl.z * gl.z);
             return length > 0.0f ? Vector3{gl.x / length, 0.0f, gl.z / length} : Vector3{1.0f, 0.0f, 0.0f};
         };
-        const Vector3 ax = glAxis(latticeA), ay = glAxis(latticeB);
+        const Vector3 ax = glAxis(lattice.a), ay = glAxis(lattice.b);
         const Vector3 at = World3D::ToGL(t.worldX, t.worldY, t.worldZ);
         matrix = Matrix4{};
         matrix.m[0] = ax.x; matrix.m[1] = ax.y; matrix.m[2] = ax.z;
         matrix.m[4] = ay.x; matrix.m[5] = ay.y; matrix.m[6] = ay.z;
         matrix.m[8] = 0.0f; matrix.m[9] = 1.0f; matrix.m[10] = 0.0f;  // height
         matrix.m[12] = at.x; matrix.m[13] = at.y; matrix.m[14] = at.z;
-        MoveGizmoCamera(view, at, viewMatrix, projection);
+        if (!view.perspective) MoveGizmoCamera(view, at, viewMatrix, projection);
+    }
+    const World3D::View view3D = Systems::RenderProjector::View3D(view);
+    if (view.perspective) {
+        const Matrix camera = moveIn3D ? view3D.CameraMatrix() : World3D::FromGround(view3D.CameraMatrix());
+        const Matrix lens = view3D.ProjectionMatrix();
+        std::copy(std::begin(camera.data), std::end(camera.data), viewMatrix.m);
+        std::copy(std::begin(lens.data), std::end(lens.data), projection.m);
     }
 
     ApplyGizmoStyle(Palette());
-    ImGuizmo::SetOrthographic(true);
+    ImGuizmo::SetOrthographic(!view.perspective);
     ImGuizmo::AllowAxisFlip(false);
     ImGuizmo::SetDrawlist();
     ImGuizmo::SetRect(imageScreenRect.x, imageScreenRect.y, imageScreenRect.width, imageScreenRect.height);
@@ -992,9 +1068,10 @@ bool ViewportEditor::HandleGizmo(ISceneService& sceneService, EditorApplication&
     // looking along a tile row no arrow for that row. Each axis's GL direction is the gizmo
     // matrix's column for it (Move), else the ground axes through ViewProjection's mapping
     // (ground x -> GL x, ground y -> GL depth, height -> GL up), turned by the entity (Scale).
-    const World3D::View view3D = Systems::RenderProjector::View3D(view);
     const bool turned = isWorldSpace;  // a Screen2D entity's gizmo always faces the camera
-    auto shows = [&](Vector3 axis) { return !turned || AxisFacesSideways(view3D, axis); };
+    auto shows = [&](Vector3 axis) {
+        return !turned || AxisFacesSideways(view3D, World3D::ToGL(t.worldX, t.worldY, t.worldZ), axis);
+    };
     Vector3 axisX{1.0f, 0.0f, 0.0f}, axisY{0.0f, 0.0f, World3D::kGroundDepth};
     const Vector3 axisUp{0.0f, 1.0f, 0.0f};
     if (moveIn3D) {
@@ -1045,29 +1122,15 @@ bool ViewportEditor::HandleGizmo(ISceneService& sceneService, EditorApplication&
             if (gridSnapsMove) {
                 // Snap only the lattice coordinates the drag changed: dragging along one row
                 // leaves the entity's place across it alone, even if that's off the grid.
-                const Vector2 was = ToLattice({t.worldX, t.worldY}, latticeA, latticeB);
-                Vector2 now = ToLattice(target, latticeA, latticeB);
+                const Vector2 was = lattice.ToSteps({t.worldX, t.worldY});
+                Vector2 now = lattice.ToSteps(target);
                 if (std::fabs(now.x - was.x) > 1e-3f) now.x = std::round(now.x);
                 else now.x = was.x;
                 if (std::fabs(now.y - was.y) > 1e-3f) now.y = std::round(now.y);
                 else now.y = was.y;
-                target = FromLattice(now, latticeA, latticeB);
+                target = lattice.FromSteps(now);
             }
-            Vector2 local = target;
-            if (world->HasComponent<ParentComponent>(entity)) {
-                Entity parent = world->GetComponent<ParentComponent>(entity).parent;
-                if (parent != INVALID_ENTITY && world->HasComponent<TransformComponent>(parent)) {
-                    // TransformSystem::ComposeRecursive inverted:
-                    // world = parent.pos + rotate(local * parent.scale, parent.rotation).
-                    const auto& p = world->GetComponent<TransformComponent>(parent);
-                    const float rad = -p.worldRotation * DegToRad;
-                    const float c = cosf(rad), s = sinf(rad);
-                    const Vector2 d = { target.x - p.worldX, target.y - p.worldY };
-                    const Vector2 rotated = { d.x * c - d.y * s, d.x * s + d.y * c };
-                    local = { rotated.x / (p.worldScaleX != 0.0f ? p.worldScaleX : 1.0f),
-                              rotated.y / (p.worldScaleY != 0.0f ? p.worldScaleY : 1.0f) };
-                }
-            }
+            const Vector2 local = editor.ToLocal(world->GetParent(entity), target);
             t.localX = local.x;
             t.localY = local.y;
             // Height is parent + local, so the world delta is the local delta.
@@ -1158,15 +1221,9 @@ void ViewportEditor::PlaceDroppedPrefab(ISceneService& sceneService, EditorAppli
     const Entity placed = editor.InstantiatePrefab(Path(relativePath).GetFullPath());
     World* world = editor.GetWorld();
     if (placed == INVALID_ENTITY || !world || !world->HasComponent<TransformComponent>(placed)) return;
-    Vector2 target = editor.SnapToGrid(
-        Systems::RenderProjector::FramebufferToWorld(sceneService.ScreenToFramebuffer(Input::GetMousePosition()), view));
-    // Local to its parent (a prefab document places under its root).
-    const Entity parent = world->GetParent(placed);
-    if (parent != INVALID_ENTITY && world->HasComponent<TransformComponent>(parent)) {
-        const auto& parentTransform = world->GetComponent<TransformComponent>(parent);
-        target.x -= parentTransform.worldX;
-        target.y -= parentTransform.worldY;
-    }
+    const Vector2 target = editor.ToLocal(
+        world->GetParent(placed),
+        editor.SnapToGrid(Systems::RenderProjector::FramebufferToWorld(sceneService.ScreenToFramebuffer(Input::GetMousePosition()), view)));
     auto& transform = world->GetComponent<TransformComponent>(placed);
     transform.localX = target.x;
     transform.localY = target.y;
@@ -1193,15 +1250,25 @@ void ViewportEditor::DrawGrid(EditorApplication& editor, const CameraView& view,
         minY = std::min(minY, ground.y); maxY = std::max(maxY, ground.y);
     }
 
+    // A tipped perspective camera sees endless ground; stay under the grid's line cap.
+    if (view.perspective) {
+        const float reachX = cell.x * kMaxGridLines * 0.25f, reachY = cell.y * kMaxGridLines * 0.25f;
+        minX = std::max(minX, view.position.x - reachX); maxX = std::min(maxX, view.position.x + reachX);
+        minY = std::max(minY, view.position.y - reachY); maxY = std::min(maxY, view.position.y + reachY);
+    }
+
     const ImVec4 color = Palette().WithAlpha(Palette().Border, 0.55f);
+    auto line = [&](Vector2 from, Vector2 to) {
+        if (ClipGroundLine(view, from, to)) painter.Line(from, to, color, 1.0f);
+    };
 
     if (grid.lattice == GridLattice::Square) {
         if ((maxX - minX) / cell.x > kMaxGridLines || (maxY - minY) / cell.y > kMaxGridLines) return;
         for (float x = std::floor(minX / cell.x) * cell.x; x <= maxX; x += cell.x) {
-            painter.Line({x, minY}, {x, maxY}, color, 1.0f);
+            line({x, minY}, {x, maxY});
         }
         for (float y = std::floor(minY / cell.y) * cell.y; y <= maxY; y += cell.y) {
-            painter.Line({minX, y}, {maxX, y}, color, 1.0f);
+            line({minX, y}, {maxX, y});
         }
         return;
     }
@@ -1230,10 +1297,10 @@ void ViewportEditor::DrawGrid(EditorApplication& editor, const CameraView& view,
     };
     // For constant u: x = (u - y/halfH) * halfW. Same for v with the sign flipped.
     for (float u = firstOdd(uMin); u <= uMax; u += 2.0f) {
-        painter.Line({(u - minY / halfH) * halfW, minY}, {(u - maxY / halfH) * halfW, maxY}, color, 1.0f);
+        line({(u - minY / halfH) * halfW, minY}, {(u - maxY / halfH) * halfW, maxY});
     }
     for (float v = firstOdd(vMin); v <= vMax; v += 2.0f) {
-        painter.Line({(v + minY / halfH) * halfW, minY}, {(v + maxY / halfH) * halfW, maxY}, color, 1.0f);
+        line({(v + minY / halfH) * halfW, minY}, {(v + maxY / halfH) * halfW, maxY});
     }
 }
 
@@ -1244,37 +1311,54 @@ std::vector<Entity> ViewportEditor::PickAt(ISceneService&, EditorApplication& ed
     auto* world = editor.GetWorld();
     if (!renderSystem || !world) return {};
 
-    std::vector<Entity> hits = PickTargets(*world, *renderSystem, renderSystem->Pick(fbPos, view));
-    // A locked layer is click-through: its entities can't be selected, so you can work on what
-    // is behind them without fighting the selection.
-    hits.erase(std::remove_if(hits.begin(), hits.end(), [&](Entity e) { return editor.IsEntityLocked(e); }),
-               hits.end());
-    return hits;
+    return PickTargets(*world, editor, *renderSystem, renderSystem->Pick(fbPos, view));
 }
 
-std::vector<Entity> ViewportEditor::PickInRect(EditorApplication& editor, Rectangle worldRect) const {
+std::vector<Entity> ViewportEditor::PickInRect(EditorApplication& editor, const CameraView& view, Rectangle fbRect) const {
     auto* scene = editor.GetViewportScene();
     auto* renderSystem = scene ? scene->GetSystem<Systems::RenderSystem>() : nullptr;
     auto* world = editor.GetWorld();
     if (!renderSystem || !world) return {};
+    const World3D::View view3D = Systems::RenderProjector::View3D(view);
 
-    auto overlaps = [&](const Rectangle& a) {
-        return a.x <= worldRect.x + worldRect.width && a.x + a.width >= worldRect.x &&
-               a.y <= worldRect.y + worldRect.height && a.y + a.height >= worldRect.y;
+    // Test a model's triangles: its box covers far more of the screen than a wall does.
+    auto modelOverlaps = [&](Entity entity, const ModelComponent& component) {
+        if (!component.loaded || !component.loaded->native || !world->HasComponent<TransformComponent>(entity)) return false;
+        bool overlaps = false;
+        World3D::ForEachTriangle(
+            World3D::ModelMatrix(world->GetComponent<TransformComponent>(entity), component, *component.loaded), *component.loaded,
+            [&](Vector3 a, Vector3 b, Vector3 c) {
+                if (overlaps) return;
+                const Vector3 p = view3D.Project(a), q = view3D.Project(b), r = view3D.Project(c);
+                overlaps = Polygon{{p.x, p.y}, {q.x, q.y}, {r.x, r.y}}.OverlapsRect(fbRect);
+            });
+        return overlaps;
+    };
+    auto flatOverlaps = [&](Entity entity, Rectangle bounds) {
+        {
+            if (auto drawn = TurnedOutline(*world, editor, entity, view, bounds)) {
+                return Polygon::FromRectangle(*drawn).OverlapsRect(fbRect);
+            }
+        }
+        Polygon corners = Polygon::FromRectangle(bounds);
+        for (Vector2& p : corners.Points()) p = Systems::RenderProjector::WorldToFramebuffer(p, view);
+        return corners.OverlapsRect(fbRect);
     };
 
     std::vector<Entity> inside;
     for (Entity entity : world->GetLivingEntities()) {
-        // A placement is opaque, so the box selects the placement rather than its internals.
-        const Entity target = PrefabInstances::RootOf(*world, entity);
-        if (target != entity) continue;
-        if (editor.IsEntityLocked(target)) continue;
+        const Entity placement = PrefabInstances::RootOf(*world, entity);
+        const Entity target = editor.PickTarget(entity);
+        if (target == INVALID_ENTITY || editor.IsEntityLocked(placement)) continue;
+        if (std::find(inside.begin(), inside.end(), target) != inside.end()) continue;
 
-        const auto info = renderSystem->GetEntityRenderInfo(target);
-        // Screen-space entities are excluded: the box is a world rectangle, and a HUD element's
-        // position isn't in the same space.
-        if (!info.isWorldSpace || !info.bounds || !overlaps(*info.bounds)) continue;
-        if (std::find(inside.begin(), inside.end(), target) == inside.end()) inside.push_back(target);
+        const auto info = renderSystem->GetEntityRenderInfo(entity);
+        // Screen-space entities are excluded: a box over the world shouldn't gather the HUD.
+        if (!info.isWorldSpace || !info.bounds || !StandsInForRoot(*world, *renderSystem, entity, placement)) continue;
+        const bool overlaps = world->HasComponent<ModelComponent>(entity)
+                                  ? modelOverlaps(entity, world->GetComponent<ModelComponent>(entity))
+                                  : flatOverlaps(entity, *info.bounds);
+        if (overlaps) inside.push_back(target);
     }
     return inside;
 }
@@ -1285,7 +1369,7 @@ ToolContext ViewportEditor::MakeToolContext(ISceneService& sceneService, EditorA
     context.pick = [this, &sceneService, &editor, view, input] {
         return PickAt(sceneService, editor, view, input.mouseFb);
     };
-    context.pickRect = [this, &editor](Rectangle worldRect) { return PickInRect(editor, worldRect); };
+    context.pickRect = [this, &editor, view](Rectangle fbRect) { return PickInRect(editor, view, fbRect); };
     context.worldToScreen = [view, input](Vector2 world) {
         const Vector2 fb = Systems::RenderProjector::WorldToFramebuffer(world, view);
         return Vector2{input.imageScreenRect.x + fb.x, input.imageScreenRect.y + fb.y};
@@ -1298,11 +1382,9 @@ void ViewportEditor::OpenPickMenu(ISceneService& sceneService, EditorApplication
     auto* renderSystem = editor.GetViewportScene() ? editor.GetViewportScene()->GetSystem<Systems::RenderSystem>() : nullptr;
     if (!renderSystem) return;
     auto* world = editor.GetWorld();
-    pickMenuHits_ = world ? PickTargets(*world, *renderSystem, renderSystem->Pick(sceneService.ScreenToFramebuffer(Input::GetMousePosition()), view))
+    pickMenuHits_ = world ? PickTargets(*world, editor, *renderSystem,
+                                        renderSystem->Pick(sceneService.ScreenToFramebuffer(Input::GetMousePosition()), view))
                           : std::vector<Entity>{};
-    pickMenuHits_.erase(std::remove_if(pickMenuHits_.begin(), pickMenuHits_.end(),
-                                       [&](Entity e) { return editor.IsEntityLocked(e); }),
-                        pickMenuHits_.end());
     ImGui::OpenPopup("ViewportPick");
 }
 
@@ -1353,12 +1435,13 @@ void ViewportEditor::DrawViewportOverlays(ISceneService& sceneService, EditorApp
 
     // Origin axes — always a world-space concept.
     constexpr float kAxisExtent = 1'000'000.0f;
-    Vector2 xStart = project({-kAxisExtent, 0.0f}, true);
-    Vector2 xEnd   = project({ kAxisExtent, 0.0f}, true);
-    Vector2 yStart = project({0.0f, -kAxisExtent}, true);
-    Vector2 yEnd   = project({0.0f,  kAxisExtent}, true);
-    drawList->AddLine(ImVec2(xStart.x, xStart.y), ImVec2(xEnd.x, xEnd.y), Palette().ToU32(Palette().AxisX), Theme().AxisWidth);
-    drawList->AddLine(ImVec2(yStart.x, yStart.y), ImVec2(yEnd.x, yEnd.y), Palette().ToU32(Palette().AxisY), Theme().AxisWidth);
+    auto drawAxis = [&](Vector2 from, Vector2 to, ImU32 color) {
+        if (!ClipGroundLine(view, from, to)) return;
+        const Vector2 a = project(from, true), b = project(to, true);
+        drawList->AddLine(ImVec2(a.x, a.y), ImVec2(b.x, b.y), color, Theme().AxisWidth);
+    };
+    drawAxis({-kAxisExtent, 0.0f}, {kAxisExtent, 0.0f}, Palette().ToU32(Palette().AxisX));
+    drawAxis({0.0f, -kAxisExtent}, {0.0f, kAxisExtent}, Palette().ToU32(Palette().AxisY));
 
     // Each real CameraComponent's viewport bounds, since the editor doesn't render through them
     // directly — always a world-space concept too.
@@ -1400,7 +1483,27 @@ void ViewportEditor::DrawViewportOverlays(ISceneService& sceneService, EditorApp
     auto* renderSystem = editor.GetViewportScene() ? editor.GetViewportScene()->GetSystem<Systems::RenderSystem>() : nullptr;
     const auto& selected = editor.GetSelectedEntities();
     const ImU32 selectionColor = Palette().ToU32(Palette().Selection);
+    const World3D::View view3D = Systems::RenderProjector::View3D(view);
     for (Entity entity : selected) {
+        if (editor.IsEntityHidden(entity)) continue;
+        if (const auto box = ModelBox(*world, editor, entity)) {
+            for (auto [from, to] : box->Edges()) {
+                if (!view3D.ClipSegment(from, to)) continue;
+                const Vector3 a = view3D.Project(from), b = view3D.Project(to);
+                drawList->AddLine(ImVec2(imageScreenRect.x + a.x, imageScreenRect.y + a.y),
+                                  ImVec2(imageScreenRect.x + b.x, imageScreenRect.y + b.y),
+                                  selectionColor, Theme().OverlayLineWidth);
+            }
+            continue;
+        }
+        if (renderSystem && editor.IsParent(entity)) {
+            if (auto r = ParentOutline(*world, editor, *renderSystem, entity, view)) {
+                drawList->AddRect(ImVec2(imageScreenRect.x + r->x, imageScreenRect.y + r->y),
+                                  ImVec2(imageScreenRect.x + r->x + r->width, imageScreenRect.y + r->y + r->height),
+                                  selectionColor, 0.0f, 0, Theme().OverlayLineWidth);
+                continue;
+            }
+        }
         Systems::EntityRenderInfo info = renderSystem ? renderSystem->GetEntityRenderInfo(entity) : Systems::EntityRenderInfo{};
         std::optional<Rectangle> bounds = info.bounds;
         if (!bounds && world->HasComponent<TransformComponent>(entity)) {
@@ -1409,8 +1512,7 @@ void ViewportEditor::DrawViewportOverlays(ISceneService& sceneService, EditorApp
                                  Theme().SelectionFallback * 2.0f, Theme().SelectionFallback * 2.0f };
         }
         if (!bounds) continue;
-        if (info.isWorldSpace && !view.IsDefaultOrientation()) {
-            // A turned camera: outline where the entity is actually drawn.
+        if (info.isWorldSpace) {
             if (auto drawn = TurnedOutline(*world, editor, entity, view, *bounds)) {
                 drawList->AddRect(ImVec2(imageScreenRect.x + drawn->x, imageScreenRect.y + drawn->y),
                                   ImVec2(imageScreenRect.x + drawn->x + drawn->width, imageScreenRect.y + drawn->y + drawn->height),

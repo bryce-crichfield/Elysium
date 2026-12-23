@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 #include <tinyxml2.h>
 #include "Core/Entity.h"
@@ -24,18 +25,25 @@ namespace PrefabInstances {
 using Filter = std::function<bool(const PrefabInstanceComponent&)>;
 
 // Loads every <PrefabInstance> directly under `parent`: spawns it, tags its entities with
-// PrefabInstanceComponent and applies its <Param>s/<Override>s. `ownerDir` is the directory
+// PrefabInstanceComponent and applies its <Param>s/<Override>s. A `parent` attribute (a local
+// id in a prefab, a name in a scene) is left on the root's ParentComponent for the caller to
+// resolve. `ownerDir` is the directory
 // `src` is relative to. `namePrefix` namespaces instance ids (for nested instances).
 std::vector<Entity> Load(tinyxml2::XMLElement* parent, World* world, const std::string& ownerDir,
                          ServiceLocator& services, const std::string& namePrefix = "");
 
 // Writes the placements in `world` as <PrefabInstance> blocks under `builder`. A placement
-// is a black box, so only the instance root's fields and exposed parameters are written,
-// diffed against the prefab's defaults. With `host`, defaults are first settled through its
+// is a black box, so only the instance root's fields, exposed parameters and fields it already
+// overrode are written, diffed against the prefab's defaults. Its parent is written by its id in
+// `localIds` (a prefab file's own entities), else by name. With `host`, defaults are first settled through its
 // paused systems so values those systems derive (sprite rect size, world transforms) don't
 // read as overrides.
 void Save(XMLBuilder& builder, World* world, ServiceLocator& services, const Scene* host = nullptr,
-          const Filter& filter = {});
+          const Filter& filter = {}, const std::unordered_map<Entity, int>* localIds = nullptr);
+
+// Overrides a field of the placement rooted at `root` for good: it's saved with the placement.
+// `override.entity` is the entity's id within the prefab.
+void Override(World* world, Entity root, const PrefabOverride& override, ServiceLocator& services);
 
 // Applies one field override. Logs and drops it if the entity or component is unknown.
 void ApplyOverride(World* world, const PrefabIdMap& idToEntity, const PrefabOverride& override, ServiceLocator& services);

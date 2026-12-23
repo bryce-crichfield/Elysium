@@ -41,7 +41,7 @@ void DrawSpatialOverlays(World& world, EditorApplication& editor, const Systems:
     // something you picked before hiding its layer.
     auto shown = [&](Entity e, bool option) {
         if (selected.contains(e)) return true;
-        if (!option) return false;
+        if (!option || editor.IsEntityHidden(e)) return false;
         return !editor.IsLayerHidden(editor.GetEntityLayer(e));
     };
 

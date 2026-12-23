@@ -33,6 +33,12 @@ void SetOrAdd(World* world, Entity entity, const PrefabInstanceComponent& compon
     }
 }
 
+void RememberOverride(World* world, Entity entity, const PrefabOverride& ov) {
+    auto& overridden = world->GetComponent<PrefabInstanceComponent>(entity).overridden;
+    const PrefabInstanceComponent::OverriddenField field{ov.component, ov.field};
+    if (std::find(overridden.begin(), overridden.end(), field) == overridden.end()) overridden.push_back(field);
+}
+
 // Attribute differences between `live` and `def`, recursing into nested elements that
 // exist on both sides (matched by FieldKey); `prefix` is the path down to them.
 void DiffElement(int localId, const std::string& component, XMLElement* live, XMLElement* def,
@@ -114,6 +120,12 @@ std::vector<Entity> Load(XMLElement* parent, World* world, const std::string& ow
             SetOrAdd(world, entity, tag);
         }
 
+        if (const std::string target = Attr(xmlInstance, "parent"); !target.empty() && !result.spawned.empty()) {
+            const Entity root = result.ids.count(0) ? result.ids.at(0) : result.spawned.front();
+            if (world->HasComponent<ParentComponent>(root)) world->GetComponent<ParentComponent>(root).targetName = target;
+            else world->AddComponent(root, ParentComponent(INVALID_ENTITY, target));
+        }
+
         auto apply = [&](PrefabOverride ov) { ApplyOverride(world, result.ids, ov, services); };
 
         // A parameter name may drive several fields (e.g. X -> transform x and movement goalX).
@@ -129,8 +141,10 @@ std::vector<Entity> Load(XMLElement* parent, World* world, const std::string& ow
         });
 
         ForEachElement(xmlInstance, "Override", [&](XMLElement* xmlOverride) {
-            apply({xmlOverride->IntAttribute("entity", -1), Attr(xmlOverride, "component"),
-                   Attr(xmlOverride, "field"), Attr(xmlOverride, "value")});
+            const PrefabOverride ov{xmlOverride->IntAttribute("entity", -1), Attr(xmlOverride, "component"),
+                                    Attr(xmlOverride, "field"), Attr(xmlOverride, "value")};
+            apply(ov);
+            if (auto it = result.ids.find(ov.entity); it != result.ids.end()) RememberOverride(world, it->second, ov);
         });
 
         spawned.insert(spawned.end(), result.spawned.begin(), result.spawned.end());
@@ -139,7 +153,17 @@ std::vector<Entity> Load(XMLElement* parent, World* world, const std::string& ow
     return spawned;
 }
 
-void Save(XMLBuilder& builder, World* world, ServiceLocator& services, const Scene* host, const Filter& filter) {
+void Save(XMLBuilder& builder, World* world, ServiceLocator& services, const Scene* host, const Filter& filter,
+          const std::unordered_map<Entity, int>* localIds) {
+    // Under a prefab's root is the default, so nothing is written for it.
+    auto parentRef = [&](Entity parent) -> std::string {
+        if (!localIds || !localIds->count(parent)) return world->GetEntityName(parent);
+        const Entity above = world->GetParent(parent);
+        const bool isPrefabRoot = !localIds->count(above) &&
+                                  (above == INVALID_ENTITY || !world->HasComponent<PrefabInstanceComponent>(above));
+        return isPrefabRoot ? "" : std::to_string(localIds->at(parent));
+    };
+
     struct InstanceGroup {
         std::string src;
         std::string ownerDir;
@@ -162,6 +186,11 @@ void Save(XMLBuilder& builder, World* world, ServiceLocator& services, const Sce
         auto instanceBuilder = builder.AddElement("PrefabInstance")
                                    .SetAttribute("src", group.src.c_str())
                                    .SetAttribute("id", instanceId.c_str());
+        for (Entity entity : group.entities) {
+            if (!IsRoot(*world, entity) || world->GetParent(entity) == INVALID_ENTITY) continue;
+            const std::string parent = parentRef(world->GetParent(entity));
+            if (!parent.empty()) instanceBuilder.SetAttribute("parent", parent.c_str());
+        }
 
         const Prefab* prefab = Prefab::Get(assets, group.ownerDir + group.src);
         if (!prefab) {
@@ -184,12 +213,16 @@ void Save(XMLBuilder& builder, World* world, ServiceLocator& services, const Sce
             if (defaultIt == defaults.ids.end()) continue;
             auto diff = DiffEntity(localId, world, liveEntity, scratch.GetWorld(), defaultIt->second);
             // Black box: a placement only owns its root's placement data (name, transform);
-            // everything else changes through exposed parameters.
+            // everything else changes through exposed parameters. Other fields are written only
+            // where the placement already overrode them.
             const bool isRoot = IsRoot(*world, liveEntity);
             const auto& registry = ComponentRegistry::Instance();
+            const auto& overridden = world->GetComponent<PrefabInstanceComponent>(liveEntity).overridden;
             for (auto& ov : diff) {
                 const bool owned = isRoot && registry.IsPlacementOwned(ov.component);
-                if (owned || prefab->FindParameter(ov.entity, ov.component, ov.field)) overrides.push_back(std::move(ov));
+                const bool kept = std::find(overridden.begin(), overridden.end(),
+                                            PrefabInstanceComponent::OverriddenField{ov.component, ov.field}) != overridden.end();
+                if (owned || kept || prefab->FindParameter(ov.entity, ov.component, ov.field)) overrides.push_back(std::move(ov));
             }
         }
 
@@ -212,6 +245,18 @@ void Save(XMLBuilder& builder, World* world, ServiceLocator& services, const Sce
                 .SetAttribute("field", ov.field.c_str())
                 .SetAttribute("value", ov.value.c_str());
         }
+    }
+}
+
+void Override(World* world, Entity root, const PrefabOverride& ov, ServiceLocator& services) {
+    const std::string instanceId = world->GetComponent<PrefabInstanceComponent>(root).instanceId;
+    for (Entity entity : world->GetSubtree(root)) {
+        if (!world->HasComponent<PrefabInstanceComponent>(entity)) continue;
+        const auto& tag = world->GetComponent<PrefabInstanceComponent>(entity);
+        if (tag.instanceId != instanceId || tag.localEntityId != ov.entity) continue;
+        ApplyOverride(world, {{ov.entity, entity}}, ov, services);
+        RememberOverride(world, entity, ov);
+        return;
     }
 }
 

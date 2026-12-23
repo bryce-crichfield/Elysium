@@ -35,10 +35,9 @@ struct ToolContext {
     EditorApplication& editor;
     ViewportInput input;
 
-    // Entities under the cursor, smallest-first, with locked layers already dropped. Not free
+    // Entities under the cursor, frontmost first, with locked layers already dropped. Not free
     // (it queries the render system), so call it on a click rather than every frame.
     std::function<std::vector<Entity>()> pick;
-    // Entities whose rendered bounds overlap a world-space rectangle, for box select.
     std::function<std::vector<Entity>(Rectangle)> pickRect;
     std::function<Vector2(Vector2)> worldToScreen;
 };

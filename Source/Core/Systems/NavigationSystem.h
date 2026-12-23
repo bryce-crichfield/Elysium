@@ -1,5 +1,6 @@
 #pragma once
 #include "Core/System.h"
+#include "Core/Future.h"
 #include "Core/Entity.h"
 #include "Core/Math/Polygon.h"
 #include "Core/Math/MathTypes.h"
@@ -97,10 +98,20 @@ private:
     struct Mesh;  // the baked mesh, defined in the .cpp
     using Ref = uint64_t;  // a mesh polygon
 
-    // Bake.
+    struct BakeSettings {
+        float cellSize, agentRadius, agentHeight, stepHeight;
+    };
+    struct PendingBake {
+        Future<std::shared_ptr<Mesh>> mesh;
+        std::vector<Area> sightBlockers;
+    };
+
+    // Only the first mesh is built in place; rebakes run on the task service.
     void Bake();
+    void Install(std::shared_ptr<Mesh> mesh, std::vector<Area> sightBlockers);
     Inputs GatherInputs();
-    std::unique_ptr<Mesh> BuildMesh(const Inputs& inputs);
+    // Runs on a worker thread.
+    static std::shared_ptr<Mesh> BuildMesh(const Inputs& inputs, const BakeSettings& settings);
     uint64_t InputSignature() const;
 
     // Mesh helpers.
@@ -125,7 +136,8 @@ private:
     bool debugDraw_ = true;
 
     // The mesh.
-    std::unique_ptr<Mesh> mesh_;
+    std::shared_ptr<Mesh> mesh_;
+    std::optional<PendingBake> pending_;
     uint64_t lastSignature_ = 0;
     std::chrono::steady_clock::time_point changedAt_;
     bool stale_ = false;

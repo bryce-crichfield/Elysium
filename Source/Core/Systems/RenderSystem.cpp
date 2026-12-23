@@ -6,6 +6,7 @@
 #include <type_traits>
 #include <unordered_set>
 #include "Core/Animation.h"
+#include "Core/Components/ColliderComponent.h"
 #include "Core/Components/AnimationComponent.h"
 #include "Core/Components/CameraComponent.h"
 #include "Core/Components/CircleComponent.h"
@@ -471,7 +472,7 @@ void RenderSorter::ComputeHiddenEntities(World& world) {
 
     // Seed with entities hidden via their own LayerComponent, then cascade down the
     // hierarchy so children without their own LayerComponent inherit it too.
-    std::vector<Entity> stack;
+    std::vector<Entity> stack(hiddenEntityOverride_.begin(), hiddenEntityOverride_.end());
     world.Query<LayerComponent>([&](Entity entity, const LayerComponent& layerComp) {
         if (!layerComp.isVisible || layerComp.inFog) stack.push_back(entity);
     });
@@ -1106,20 +1107,27 @@ void ClearDepth() {
     if (clear) clear(kDepthBufferBit);
 }
 
-// The entity whose ground position a card stands at: its topmost ancestor with a Transform,
-// so a torch's flame stands where the torch does rather than 24 units behind it.
+}  // namespace
+
 Entity CardAnchor(const World& world, Entity entity) {
+    auto isSomething = [&](Entity e) {
+        if (world.HasComponent<LightComponent>(e) || world.HasComponent<ColliderComponent>(e)) return true;
+        const auto& types = RenderableRegistry::Instance().All();
+        return std::any_of(types.begin(), types.end(), [&](const RenderableType& type) { return type.Has && type.Has(world, e); });
+    };
     Entity anchor = entity;
+    Entity parent = world.GetParent(entity);
     for (int depth = 0; depth < 64; ++depth) {
-        if (!world.HasComponent<ParentComponent>(anchor)) break;
-        const Entity parent = world.GetComponent<ParentComponent>(anchor).parent;
         if (parent == INVALID_ENTITY || !world.HasComponent<TransformComponent>(parent)) break;
-        anchor = parent;
+        if (isSomething(parent)) anchor = parent;
+        parent = world.GetParent(parent);
+    }
+    if (anchor != entity && world.HasComponent<TransformComponent>(entity) &&
+        world.GetComponent<TransformComponent>(entity).worldZ != world.GetComponent<TransformComponent>(anchor).worldZ) {
+        return entity;
     }
     return anchor;
 }
-
-}  // namespace
 
 struct RenderCompositor::LitShaders {
     ::Shader model = LoadShaderFromMemory(ToPlatformGlsl(World3DShaderText("Model.vs")).c_str(),
@@ -1850,10 +1858,11 @@ std::vector<Entity> RenderSystem::Pick(Vector2 fbPos, const CameraView& view) {
         Vector2 testPos = rec.isWorldSpace ? worldPos : screenPos;
         // A card stands camera-facing at its anchor (see Render3D): where the ray through the
         // cursor crosses its plane, in its own 2D units. Ground layers lie on the ground plane.
-        if (rec.isWorldSpace && !view.IsDefaultOrientation() && rec.entity != INVALID_ENTITY &&
+        if (rec.isWorldSpace && rec.entity != INVALID_ENTITY &&
             rec.layerIndex < _sorter.GetLayers().size() && _sorter.GetLayers()[rec.layerIndex].IsLit()) {
             const Entity anchor = CardAnchor(*world, rec.entity);
-            if (world->HasComponent<TransformComponent>(anchor)) {
+            if (world->HasComponent<TransformComponent>(anchor) &&
+                (!view.IsDefaultOrientation() || world->GetComponent<TransformComponent>(anchor).worldZ != 0.0f)) {
                 const auto& t = world->GetComponent<TransformComponent>(anchor);
                 const Vector3 a = World3D::ToGL(t.worldX, t.worldY, t.worldZ);
                 const World3D::Ray ray = view3D.RayAt(fbPos);

@@ -6,23 +6,22 @@
 
 namespace Elysium {
 
-// Stamps prefab placements onto the active layer. The stroke logic lives in PrefabPainter; this
-// is the tool shell around it, plus the brush, which is the tool's own setting: it used to live
-// in the layer drawer because that panel had room for it, which meant the paint mode and its
-// brush were owned by two different things.
-//
-// A whole drag is one undo step: the tool opens a gesture on the first cell and closes it when
-// the button comes up.
+// Stamps prefab placements into a group (see PrefabPainter). A whole drag is one undo step.
 class PaintTool : public ViewportTool {
    public:
     const char* Name() const override { return "Paint"; }
     const char* Icon() const override;
-    const char* Tooltip() const override { return "Paint prefabs (6) - click to place, drag to fill, Alt or right-click erases"; }
+    const char* Tooltip() const override { return "Paint prefabs (6) - drag to place, right-click erases"; }
 
     const char* Unavailable(EditorApplication& editor, bool isScene) const override;
 
     ToolParameters Parameters() override {
-        return {this, {Field("Prefab", &PaintTool::brushPrefab_, "prefab").Asset(AssetKind::Prefab)}};
+        return {this, {
+            Field("Prefab", &PaintTool::brushPrefab_, "prefab").Asset(AssetKind::Prefab),
+            Field("Shape", &PaintTool::shape_, "shape").Choices({"Brush", "Fill", "Line"}),
+            Field("Tile Size", &PaintTool::tile_, "tile"),
+            Field("Line Up", &PaintTool::lineUp_, "lineUp"),
+        }};
     }
 
     void OnDeactivate(EditorApplication& editor) override;
@@ -34,6 +33,11 @@ class PaintTool : public ViewportTool {
    private:
     // Project-relative path of the prefab each click stamps; empty until one is picked.
     std::string brushPrefab_;
+    int shape_ = 0;
+    Vector2 tile_{128.0f, 64.0f};
+    bool lineUp_ = true;
+    PaintBrush Brush() const { return {brushPrefab_, (PaintShape)shape_, tile_, lineUp_}; }
+
     PrefabPainter painter_;
     // Whether a stroke's undo gesture is currently open.
     bool stroking_ = false;

@@ -1,6 +1,7 @@
 #include "Editor/Tools/SelectTool.h"
 
 #include <algorithm>
+#include "Core/World.h"
 #include "Editor/Editor.h"
 #include "Editor/Viewport/OverlayPainter.h"
 #include "Editor/Style/Theme.h"
@@ -56,7 +57,7 @@ const char* SelectTool::Tooltip() const {
         case GizmoMode::Scale: return "Scale (4, or R) - click to pick, drag the gizmo to scale";
         case GizmoMode::None: break;
     }
-    return "Select (1) - click to pick, drag to box-select";
+    return "Select (1) - click to pick, drag to box-select, double-click to go inside";
 }
 
 ToolStatus SelectTool::Status(EditorApplication& editor) const {
@@ -93,10 +94,17 @@ bool SelectTool::HandleInput(ToolContext& context) {
     }
 
     if (!in.hovered) return false;
+    if (in.clicked && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+        // Into the parent under the cursor, which the first click selected.
+        const std::vector<Entity> hits = context.pick();
+        if (!hits.empty() && context.editor.IsParent(hits.front())) {
+            context.editor.EnterParent(hits.front());
+            return true;
+        }
+    }
     if (in.clicked) {
         pressed_ = true;
         boxing_ = false;
-        pressWorld_ = in.mouseWorld;
         pressFb_ = in.mouseFb;
     }
     return false;
@@ -106,12 +114,18 @@ void SelectTool::PickAtCursor(ToolContext& context) {
     const std::vector<Entity> hits = context.pick();
 
     const bool samePos = !hits.empty() && (pressFb_ - lastClickFb_).Length() < Editor::Theme().ClickCycleDistance;
-    const size_t index = samePos ? (lastClickIndex_ + 1) % hits.size() : 0;
+    // Only while the last pick is still selected; otherwise it's a fresh click on the front one.
+    auto next = hits.begin();
+    if (samePos && context.editor.IsSelected(lastPicked_)) {
+        if (auto last = std::find(hits.begin(), hits.end(), lastPicked_); last != hits.end() && last + 1 != hits.end()) {
+            next = last + 1;
+        }
+    }
     lastClickFb_ = pressFb_;
-    lastClickIndex_ = index;
+    lastPicked_ = hits.empty() ? INVALID_ENTITY : *next;
 
     if (!hits.empty()) {
-        context.editor.SelectEntity(hits[index], Additive());
+        context.editor.SelectEntity(*next, Additive());
     } else if (!Additive()) {
         // Clicking empty space clears, unless you are extending a selection, where it would be
         // an easy way to throw the whole thing away by accident.
@@ -120,7 +134,7 @@ void SelectTool::PickAtCursor(ToolContext& context) {
 }
 
 void SelectTool::SelectInBox(ToolContext& context) {
-    const std::vector<Entity> inside = context.pickRect(RectBetween(pressWorld_, context.input.mouseWorld));
+    const std::vector<Entity> inside = context.pickRect(RectBetween(pressFb_, context.input.mouseFb));
 
     if (!Additive()) context.editor.ClearSelection();
     for (Entity entity : inside) {
@@ -131,8 +145,10 @@ void SelectTool::SelectInBox(ToolContext& context) {
 void SelectTool::DrawOverlay(ToolContext& context, OverlayPainter& painter) {
     if (!boxing_) return;
 
-    const Rectangle box = RectBetween(pressWorld_, context.input.mouseWorld);
-    painter.Rect({box.x, box.y}, {box.x + box.width, box.y + box.height}, Editor::Palette().Selection, 0.12f,
+    Rectangle box = RectBetween(pressFb_, context.input.mouseFb);
+    box.x += context.input.imageScreenRect.x;
+    box.y += context.input.imageScreenRect.y;
+    painter.ScreenRect(box, Editor::Palette().Selection, 0.12f,
                  painter.LineWidth());
 }
 

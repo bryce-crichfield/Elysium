@@ -60,8 +60,8 @@ void OverlayPainter::Circle(Vector2 world, float pixels, const ImVec4& color, bo
     else        drawList_->AddCircle(c, pixels, Palette::ToU32(color), 0, 1.0f);
 }
 
-void OverlayPainter::Rect(Vector2 topLeft, Vector2 bottomRight, const ImVec4& color, float fillAlpha, float outlineWidth) {
-    ImVec2 a = ToScreen(topLeft), b = ToScreen(bottomRight);
+void OverlayPainter::ScreenRect(Rectangle rect, const ImVec4& color, float fillAlpha, float outlineWidth) {
+    const ImVec2 a(rect.x, rect.y), b(rect.x + rect.width, rect.y + rect.height);
     if (fillAlpha > 0.0f) drawList_->AddRectFilled(a, b, Palette::ToU32(Palette::WithAlpha(color, fillAlpha)));
     if (outlineWidth > 0.0f) drawList_->AddRect(a, b, Palette::ToU32(color), 0.0f, 0, outlineWidth);
 }

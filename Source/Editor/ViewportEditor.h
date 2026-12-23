@@ -7,6 +7,7 @@
 #include <vector>
 #include "Editor/Editor.h"
 #include "Core/Entity.h"
+#include "Core/Input.h"
 #include "Editor/Viewport/LayerDrawer.h"
 #include "Editor/Viewport/ToolPanel.h"
 #include "Editor/Viewport/SpatialOverlays.h"
@@ -83,12 +84,10 @@ class ViewportEditor : public Editor {
     // W/E/R pick the move, rotate and scale tools, as aliases for keys 2-4.
     void HandleGizmoShortcuts(EditorApplication& editor);
 
-    // Entities under the cursor, smallest-first, with locked layers dropped. Locked layers are
-    // click-through so you can work on what sits behind them.
+    // Frontmost first, with locked layers dropped.
     std::vector<Entity> PickAt(Services::ISceneService& sceneService, EditorApplication& editor,
                                const Systems::CameraView& view, Vector2 fbPos) const;
-    // Entities whose rendered bounds overlap a world rectangle, for the select tool's box drag.
-    std::vector<Entity> PickInRect(EditorApplication& editor, Rectangle worldRect) const;
+    std::vector<Entity> PickInRect(EditorApplication& editor, const Systems::CameraView& view, Rectangle fbRect) const;
     // Bundles the frame's mouse state with the picking and projection the active tool may need,
     // so a tool never has to know about RenderSystem or the editor camera.
     ToolContext MakeToolContext(Services::ISceneService& sceneService, EditorApplication& editor,
@@ -155,8 +154,10 @@ class ViewportEditor : public Editor {
 
     // Editor camera pan drag state.
     bool isPanningCamera_ = false;
-    // Editor camera orbit drag (Alt + left drag, or a drag on the orientation widget).
+    // Camera orbit drag and the button holding it.
     bool isOrbitingCamera_ = false;
+    MouseButton orbitButton_ = MouseButton::Left;
+    bool isRightPressed_ = false;
     // The footer's lightbulb: off draws every layer unlit (editor only, never saved).
     bool lightingOn_ = true;
 

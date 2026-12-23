@@ -206,25 +206,57 @@ View View::Perspective(Vector2 focus2D, float distance, float fov, float width, 
     v.zoom = f * height * 0.5f / v.distance;
     v.FillRows();
 
-    // View (camera space: x right, y up, z back) then a GL perspective projection.
-    const float aspect = width / std::max(height, 1.0f);
-    const float nearPlane = std::max(1.0f, v.distance * 0.01f);
-    const float farPlane = v.distance * 20.0f + 20000.0f;
-    const float a = (farPlane + nearPlane) / (nearPlane - farPlane);
-    const float b = 2.0f * farPlane * nearPlane / (nearPlane - farPlane);
-    const Vector3 axes[3] = {v.right, v.up, v.toward};
-    float rows[3][4];
-    for (int r = 0; r < 3; ++r) {
-        rows[r][0] = axes[r].x; rows[r][1] = axes[r].y; rows[r][2] = axes[r].z;
-        rows[r][3] = -Dot(axes[r], v.eye);
-    }
+    const Matrix camera = v.CameraMatrix(), projection = v.ProjectionMatrix();
     for (int c = 0; c < 4; ++c) {
-        v.viewProjection.data[c * 4 + 0] = f / aspect * rows[0][c];
-        v.viewProjection.data[c * 4 + 1] = f * rows[1][c];
-        v.viewProjection.data[c * 4 + 2] = a * rows[2][c] + (c == 3 ? b : 0.0f);
-        v.viewProjection.data[c * 4 + 3] = -rows[2][c];
+        for (int r = 0; r < 4; ++r) {
+            float sum = 0.0f;
+            for (int k = 0; k < 4; ++k) sum += projection.data[k * 4 + r] * camera.data[c * 4 + k];
+            v.viewProjection.data[c * 4 + r] = sum;
+        }
     }
     return v;
+}
+
+float View::NearPlane() const { return std::max(1.0f, distance * 0.01f); }
+
+Matrix View::CameraMatrix() const {
+    const Vector3 axes[3] = {right, up, toward};
+    Matrix m;
+    for (int r = 0; r < 3; ++r) {
+        m.data[0 * 4 + r] = axes[r].x;
+        m.data[1 * 4 + r] = axes[r].y;
+        m.data[2 * 4 + r] = axes[r].z;
+        m.data[3 * 4 + r] = -Dot(axes[r], eye);
+    }
+    m.data[3] = m.data[7] = m.data[11] = 0.0f;
+    m.data[15] = 1.0f;
+    return m;
+}
+
+Matrix View::ProjectionMatrix() const {
+    const float f = 1.0f / std::tan(fov * 0.5f * DEG2RAD);
+    const float aspect = width / std::max(height, 1.0f);
+    const float nearPlane = NearPlane();
+    const float farPlane = distance * 20.0f + 20000.0f;
+    Matrix m;
+    for (float& value : m.data) value = 0.0f;
+    m.data[0] = f / aspect;
+    m.data[5] = f;
+    m.data[10] = (farPlane + nearPlane) / (nearPlane - farPlane);
+    m.data[11] = -1.0f;
+    m.data[14] = 2.0f * farPlane * nearPlane / (nearPlane - farPlane);
+    return m;
+}
+
+bool View::ClipSegment(Vector3& a, Vector3& b) const {
+    if (!perspective) return true;
+    const float da = Dot(Sub(eye, a), toward) - NearPlane();
+    const float db = Dot(Sub(eye, b), toward) - NearPlane();
+    if (da < 0.0f && db < 0.0f) return false;
+    auto cut = [&] { return Add(a, Scale(Sub(b, a), da / (da - db))); };
+    if (da < 0.0f) a = cut();
+    else if (db < 0.0f) b = cut();
+    return true;
 }
 
 Vector3 View::Project(Vector3 p) const {
@@ -280,17 +312,39 @@ float View::PixelsPerUnit(Vector3 at) const {
 }
 
 Matrix View::GroundProjection() const {
+    Matrix g = FromGround(viewProjection);
+    for (int c = 0; c < 4; ++c) g.data[c * 4 + 2] = 0.0f;
+    return g;
+}
+
+Matrix FromGround(const Matrix& m) {
     // Draw space (x, y, z) is GL (x, z, y * kGroundDepth): columns rearranged.
     Matrix g;
-    const float* m = viewProjection.data;
     for (int r = 0; r < 4; ++r) {
-        g.data[0 * 4 + r] = m[0 * 4 + r];
-        g.data[1 * 4 + r] = m[2 * 4 + r] * kGroundDepth;
-        g.data[2 * 4 + r] = m[1 * 4 + r];
-        g.data[3 * 4 + r] = m[3 * 4 + r];
+        g.data[0 * 4 + r] = m.data[0 * 4 + r];
+        g.data[1 * 4 + r] = m.data[2 * 4 + r] * kGroundDepth;
+        g.data[2 * 4 + r] = m.data[1 * 4 + r];
+        g.data[3 * 4 + r] = m.data[3 * 4 + r];
     }
-    for (int c = 0; c < 4; ++c) g.data[c * 4 + 2] = 0.0f;  // no depth
     return g;
+}
+
+void Box::Merge(const Box& other) {
+    min = {std::min(min.x, other.min.x), std::min(min.y, other.min.y), std::min(min.z, other.min.z)};
+    max = {std::max(max.x, other.max.x), std::max(max.y, other.max.y), std::max(max.z, other.max.z)};
+}
+
+std::array<std::pair<Vector3, Vector3>, 12> Box::Edges() const {
+    // Corner bits pick max over min per axis; an edge joins corners one bit apart.
+    auto corner = [&](int i) { return Vector3{i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z}; };
+    std::array<std::pair<Vector3, Vector3>, 12> edges;
+    int count = 0;
+    for (int i = 0; i < 8; ++i) {
+        for (int bit = 1; bit < 8; bit <<= 1) {
+            if (!(i & bit)) edges[count++] = {corner(i), corner(i | bit)};
+        }
+    }
+    return edges;
 }
 
 }  // namespace Elysium::World3D

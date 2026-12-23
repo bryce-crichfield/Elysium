@@ -1,8 +1,9 @@
 #pragma once
 
 #include <string>
-#include <unordered_set>
+#include <vector>
 #include "Core/Entity.h"
+#include "Core/Math/Lattice.h"
 #include "Core/Math/MathTypes.h"
 #include "Editor/Tools/ViewportTool.h"  // ViewportInput
 
@@ -11,33 +12,50 @@ class World;
 class OverlayPainter;
 class EditorApplication;
 
-// Paints prefab placements onto the active layer at grid positions — the tool that makes walls
-// and floors just prefabs on a layer rather than a tile map.
-//
-// Click places one; dragging keeps placing as the cursor crosses into new cells. A cell that
-// already holds a placement of the same prefab on the same layer is skipped, so dragging back
-// over your own work doesn't stack duplicates. Right-click (or Alt-click) erases the placement
-// under the cursor on the active layer instead.
+enum class PaintShape { Brush, Fill, Line };
+
+struct PaintBrush {
+    std::string prefab;
+    PaintShape shape = PaintShape::Brush;
+    Vector2 tile;
+    bool lineUp = true;
+};
+
+// Paints prefab placements under one parent, a tile at a time. Right-click erases.
 class PrefabPainter {
 public:
     // Returns true when it consumed the input, so the viewport doesn't also pick or pan.
-    bool HandleInput(World& world, EditorApplication& editor, const ViewportInput& input,
-                     const std::string& prefabPath);
+    bool HandleInput(World& world, EditorApplication& editor, const ViewportInput& input, const PaintBrush& brush);
 
-    // The brush preview: the cell about to be painted, at the snapped position.
-    void DrawOverlay(EditorApplication& editor, const ViewportInput& input, OverlayPainter& painter) const;
+    void DrawOverlay(World& world, EditorApplication& editor, const ViewportInput& input, const PaintBrush& brush,
+                     OverlayPainter& painter);
 
-    // Call when paint mode turns off, so a new stroke doesn't inherit the old one's history.
-    void EndStroke() { painted_.clear(); stroking_ = false; }
+    void Reset();
+
+    bool IsStroking() const { return stroking_; }
 
 private:
-    // A placement of `prefabPath` already on `layer` within half a cell of `world`.
-    Entity PlacementAt(World& world, EditorApplication& editor, Vector2 world_, const std::string& layer,
-                       const std::string& prefabPath, Vector2 tolerance) const;
+    struct Tiles {
+        std::vector<Vector2> at;
+        bool turned = false;
+    };
 
-    // Cells painted during the current drag, so one stroke never double-places.
-    std::unordered_set<long long> painted_;
+    static void EnterSelectedParent(World& world, EditorApplication& editor);
+    static Lattice TileLattice(const EditorApplication& editor, const PaintBrush& brush);
+    Vector2 StartTile(World& world, EditorApplication& editor, const PaintBrush& brush, Vector2 at);
+    Tiles StrokeTiles(const EditorApplication& editor, const PaintBrush& brush, Vector2 to) const;
+    void Place(World& world, EditorApplication& editor, const PaintBrush& brush, const Tiles& tiles);
+    void Erase(World& world, EditorApplication& editor, Vector2 at, const PaintBrush& brush) const;
+    static void Turn(World& world, EditorApplication& editor, Entity placement);
+    static std::vector<Vector2> PlacedAt(World& world, EditorApplication& editor, const std::string& prefab);
+
     bool stroking_ = false;
+    Vector2 start_{};
+    std::vector<Vector2> taken_;
+
+    // Cached: comparing prefab paths reads the disk.
+    std::string phasePrefab_;
+    std::vector<Vector2> phase_;
 };
 
 }  // namespace Elysium

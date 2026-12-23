@@ -29,6 +29,7 @@ constexpr const char* kPrefabSrc = "prefabSrc";
 constexpr const char* kPrefabOwnerDir = "prefabOwnerDir";
 constexpr const char* kPrefabInstanceId = "prefabInstanceId";
 constexpr const char* kPrefabLocalId = "prefabLocalId";
+constexpr const char* kPrefabOverridden = "PrefabOverridden";
 
 void SavePlacementTag(tinyxml2::XMLElement* element, World& world, Entity entity) {
     if (!world.HasComponent<PrefabInstanceComponent>(entity)) return;
@@ -37,6 +38,11 @@ void SavePlacementTag(tinyxml2::XMLElement* element, World& world, Entity entity
     element->SetAttribute(kPrefabOwnerDir, tag.ownerDir.c_str());
     element->SetAttribute(kPrefabInstanceId, tag.instanceId.c_str());
     element->SetAttribute(kPrefabLocalId, tag.localEntityId);
+    for (const auto& field : tag.overridden) {
+        tinyxml2::XMLElement* el = element->InsertNewChildElement(kPrefabOverridden);
+        el->SetAttribute("component", field.component.c_str());
+        el->SetAttribute("field", field.field.c_str());
+    }
 }
 
 void LoadPlacementTag(tinyxml2::XMLElement* element, World& world, Entity entity) {
@@ -47,6 +53,9 @@ void LoadPlacementTag(tinyxml2::XMLElement* element, World& world, Entity entity
     tag.ownerDir = element->Attribute(kPrefabOwnerDir) ? element->Attribute(kPrefabOwnerDir) : "";
     tag.instanceId = instanceId;
     tag.localEntityId = element->IntAttribute(kPrefabLocalId, -1);
+    ForEachElement(element, kPrefabOverridden, [&](tinyxml2::XMLElement* el) {
+        tag.overridden.push_back({el->Attribute("component"), el->Attribute("field")});
+    });
     world.AddComponent<PrefabInstanceComponent>(entity, tag);
 }
 

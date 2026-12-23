@@ -68,6 +68,10 @@ struct DrawPolygonCmd { std::string layer; std::vector<Vector2> points; Color co
 
 using DrawCommand = std::variant<DrawCircleCmd, DrawLineCmd, DrawRectCmd, DrawEllipseCmd, DrawTextCmd, DrawPolygonCmd>;
 
+// The entity whose ground position a card stands at: its topmost ancestor that's drawn, lit or solid,
+// unless the card is raised or lowered from it.
+Entity CardAnchor(const World& world, Entity entity);
+
 // What ViewportEditor needs to draw/hit-test a selected entity's gizmo: whether its position
 // is a world coordinate (needs CameraView projection) or already framebuffer/screen space (a
 // Screen2D-layer entity, per RenderProjector::CalculateTransform's identity branch), plus its
@@ -129,6 +133,7 @@ private:
     std::vector<RenderRecord> queue_;
     std::unordered_set<Entity> hiddenEntities_;
     std::unordered_set<std::string> hiddenLayerOverride_;
+    std::unordered_set<Entity> hiddenEntityOverride_;
     bool unlitOverride_ = false;
     uint32_t nextCollectionOrder_ = 0;
     SortOptions sortOptions_;
@@ -138,6 +143,7 @@ public:
     // isVisible. Applied to the sorter's private copy of the layer list, so the editor's
     // hide/solo never becomes scene data. Empty in play mode.
     void SetHiddenLayerOverride(std::unordered_set<std::string> layers) { hiddenLayerOverride_ = std::move(layers); }
+    void SetHiddenEntityOverride(std::unordered_set<Entity> entities) { hiddenEntityOverride_ = std::move(entities); }
     // Editor only: every layer drawn unlit this frame (the viewport's lighting switch), on the
     // same private copy.
     void SetUnlitOverride(bool unlit) { unlitOverride_ = unlit; }
@@ -288,6 +294,9 @@ public:
     // Editor only: layers the layer drawer is hiding or soloing away. See the sorter's method.
     void SetHiddenLayerOverride(std::unordered_set<std::string> layers) {
         _sorter.SetHiddenLayerOverride(std::move(layers));
+    }
+    void SetHiddenEntityOverride(std::unordered_set<Entity> entities) {
+        _sorter.SetHiddenEntityOverride(std::move(entities));
     }
     // Editor only: the viewport's lighting switch. See the sorter's method.
     void SetUnlitOverride(bool unlit) { _sorter.SetUnlitOverride(unlit); }

@@ -92,6 +92,13 @@ void SaveEntities(XMLBuilder& builder, World* world) {
         // Prefab placements are written by PrefabInstances::Save as <PrefabInstance> blocks.
         if (world->HasComponent<PrefabInstanceComponent>(entity)) continue;
 
+        // The parent may have been renamed since the link was made.
+        if (const Entity parent = world->GetParent(entity); parent != INVALID_ENTITY) {
+            if (std::string name = world->GetEntityName(parent); !name.empty()) {
+                world->GetComponent<ParentComponent>(entity).targetName = std::move(name);
+            }
+        }
+
         std::string entityName = world->GetEntityName(entity);
 
         // Skip layer entities, as they're saved separately

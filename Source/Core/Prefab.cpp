@@ -188,7 +188,25 @@ PrefabSpawnResult Prefab::Spawn(World* world, const std::string& instanceId, Ser
         // they move with it and stay inside its black box.
         if (!result.ids.empty()) {
             const Entity root = result.ids.count(0) ? result.ids.at(0) : result.spawned.front();
+            // `parent` is a local entity id, or the instance id of a sibling placement.
+            auto parentNamed = [&](const std::string& target) {
+                int id = 0;
+                if (ParseInt(target, id)) return result.ids.count(id) ? result.ids.at(id) : root;
+                const std::string sibling = (instanceId.empty() ? "" : instanceId + "::") + target;
+                for (Entity entity : nested) {
+                    if (PrefabInstances::IsRoot(*world, entity) &&
+                        world->GetComponent<PrefabInstanceComponent>(entity).instanceId == sibling) return entity;
+                }
+                return (Entity)INVALID_ENTITY;
+            };
             for (Entity entity : nested) {
+                if (world->GetParent(entity) == INVALID_ENTITY && world->HasComponent<ParentComponent>(entity)) {
+                    const Entity parent = parentNamed(world->GetComponent<ParentComponent>(entity).targetName);
+                    if (parent != INVALID_ENTITY && parent != entity) {
+                        world->GetComponent<ParentComponent>(entity).targetName.clear();
+                        world->AddChild(parent, entity);
+                    }
+                }
                 const bool hasParent = world->HasComponent<ParentComponent>(entity) &&
                                        (world->GetParent(entity) != INVALID_ENTITY ||
                                         !world->GetComponent<ParentComponent>(entity).targetName.empty());

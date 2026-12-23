@@ -34,6 +34,8 @@ class HierarchyEditor : public Editor {
     void DrawHierarchyTree(EditorApplication& editor);
     void DrawHierarchyNode(EditorApplication& editor, Entity entity);
 
+    void DrawVisibilityToggle(EditorApplication& editor, const std::vector<Entity>& entities);
+
     // --- Row selection --------------------------------------------------------------------
     // Ctrl-click toggles one row; shift-click takes everything between the last row clicked and
     // this one. A range is over *rows as displayed*, not entity ids or world order, so it means

@@ -10,6 +10,7 @@
 #include <vector>
 #include "Interfaces/IApplicationService.h"
 #include "Interfaces/IEditor.h"
+#include "Core/Math/Lattice.h"
 #include "Core/AssetKind.h"
 #include "Core/Entity.h"
 #include "Core/Event.h"
@@ -44,6 +45,7 @@ struct EditorCamera {
     // widget's snaps ease toward; dragging sets both.
     float yaw = 0.0f, pitch = 30.0f;
     float targetYaw = 0.0f, targetPitch = 30.0f;
+    bool perspective = false;
     bool initialized = false;
 };
 
@@ -58,6 +60,7 @@ struct EditorDocument {
     std::shared_ptr<Scene> scene;  // scenes and prefabs only
     // Prefab only:
     std::unordered_map<Entity, int> localIds;     // entity -> <Entity id> in the file
+    std::unordered_set<uint64_t> hidden;          // stable ids hidden in the editor; never saved
     std::vector<PrefabParameter> parameters;
     // Timeline only. The tab edits its own copy; the loaded asset is refreshed on save. The world
     // holds the preview subject and is never saved.
@@ -110,6 +113,9 @@ struct GridSettings {
     // Snap to cell / divisor, so half- and quarter-cell placement doesn't need a resize.
     int divisor = 1;
 
+    Lattice CellLattice() const {
+        return lattice == GridLattice::Isometric ? Lattice::Isometric(Cell().x, Cell().y) : Lattice::Square(Cell().x, Cell().y);
+    }
     Vector2 Cell() const { return {width / (float)(divisor > 0 ? divisor : 1), height / (float)(divisor > 0 ? divisor : 1)}; }
 };
 
@@ -158,6 +164,11 @@ class EditorApplication : public IEditor {
     std::string GetEntityLayer(Entity entity) const;
     // Whether `entity` is off-limits to editing because its layer is locked.
     bool IsEntityLocked(Entity entity) const;
+    // Editor-only and never saved; covers everything under `entity`.
+    void ToggleEntityHidden(Entity entity);
+    bool IsEntityToggledHidden(Entity entity) const;
+    bool IsEntityHidden(Entity entity) const;
+    std::unordered_set<Entity> GetHiddenEntities() const;
     // The layer an entity without a LayerComponent is drawn on.
     std::string DefaultLayer() const;
 
@@ -215,6 +226,22 @@ class EditorApplication : public IEditor {
     void SelectEntity(Entity entity, bool additive = false);
     void ClearSelection();
     bool IsSelected(Entity entity) const;
+
+    // An entity with children is picked and moved as one until entered. A prefab's root is always entered.
+    bool IsParent(Entity entity) const;
+    // The parent entered; INVALID_ENTITY at the document's top level.
+    Entity GetActiveParent() const;
+    void EnterParent(Entity parent);
+    void LeaveParent();
+    // What picking `entity` selects; INVALID_ENTITY outside the active parent.
+    Entity PickTarget(Entity entity) const;
+    void GroupSelection();
+    bool CanGroupSelection() const;
+    // Only for a parent that does nothing else (no model, light, script...).
+    bool CanUngroup(Entity parent) const;
+    void Ungroup(Entity parent);
+    Entity CreateParent(const std::string& name, Vector2 at, const std::string& layer);
+    Vector2 ToLocal(Entity parent, Vector2 world) const;
 
     EditorCamera& GetEditorCamera() { return editorCamera_; }
 
@@ -290,6 +317,7 @@ class EditorApplication : public IEditor {
     // switches, and dropped with the document. None of it is persisted.
     struct DocumentEditState {
         std::string activeLayer;
+        uint64_t activeParent = 0;  // a stable id, so it follows the entity through undo
         std::unordered_map<std::string, LayerEditState> layers;
         GridSettings grid;
 
@@ -320,6 +348,14 @@ class EditorApplication : public IEditor {
 
     // Builds the context commands act through. Null when the active tab has no world.
     std::optional<CommandContext> CommandCtx();
+    // Reparents `entity` without moving it in the world.
+    void ReparentInPlace(Entity entity, Entity parent);
+    std::string UniqueName(const std::string& base) const;
+    // Gives a duplicated or pasted parent a name of its own: in a scene, children find it by name.
+    void RenameCopiedParent(Entity parent);
+    // A prefab's or timeline subject's root, which picking looks inside of.
+    Entity DocumentRoot() const;
+    Entity DefaultParent() const;
     // Drops entities that no longer exist from the selection, after an undo or redo.
     void PruneSelection();
     // Records an entity the editor has just finished creating, so it can be undone. The work

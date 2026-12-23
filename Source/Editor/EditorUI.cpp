@@ -105,6 +105,10 @@ void EditorUI::DrawMenuBar(AppMode mode) {
         // camera is pointed, which is the part of the scene being looked at.
         if (ImGui::MenuItem(ICON_FA_PASTE "  Paste", "Ctrl+V", false, editor.CanPaste()))
             editor.Paste(editor.GetEditorCamera().position);
+
+        ImGui::Separator();
+        if (ImGui::MenuItem(ICON_FA_OBJECT_GROUP "  Group", "Ctrl+G", false, editor.CanGroupSelection())) editor.GroupSelection();
+        if (ImGui::MenuItem(ICON_FA_OBJECT_UNGROUP "  Ungroup", "Ctrl+Shift+G", false, hasSelection && editor.CanUngroup(editor.GetSelectedEntities().back()))) editor.Ungroup(editor.GetSelectedEntities().back());
         ImGui::EndMenu();
     }
 
@@ -116,6 +120,10 @@ void EditorUI::DrawMenuBar(AppMode mode) {
         if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Y)) editor.Redo();
         if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_X)) editor.CutSelection();
         if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_C)) editor.CopySelection();
+        if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_G)) editor.GroupSelection();
+        if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_G) && !editor.GetSelectedEntities().empty()) {
+            editor.Ungroup(editor.GetSelectedEntities().back());
+        }
         if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_V)) editor.Paste(editor.GetEditorCamera().position);
     }
 

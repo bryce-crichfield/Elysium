@@ -1,6 +1,7 @@
 #include "Core/Math/Polygon.h"
 
 #include <algorithm>
+#include <cmath>
 #include <sstream>
 #include "Core/Log.h"
 
@@ -119,6 +120,35 @@ bool Polygon::Contains(Vector2 point) const {
         }
     }
     return inside;
+}
+
+bool Polygon::OverlapsRect(const Rectangle& rect) const {
+    if (!IsValid()) return false;
+    const Rectangle bounds = Bounds();
+    if (bounds.x > rect.x + rect.width || bounds.x + bounds.width < rect.x ||
+        bounds.y > rect.y + rect.height || bounds.y + bounds.height < rect.y) return false;
+
+    // Separating axes: the rectangle's own are the bounds check above, leaving each edge's normal.
+    const Vector2 corners[4] = {{rect.x, rect.y}, {rect.x + rect.width, rect.y},
+                                {rect.x + rect.width, rect.y + rect.height}, {rect.x, rect.y + rect.height}};
+    for (size_t i = 0; i < points_.size(); ++i) {
+        const Vector2 a = points_[i], b = points_[(i + 1) % points_.size()];
+        const Vector2 normal{a.y - b.y, b.x - a.x};
+        auto range = [&](const auto& points, float& low, float& high) {
+            low = INFINITY;
+            high = -INFINITY;
+            for (const Vector2& p : points) {
+                const float d = normal.x * p.x + normal.y * p.y;
+                low = std::min(low, d);
+                high = std::max(high, d);
+            }
+        };
+        float low, high, rectLow, rectHigh;
+        range(points_, low, high);
+        range(corners, rectLow, rectHigh);
+        if (low > rectHigh || high < rectLow) return false;
+    }
+    return true;
 }
 
 std::optional<Polygon::Nearest> Polygon::NearestOnOutline(Vector2 point, Vector2 scale) const {

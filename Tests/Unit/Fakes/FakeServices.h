@@ -43,7 +43,7 @@ class FakeAssetService : public Services::IAssetService {
     }
     IAsset* LoadAssetNowRaw(Path path, std::function<std::unique_ptr<IAsset>(Path)>, bool) override {
         requested.push_back(path.GetRelativePath());
-        return nullptr;
+        return GetAsset(path);
     }
 
    private:

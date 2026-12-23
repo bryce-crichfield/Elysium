@@ -12,6 +12,7 @@
 #include "Core/Components/ModelComponent.h"
 #include "Core/Components/MovementComponent.h"
 #include "Interfaces/IAssetService.h"
+#include "Interfaces/ITaskService.h"
 #include <Recast.h>
 #include <DetourNavMesh.h>
 #include <DetourNavMeshBuilder.h>
@@ -116,7 +117,13 @@ void NavigationSystem::Update(float) {
         changedAt_ = now;
         stale_ = true;
     }
-    if (stale_ && (bakeCount_ == 0 || now - changedAt_ >= kSettle)) {
+    if (pending_ && pending_->mesh.IsReady()) {
+        if (!pending_->mesh.Get()) LOG_ERROR("NavMesh", "Bake failed: nothing walkable came out of the scene");
+        Install(pending_->mesh.Get(), std::move(pending_->sightBlockers));
+        pending_.reset();
+    }
+    // One bake at a time: a change during one waits for it, then bakes.
+    if (stale_ && !pending_ && (!mesh_ || now - changedAt_ >= kSettle)) {
         stale_ = false;
         Bake();
     }
@@ -216,20 +223,22 @@ NavigationSystem::Inputs NavigationSystem::GatherInputs() {
     return inputs;
 }
 
-std::unique_ptr<NavigationSystem::Mesh> NavigationSystem::BuildMesh(const Inputs& inputs) {
+std::shared_ptr<NavigationSystem::Mesh> NavigationSystem::BuildMesh(const Inputs& inputs, const BakeSettings& settings) {
+    const auto started = std::chrono::steady_clock::now();
+    const auto [cellSize, agentRadius, agentHeight, stepHeight] = settings;
     const int vertCount = (int)inputs.verts.size() / 3;
     const int triCount = (int)inputs.tris.size() / 3;
     rcContext ctx(false);
 
     rcConfig cfg{};
-    cfg.cs = cellSize_;
+    cfg.cs = cellSize;
     // A step spans several cells, so stairs read as climbs rather than walls.
-    cfg.ch = std::clamp(cellSize_ * 0.5f, 0.1f, std::max(0.1f, stepHeight_ / 4.0f));
+    cfg.ch = std::clamp(cellSize * 0.5f, 0.1f, std::max(0.1f, stepHeight / 4.0f));
     cfg.walkableSlopeAngle = kMaxSlope;
-    cfg.walkableHeight = (int)std::ceil(agentHeight_ / cfg.ch);
-    cfg.walkableClimb = (int)std::floor(stepHeight_ / cfg.ch);
-    cfg.walkableRadius = (int)std::ceil(agentRadius_ / cfg.cs);
-    cfg.maxEdgeLen = (int)std::max(8.0f, agentRadius_ * 8.0f / cfg.cs);
+    cfg.walkableHeight = (int)std::ceil(agentHeight / cfg.ch);
+    cfg.walkableClimb = (int)std::floor(stepHeight / cfg.ch);
+    cfg.walkableRadius = (int)std::ceil(agentRadius / cfg.cs);
+    cfg.maxEdgeLen = (int)std::max(8.0f, agentRadius * 8.0f / cfg.cs);
     cfg.maxSimplificationError = 1.3f;
     cfg.minRegionArea = 8 * 8;
     cfg.mergeRegionArea = 20 * 20;
@@ -237,7 +246,7 @@ std::unique_ptr<NavigationSystem::Mesh> NavigationSystem::BuildMesh(const Inputs
     cfg.detailSampleDist = cfg.cs * 6.0f;
     cfg.detailSampleMaxError = cfg.ch;
     rcCalcBounds(inputs.verts.data(), vertCount, cfg.bmin, cfg.bmax);
-    cfg.bmax[1] += agentHeight_;
+    cfg.bmax[1] += agentHeight;
     rcCalcGridSize(cfg.bmin, cfg.bmax, cfg.cs, &cfg.width, &cfg.height);
     if (cfg.width <= 0 || cfg.height <= 0 || (size_t)cfg.width * cfg.height > kMaxCells) {
         LOG_ERRORF("NavMesh", "Refusing to bake %dx%d cells; check cellSize and the scene's size", cfg.width, cfg.height);
@@ -276,7 +285,7 @@ std::unique_ptr<NavigationSystem::Mesh> NavigationSystem::BuildMesh(const Inputs
         for (size_t i = 0; i + 2 < corners.size(); i += 3) {
             float v[9];
             for (int k = 0; k < 3; ++k) ToNav(corners[i + k], 0.0f, &v[k * 3]);
-            rcMarkConvexPolyArea(&ctx, v, 3, std::max(o.low - agentHeight_, -kFar), std::min(o.high, kFar), RC_NULL_AREA, *chf);
+            rcMarkConvexPolyArea(&ctx, v, 3, std::max(o.low - agentHeight, -kFar), std::min(o.high, kFar), RC_NULL_AREA, *chf);
         }
     }
     if (!rcErodeWalkableArea(&ctx, cfg.walkableRadius, *chf)) return nullptr;
@@ -306,9 +315,9 @@ std::unique_ptr<NavigationSystem::Mesh> NavigationSystem::BuildMesh(const Inputs
     params.detailVertsCount = detail->nverts;
     params.detailTris = detail->tris;
     params.detailTriCount = detail->ntris;
-    params.walkableHeight = agentHeight_;
-    params.walkableRadius = agentRadius_;
-    params.walkableClimb = stepHeight_;
+    params.walkableHeight = agentHeight;
+    params.walkableRadius = agentRadius;
+    params.walkableClimb = stepHeight;
     rcVcopy(params.bmin, polys->bmin);
     rcVcopy(params.bmax, polys->bmax);
     params.cs = cfg.cs;
@@ -318,7 +327,7 @@ std::unique_ptr<NavigationSystem::Mesh> NavigationSystem::BuildMesh(const Inputs
     unsigned char* data = nullptr;
     int dataSize = 0;
     if (!dtCreateNavMeshData(&params, &data, &dataSize)) return nullptr;
-    auto baked = std::make_unique<Mesh>();
+    auto baked = std::make_shared<Mesh>();
     baked->mesh.reset(dtAllocNavMesh());
     if (dtStatusFailed(baked->mesh->init(data, dataSize, DT_TILE_FREE_DATA))) {
         dtFree(data);
@@ -327,26 +336,36 @@ std::unique_ptr<NavigationSystem::Mesh> NavigationSystem::BuildMesh(const Inputs
     baked->query.reset(dtAllocNavMeshQuery());
     if (dtStatusFailed(baked->query->init(baked->mesh.get(), 4096))) return nullptr;
     baked->filter.setIncludeFlags(1);
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
+    LOG_INFOF("NavMesh", "Baked %d polygons from %d triangles in %.1f ms", polys->npolys, triCount, ms);
     return baked;
 }
 
 void NavigationSystem::Bake() {
-    const auto started = std::chrono::steady_clock::now();
-    ++bakeCount_;
-    mesh_.reset();
-
     Inputs inputs = GatherInputs();
-    sightBlockers_ = inputs.obstacles;
-    if (inputs.tris.empty()) return;
-    mesh_ = BuildMesh(inputs);
-    if (!mesh_) {
-        LOG_ERROR("NavMesh", "Bake failed: nothing walkable came out of the scene");
+    if (inputs.tris.empty()) {
+        Install(nullptr, std::move(inputs.obstacles));
         return;
     }
-    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started).count();
-    const dtNavMesh& mesh = *mesh_->mesh;  // only the const getTile is public
-    LOG_INFOF("NavMesh", "Baked %d polygons from %d triangles in %.1f ms", mesh.getTile(0)->header->polyCount,
-              (int)inputs.tris.size() / 3, ms);
+    const BakeSettings settings{cellSize_, agentRadius_, agentHeight_, stepHeight_};
+    // Nothing to answer with in the meantime, so the first mesh can't wait.
+    if (!mesh_) {
+        std::shared_ptr<Mesh> built = BuildMesh(inputs, settings);
+        if (!built) LOG_ERROR("NavMesh", "Bake failed: nothing walkable came out of the scene");
+        Install(std::move(built), std::move(inputs.obstacles));
+        return;
+    }
+    std::vector<Area> blockers = inputs.obstacles;
+    auto shared = std::make_shared<const Inputs>(std::move(inputs));
+    pending_ = PendingBake{services->Get<Services::ITaskService>().Submit<std::shared_ptr<Mesh>>(
+                               [shared, settings] { return BuildMesh(*shared, settings); }),
+                           std::move(blockers)};
+}
+
+void NavigationSystem::Install(std::shared_ptr<Mesh> mesh, std::vector<Area> sightBlockers) {
+    ++bakeCount_;
+    mesh_ = std::move(mesh);
+    sightBlockers_ = std::move(sightBlockers);
 }
 
 // --- Mesh helpers -----------------------------------------------------------------------
