@@ -1,12 +1,14 @@
 #include "Core/Assets/SoundAsset.h"
 #include "Core/Asset.h"
+#include "Core/FileSystem.h"
 #include "Core/Log.h"
 
 namespace Elysium {
 
 bool SoundAsset::Load() {
     auto samples = std::make_shared<std::vector<float>>();
-    if (!Audio::DecodeFile(GetPath().GetFullPath(), *samples)) {
+    auto bytes = ReadFile(GetPath());
+    if (!bytes || !Audio::Decode(GetPath().GetExtension(), *bytes, *samples)) {
         LOG_ERRORF("SoundAsset", "Failed to decode sound: %s", GetPath().c_str());
         return false;
     }

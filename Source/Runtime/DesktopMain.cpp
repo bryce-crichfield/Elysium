@@ -1,5 +1,9 @@
+#include <filesystem>
 #include "Core/CommandLine.h"
 #include "Core/Common.h"
+#include "Core/FileSystem.h"
+#include "Core/Log.h"
+#include "Core/Packaging.h"
 #include "Core/Path.h"
 #include "Core/Project.h"
 #include "Editor/EditorApplication.h"
@@ -7,11 +11,28 @@
 #include "Runtime/Application.h"
 #include "Runtime/ApplicationService.h"
 #include "Services/Services.h"
+#include "raylib.h"
 
 namespace {
 
 using namespace Elysium;
 using namespace Elysium::Services;
+
+// An export carries the engine's assets as a pack beside the exe; a checkout, as loose files.
+bool MountEnginePack() {
+    const std::string path = std::string(GetApplicationDirectory()) + kEnginePackName;
+    if (!std::filesystem::exists(path))
+        return true;
+
+    std::string error;
+    auto pack = PackFileSystem::Open(path, error);
+    if (!pack) {
+        LOG_ERRORF("Application", "%s", error.c_str());
+        return false;
+    }
+    MountEngineFiles(std::move(pack));
+    return true;
+}
 
 void RegisterServices(Application& app) {
     ServiceLocator& services = app.GetServiceLocator();
@@ -30,18 +51,25 @@ void RegisterServices(Application& app) {
 // One run of the app on one project; `next` is set when the app asked to switch projects.
 // Each run gets a fresh Application, so nothing carries over between projects.
 bool RunProject(const std::string& projectPath, bool editor, std::optional<std::string>& next) {
-    Elysium::ProjectConfig project;
-    if (!Elysium::ProjectConfig::FromXML(projectPath, project)) {
+    // A pack is played only: the editor works on a project's folder.
+    const bool packed = Elysium::IsPack(projectPath);
+    if (packed && editor) {
+        LOG_ERRORF("Application", "Can't edit a pack, open the project folder instead: %s", projectPath.c_str());
         return false;
     }
-    Elysium::Path::SetAssetsRoot(project.rootDir);
+
+    Elysium::ProjectConfig project;
+    if (!MountEnginePack() || !Elysium::OpenProject(projectPath, project)) {
+        return false;
+    }
 
     Elysium::Application app;
     RegisterServices(app);
     if (!app.Initialize(project.configPath)) {
         return false;
     }
-    app.SetEditor(std::make_unique<EditorApplication>(app.GetServiceLocator()));
+    if (!packed)
+        app.SetEditor(std::make_unique<EditorApplication>(app.GetServiceLocator()));
 
     if (editor) {
         app.SetMode(Elysium::AppMode::Editor);
@@ -59,6 +87,31 @@ bool RunProject(const std::string& projectPath, bool editor, std::optional<std::
     return true;
 }
 
+// --pack and --export, which open no window.
+bool PackOrExport(const std::string& projectPath, const CommandLineArgs& args) {
+    ProjectConfig project;
+    if (IsPack(projectPath) || !ProjectConfig::FromXML(projectPath, project)) {
+        LOG_ERRORF("Pack", "Packing needs a Project.xml, not %s", projectPath.c_str());
+        return false;
+    }
+
+    std::string error, output;
+    bool ok = false;
+    if (args.exportPath) {
+        output = args.exportPath->empty() ? DefaultExportPath(project.rootDir) : *args.exportPath;
+        ok = ExportGame(project.rootDir, ExecutablePath(), Path::GetEngineRoot(), output, error);
+    } else {
+        output = args.packPath->empty() ? DefaultPackPath(project.rootDir) : *args.packPath;
+        ok = WritePacks(project.rootDir, Path::GetEngineRoot(), output, error);
+    }
+    if (!ok) {
+        LOG_ERRORF("Pack", "Packing failed: %s", error.c_str());
+        return false;
+    }
+    LOG_INFOF("Pack", "Wrote %s", output.c_str());
+    return true;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -67,6 +120,12 @@ int main(int argc, char** argv) {
     Elysium::CommandLineArgs args = Elysium::CommandLine::Parse(argc, argv);
 
     std::string project = args.projectPath;
+    if (project.empty()) {
+        project = Elysium::FindProjectPack(GetApplicationDirectory()).value_or("Projects/HelloWorld/Project.xml");
+    }
+    if (args.packPath || args.exportPath)
+        return PackOrExport(project, args) ? 0 : -1;
+
     bool editor = args.editor;
     while (true) {
         std::optional<std::string> next;

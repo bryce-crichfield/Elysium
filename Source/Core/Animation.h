@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "Core/Math/MathTypes.h"
+#include "Core/Path.h"
 
 namespace Elysium {
 
@@ -33,7 +34,7 @@ struct Skeleton {
 
     int Find(const std::string& name) const;
     // Reads a .skel file; false (with `error` set) if it isn't one.
-    bool Load(const std::string& path, std::string& error);
+    bool Load(const Path& path, std::string& error);
 };
 
 // One clip (a .anim file): every frame of every animated bone, sampled at `fps`. Frame i is
@@ -51,7 +52,7 @@ struct Animation {
     int frameCount = 0;
     std::vector<Track> tracks;
 
-    bool Load(const std::string& path, std::string& error);
+    bool Load(const Path& path, std::string& error);
 };
 
 namespace Skinning {

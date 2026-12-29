@@ -3,6 +3,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "Core/Path.h"
 
 namespace Elysium {
 
@@ -27,7 +28,7 @@ struct Sprite {
     float originY = 0.5f;   // normalized pivot: 0 = top,    1 = bottom (default: center)
     std::unordered_map<std::string, SpriteSheet> sheets;
 
-    static Sprite LoadFromXml(const std::string& path);
+    static Sprite LoadFromXml(const Path& path);
 };
 
 };  // namespace Elysium

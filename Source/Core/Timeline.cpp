@@ -11,6 +11,7 @@
 
 #include "Core/ComponentRegistry.h"
 #include "Core/Components/MaterialComponent.h"
+#include "Core/Xml.h"
 
 namespace Elysium {
 
@@ -277,10 +278,10 @@ Writer UniformWriter(const std::string& layer, const std::string& uniform) {
 
 }  // namespace
 
-bool Timeline::Load(const std::string& path, std::string& error) {
+bool Timeline::Load(const Path& path, std::string& error) {
     tinyxml2::XMLDocument doc;
-    if (doc.LoadFile(path.c_str()) != tinyxml2::XML_SUCCESS) {
-        error = "can't read " + path;
+    if (!LoadXml(path, doc)) {
+        error = std::string("can't read ") + path.c_str();
         return false;
     }
     return Read(doc.RootElement(), error);

@@ -3,9 +3,10 @@
 #include <memory>
 #include <vector>
 
-#include "Interfaces/IApplicationService.h"
 #include "Editor/Editor.h"
+#include "Editor/Widgets/OsFileDialog.h"
 #include "Editor/Widgets/ProjectDialog.h"
+#include "Interfaces/IApplicationService.h"
 
 namespace Elysium {
 
@@ -30,6 +31,8 @@ class EditorUI {
     }
 
     void DrawMenuBar(AppMode mode);
+    void BeginPack();
+    void BeginExport();
     void BuildDockLayout();
     void ReloadFonts();
 
@@ -37,6 +40,8 @@ class EditorUI {
     ApplicationConfig config_;
     std::vector<std::unique_ptr<Editor>> editors_;
     ProjectDialog projectDialog_;
+    OsFileDialog packDialog_;    // the .pack to write
+    OsFileDialog exportDialog_;  // the folder to put the export in
 
     bool pendingFontReload_ = false;
     bool editorLayoutBuilt_ = false;

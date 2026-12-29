@@ -6,7 +6,7 @@ namespace Elysium {
 
 bool SpriteAsset::Load() {
     try {
-        sprite_ = Sprite::LoadFromXml(GetPath().GetFullPath());
+        sprite_ = Sprite::LoadFromXml(GetPath());
         LOG_DEBUGF("SpriteAsset", "Loaded sprite '%s' with %d sheets",
                    sprite_.name.c_str(), (int)sprite_.sheets.size());
         SetLoaded(true);

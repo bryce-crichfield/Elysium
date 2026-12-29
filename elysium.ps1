@@ -117,6 +117,7 @@ function Elysium_Build {
                 Copy-Item "C:\msys64\mingw64\bin\libwinpthread-1.dll" "$ELYSIUM_ROOT\Binary" -Force
             }
         }
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
     finally {
         Set-Location $currentLocation
@@ -172,7 +173,9 @@ function Elysium_Run {
             throw "Project path is required. Specify it with --Project=<path>."
         }
 
-        $ProjectPath = '{0}\Project.xml' -f $ProjectPath.TrimEnd('\', '/')
+        if ($ProjectPath -notlike "*.pack") {
+            $ProjectPath = '{0}\Project.xml' -f $ProjectPath.TrimEnd('\', '/')
+        }
 
         if ([System.IO.Path]::IsPathRooted($ProjectPath)) {
             $resolvedProject = $ProjectPath
@@ -196,6 +199,19 @@ function Elysium_Run {
     }
 }
 
+# Writes Binary/Packs/<project>.pack (--Pack) or the folder Binary/Dist/<project> (--Export).
+function Elysium_Pack {
+    param([string]$ProjectPath, [string]$Flag)
+    if ([string]::IsNullOrEmpty($ProjectPath)) {
+        throw "Project path is required. Specify it with --Project=<path>."
+    }
+    $projectXml = '{0}\Project.xml' -f $ProjectPath.TrimEnd('\', '/')
+    if (-not [System.IO.Path]::IsPathRooted($projectXml)) { $projectXml = "$ELYSIUM_ROOT\$projectXml" }
+    $process = Start-Process -FilePath "$ELYSIUM_ROOT\Binary\Elysium.exe" -ArgumentList "--Project=`"$projectXml`"", $Flag `
+        -WorkingDirectory "$ELYSIUM_ROOT\Binary" -NoNewWindow -Wait -PassThru
+    if ($process.ExitCode -ne 0) { exit $process.ExitCode }
+}
+
 # Serves Binary/Web on localhost and opens the page in the default browser.
 function Elysium_RunWeb {
     if (-not (Test-Path -Path "$ELYSIUM_ROOT\Binary\Web\Elysium.html")) {
@@ -211,6 +227,8 @@ $shouldClean = $false
 $shouldBuild = $false
 $shouldRun = $false
 $shouldTest = $false
+$shouldPack = $false
+$shouldExport = $false
 $tracyArg = $false
 $modeArg = "Debug"
 $targetArg = $null
@@ -225,6 +243,8 @@ foreach ($arg in $args) {
         "^--[Bb]uild$" { $shouldBuild = $true }
         "^--[Rr]un$" { $shouldRun = $true }
         "^--[Tt]est$" { $shouldTest = $true }
+        "^--[Pp]ack$" { $shouldPack = $true }
+        "^--[Ee]xport$" { $shouldExport = $true }
         "^--[Tt]racy$" { $tracyArg = $true }
         "^--[Mm]ode=([Dd]ebug|[Rr]elease)$" { $modeArg = (Get-Culture).TextInfo.ToTitleCase($matches[1].ToLower()) }
         "^--[Tt]arget=(.+)$" { $targetArg = $matches[1] }
@@ -233,22 +253,24 @@ foreach ($arg in $args) {
         "^--[Ee]ditor$" { $editorArg = $true }
         "^--[Ee]ditor=(.+)$" { $editorArg = ($matches[1] -eq "true") }
         "^--[Hh]elp$" {
-            Write-Host "Usage: .\script.ps1 [--Clean] [--Build] [--Tracy] [--Mode=Debug|Release] [--Target=<name>] [--Test] [--Run] [--Project=<path>] [--Editor] [--Platform=Desktop|Web] [--Help]"
+            Write-Host "Usage: .\script.ps1 [--Clean] [--Build] [--Tracy] [--Mode=Debug|Release] [--Target=<name>] [--Test] [--Pack] [--Export] [--Run] [--Project=<path>] [--Editor] [--Platform=Desktop|Web] [--Help]"
             Write-Host "  --Clean: Clean build artifacts"
             Write-Host "  --Build: Build the project"
             Write-Host "  --Tracy: Build with the Tracy profiler (v0.12.2) enabled"
             Write-Host "  --Mode=Debug|Release: Build type (default Debug); Release is optimized (-O2) with symbols"
             Write-Host "  --Target=<name>: Build only this target: ElysiumCore, ElysiumServices, ElysiumEditor or Elysium (default: everything)"
             Write-Host "  --Test: Run the unit tests (Binary\ElysiumTests.exe); exits non-zero on failure"
+            Write-Host "  --Pack: Write Binary\Packs\<name>.pack and Engine.pack from --Project"
+            Write-Host "  --Export: Write Binary\Dist\<name>, a folder that runs on another machine (build with --Mode=Release first)"
             Write-Host "  --Run: Run the executable"
-            Write-Host "  --Project=<path>: Project directory to load, e.g. Projects\DemoGame (required for --Run)"
+            Write-Host "  --Project=<path>: Project directory, e.g. Projects\DemoGame, or a .pack for --Run"
             Write-Host "  --Editor: Start in editor mode"
             Write-Host "  --Platform=Desktop|Web: What --Setup, --Build and --Run work on (default Desktop)."
             Write-Host "      Web: --Setup installs Emscripten, --Build makes Binary\Web\Elysium.html with --Project"
             Write-Host "      packed in (default Projects\Battler), --Run serves it and opens the browser"
             Write-Host "  --Help: Show this help message"
             Write-Host ""
-            Write-Host "Operations are executed in order: Clean -> Build -> Test -> Run"
+            Write-Host "Operations are executed in order: Clean -> Build -> Test -> Pack -> Export -> Run"
             exit 0
         }
         default {
@@ -277,6 +299,14 @@ if ($shouldBuild) {
 
 if ($shouldTest) {
     Elysium_Test
+}
+
+if ($shouldPack) {
+    Elysium_Pack -ProjectPath $projectArg -Flag "--Pack"
+}
+
+if ($shouldExport) {
+    Elysium_Pack -ProjectPath $projectArg -Flag "--Export"
 }
 
 if ($shouldRun) {

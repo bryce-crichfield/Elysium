@@ -2,6 +2,7 @@
 #include <tinyxml2.h>
 #include <sstream>
 #include <stdexcept>
+#include "Core/Xml.h"
 
 namespace Elysium {
 
@@ -40,9 +41,10 @@ static std::vector<size_t> ParseIndices(const std::string& indicies, size_t rows
     return result;
 }
 
-Sprite Sprite::LoadFromXml(const std::string& filepath) {
+Sprite Sprite::LoadFromXml(const Path& path) {
+    const std::string filepath = path.GetRelativePath();
     tinyxml2::XMLDocument doc;
-    if (doc.LoadFile(filepath.c_str()) != tinyxml2::XML_SUCCESS) {
+    if (!LoadXml(path, doc)) {
         throw std::runtime_error("Failed to load sprite XML: " + filepath);
     }
 

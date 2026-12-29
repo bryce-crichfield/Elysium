@@ -45,7 +45,7 @@ std::optional<std::string> ProjectDialog::Draw() {
     ImGui::BeginDisabled(browser_.IsOpen());
     if (ImGui::Button(kBrowseLabel)) {
         const std::filesystem::path start = std::filesystem::path(path_).parent_path();
-        browser_.Open("Open Project", start.string(), {"Project", "Project.xml"});
+        browser_.OpenFile("Open Project", start.string(), {"Project", "Project.xml"});
     }
     ImGui::EndDisabled();
 

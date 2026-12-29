@@ -59,12 +59,13 @@ const Prefab* Prefab::Reload(Services::IAssetService& assets, const std::string&
     return assets.ReloadAssetNow<Prefab>(Path::FromFullPath(fullPath));
 }
 
-bool Prefab::Load(const std::string& fullPath) {
+bool Prefab::Load(const Path& path) {
+    const std::string fullPath = path.GetFullPath();
     fullPath_ = fullPath;
     parameters_.clear();
     root_ = entities_ = nullptr;
 
-    if (doc_.LoadFile(fullPath.c_str()) != XML_SUCCESS) {
+    if (!LoadXml(path, doc_)) {
         LOG_ERRORF("Prefab", "Failed to load prefab file: %s", fullPath.c_str());
         return false;
     }

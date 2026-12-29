@@ -47,15 +47,13 @@ Elysium_Build() {
 
     cmake -G "Ninja" -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_MAKE_PROGRAM=ninja \
         -DCMAKE_BUILD_TYPE="$build_type" -DTRACY_ENABLE="$tracy_option" \
-        -DCMAKE_EXE_LINKER_FLAGS="$link_static" -B Build
+        -DCMAKE_EXE_LINKER_FLAGS="$link_static" -B Build || exit $?
 
-    if [ $? -eq 0 ]; then
-        # --Target builds one layer (ElysiumCore, ElysiumServices, ElysiumEditor) or the Elysium exe.
-        if [ -n "$target" ]; then
-            cmake --build Build --target "$target"
-        else
-            cmake --build Build
-        fi
+    # --Target builds one layer (ElysiumCore, ElysiumServices, ElysiumEditor) or the Elysium exe.
+    if [ -n "$target" ]; then
+        cmake --build Build --target "$target" || exit $?
+    else
+        cmake --build Build || exit $?
     fi
 
     popd > /dev/null
@@ -74,8 +72,10 @@ Elysium_Run() {
         exit 1
     fi
 
-    # Trim trailing slashes and append Project.xml
-    project_path="${project_path%/}/Project.xml"
+    # A pack is run as is; a project folder, through its Project.xml
+    if [[ "$project_path" != *.pack ]]; then
+        project_path="${project_path%/}/Project.xml"
+    fi
 
     # Resolve to absolute path if relative
     if [[ "$project_path" != /* ]]; then
@@ -99,21 +99,38 @@ Elysium_Run() {
     popd > /dev/null
 }
 
+# Writes Binary/Packs/<project>.pack (--Pack) or the folder Binary/Dist/<project> (--Export)
+Elysium_Pack() {
+    local project_path=$1
+    local flag=$2
+    if [ -z "$project_path" ]; then
+        echo "Error: Project path is required. Specify it with --Project=<path>." >&2
+        exit 1
+    fi
+    project_path="${project_path%/}/Project.xml"
+    if [[ "$project_path" != /* ]]; then
+        project_path="$ELYSIUM_ROOT/$project_path"
+    fi
+    (cd "$ELYSIUM_ROOT/Binary" && ./Elysium "--Project=$project_path" "$flag") || exit $?
+}
+
 # Show help function
 show_help() {
-    echo "Usage: $0 [--Clean] [--Build] [--Tracy] [--Mode=Debug|Release] [--Target=<name>] [--Test] [--Run] [--Project=<path>] [--Editor] [--Help]"
+    echo "Usage: $0 [--Clean] [--Build] [--Tracy] [--Mode=Debug|Release] [--Target=<name>] [--Test] [--Pack] [--Export] [--Run] [--Project=<path>] [--Editor] [--Help]"
     echo "  --Clean: Clean build artifacts"
     echo "  --Build: Build the project"
     echo "  --Tracy: Build with the Tracy profiler (v0.12.2) enabled"
     echo "  --Mode=Debug|Release: Build type (default Debug); Release is optimized (-O2) with symbols"
     echo "  --Target=<name>: Build only this target: ElysiumCore, ElysiumServices, ElysiumEditor or Elysium (default: everything)"
     echo "  --Test: Run the unit tests (Binary/ElysiumTests); exits non-zero on failure"
+    echo "  --Pack: Write Binary/Packs/<name>.pack and Engine.pack from --Project"
+    echo "  --Export: Write Binary/Dist/<name>, a folder that runs on another machine"
     echo "  --Run: Run the executable"
-    echo "  --Project=<path>: Project directory to load, e.g. Projects/DemoGame (required for --Run)"
+    echo "  --Project=<path>: Project directory, e.g. Projects/DemoGame, or a .pack for --Run"
     echo "  --Editor: Start in editor mode"
     echo "  --Help: Show this help message"
     echo ""
-    echo "Operations are executed in order: Clean -> Build -> Test -> Run"
+    echo "Operations are executed in order: Clean -> Build -> Test -> Pack -> Export -> Run"
 }
 
 # Parse command-line arguments
@@ -122,6 +139,8 @@ should_clean=false
 should_build=false
 should_run=false
 should_test=false
+should_pack=false
+should_export=false
 tracy_arg=false
 mode_arg="Debug"
 target_arg=""
@@ -142,6 +161,12 @@ for arg in "$@"; do
             ;;
         --run)
             should_run=true
+            ;;
+        --pack)
+            should_pack=true
+            ;;
+        --export)
+            should_export=true
             ;;
         --test)
             should_test=true
@@ -196,6 +221,14 @@ fi
 
 if [ "$should_test" = true ]; then
     Elysium_Test
+fi
+
+if [ "$should_pack" = true ]; then
+    Elysium_Pack "$project_arg" --Pack
+fi
+
+if [ "$should_export" = true ]; then
+    Elysium_Pack "$project_arg" --Export
 fi
 
 if [ "$should_run" = true ]; then

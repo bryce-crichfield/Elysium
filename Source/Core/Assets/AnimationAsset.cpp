@@ -5,7 +5,7 @@ namespace Elysium {
 
 bool AnimationAsset::Load() {
     std::string error;
-    if (!animation_.Load(GetPath().GetFullPath(), error)) {
+    if (!animation_.Load(GetPath(), error)) {
         LOG_ERRORF("AnimationAsset", "Failed to load animation %s: %s", GetPath().c_str(), error.c_str());
         return false;
     }

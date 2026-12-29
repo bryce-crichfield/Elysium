@@ -1,7 +1,8 @@
 #include "Core/Assets/TextureAsset.h"
 #include "Core/Asset.h"
-#include "Core/RaylibConvert.h"
+#include "Core/FileSystem.h"
 #include "Core/Log.h"
+#include "Core/RaylibConvert.h"
 
 #include "rlgl.h"
 
@@ -16,7 +17,12 @@ TextureAsset::TextureAsset(Path path) : AssetBase(std::move(path)) {}
 TextureAsset::~TextureAsset() = default;
 
 bool TextureAsset::Load() {
-    ::Image image = ::LoadImage(GetPath().c_str());
+    auto bytes = ReadFile(GetPath());
+    ::Image image{};
+    if (bytes) {
+        image = ::LoadImageFromMemory(GetPath().GetExtension().c_str(), reinterpret_cast<const unsigned char*>(bytes->data()),
+                                      static_cast<int>(bytes->size()));
+    }
     if (image.data == nullptr) {
         LOG_ERRORF("TextureAsset", "Failed to load image data: %s", GetPath().c_str());
         return false;

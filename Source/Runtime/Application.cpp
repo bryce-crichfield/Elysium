@@ -1,11 +1,13 @@
 #include "Runtime/Application.h"
 #include "Core/Common.h"
+#include "Core/FileSystem.h"
+#include "Core/Input.h"
+#include "Core/Log.h"
 #include "Core/Path.h"
+#include "Core/Xml.h"
 #include "Interfaces/IAudioService.h"
 #include "Interfaces/ILogService.h"
 #include "Interfaces/ISceneService.h"
-#include "Core/Input.h"
-#include "Core/Log.h"
 #include "tinyxml2.h"
 
 using namespace tinyxml2;
@@ -16,7 +18,7 @@ bool ApplicationConfig::FromXML(const std::string& configPath, ApplicationConfig
     ApplicationConfig& config = out;
     XMLDocument doc;
 
-    if (doc.LoadFile(Path(configPath).c_str()) != XML_SUCCESS) {
+    if (!LoadXml(Path(configPath), doc)) {
         LOG_ERRORF("Application", "Failed to load config file: %s. Using defaults.", configPath.c_str());
         return false;
     }
@@ -104,6 +106,7 @@ bool Application::Initialize(const std::string& configPath) {
 
     LOG_INFO("Application", "Elysium Engine initializing");
 
+    InstallRaylibFileCallbacks();
     window_ = Window(config_.windowWidth, config_.windowHeight, config_.windowTitle);
     window_.Maximize();
 

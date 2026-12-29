@@ -1,9 +1,7 @@
 #include "Core/Audio.h"
 
 #include <algorithm>
-#include <cctype>
 #include <cstdlib>
-#include <filesystem>
 
 // The decoders are single-header libraries, compiled here: this is their only user.
 #define DR_WAV_IMPLEMENTATION
@@ -35,31 +33,32 @@ static bool Take(T* data, uint64_t frames, int channels, int sampleRate, Free fr
     return !out.samples.empty();
 }
 
-static bool DecodeWav(const char* path, Decoded& out) {
+static bool DecodeWav(const std::string& bytes, Decoded& out) {
     unsigned int channels = 0, rate = 0;
     drwav_uint64 frames = 0;
-    float* data = drwav_open_file_and_read_pcm_frames_f32(path, &channels, &rate, &frames, nullptr);
+    float* data = drwav_open_memory_and_read_pcm_frames_f32(bytes.data(), bytes.size(), &channels, &rate, &frames, nullptr);
     return Take(data, frames, channels, rate, [](void* p) { drwav_free(p, nullptr); }, out);
 }
 
-static bool DecodeMp3(const char* path, Decoded& out) {
+static bool DecodeMp3(const std::string& bytes, Decoded& out) {
     drmp3_config config{};
     drmp3_uint64 frames = 0;
-    float* data = drmp3_open_file_and_read_pcm_frames_f32(path, &config, &frames, nullptr);
+    float* data = drmp3_open_memory_and_read_pcm_frames_f32(bytes.data(), bytes.size(), &config, &frames, nullptr);
     return Take(data, frames, config.channels, config.sampleRate, [](void* p) { drmp3_free(p, nullptr); }, out);
 }
 
-static bool DecodeFlac(const char* path, Decoded& out) {
+static bool DecodeFlac(const std::string& bytes, Decoded& out) {
     unsigned int channels = 0, rate = 0;
     drflac_uint64 frames = 0;
-    float* data = drflac_open_file_and_read_pcm_frames_f32(path, &channels, &rate, &frames, nullptr);
+    float* data = drflac_open_memory_and_read_pcm_frames_f32(bytes.data(), bytes.size(), &channels, &rate, &frames, nullptr);
     return Take(data, frames, channels, rate, [](void* p) { drflac_free(p, nullptr); }, out);
 }
 
-static bool DecodeOgg(const char* path, Decoded& out) {
+static bool DecodeOgg(const std::string& bytes, Decoded& out) {
     int channels = 0, rate = 0;
     short* data = nullptr;
-    const int frames = stb_vorbis_decode_filename(path, &channels, &rate, &data);
+    const int frames = stb_vorbis_decode_memory(reinterpret_cast<const unsigned char*>(bytes.data()),
+                                                static_cast<int>(bytes.size()), &channels, &rate, &data);
     if (!data) return false;
     if (frames > 0 && channels > 0 && rate > 0) {
         out.samples.resize((size_t)frames * channels);
@@ -104,17 +103,18 @@ static std::vector<float> ToMixFormat(const Decoded& in) {
     return out;
 }
 
-bool DecodeFile(const std::string& path, std::vector<float>& samples) {
+bool Decode(const std::string& extension, const std::string& bytes, std::vector<float>& samples) {
     samples.clear();
-    std::string ext = std::filesystem::path(path).extension().string();
-    std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return (char)std::tolower(c); });
-
     Decoded decoded;
     bool ok = false;
-    if (ext == ".wav") ok = DecodeWav(path.c_str(), decoded);
-    else if (ext == ".mp3") ok = DecodeMp3(path.c_str(), decoded);
-    else if (ext == ".flac") ok = DecodeFlac(path.c_str(), decoded);
-    else if (ext == ".ogg") ok = DecodeOgg(path.c_str(), decoded);
+    if (extension == ".wav")
+        ok = DecodeWav(bytes, decoded);
+    else if (extension == ".mp3")
+        ok = DecodeMp3(bytes, decoded);
+    else if (extension == ".flac")
+        ok = DecodeFlac(bytes, decoded);
+    else if (extension == ".ogg")
+        ok = DecodeOgg(bytes, decoded);
     if (!ok) return false;
 
     samples = ToMixFormat(decoded);

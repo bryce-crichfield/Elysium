@@ -4,7 +4,8 @@
 namespace Elysium {
 
 bool PrefabAsset::Load() {
-    if (!prefab_.Load(GetPath().GetFullPath())) return false;
+    if (!prefab_.Load(GetPath()))
+        return false;
     SetLoaded(true);
     LOG_DEBUGF("PrefabAsset", "Prefab loaded: %s", GetPath().c_str());
     return true;

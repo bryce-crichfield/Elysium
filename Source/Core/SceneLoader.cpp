@@ -154,7 +154,9 @@ void LoadSystems(XMLElement* root, Scene& scene) {
     });
 }
 
-std::string ScenePath(const std::string& name) { return Path("Scenes/" + name + ".xml").GetFullPath(); }
+Path ScenePath(const std::string& name) {
+    return Path("Scenes/" + name + ".xml");
+}
 
 namespace {
 void ReadPreloads(XMLElement* root, std::vector<std::string>& out) {
@@ -166,7 +168,7 @@ void ReadPreloads(XMLElement* root, std::vector<std::string>& out) {
 }
 }  // namespace
 
-ScenePreloads ReadScenePreloads(const std::string& path) {
+ScenePreloads ReadScenePreloads(const Path& path) {
     ScenePreloads preloads;
     XMLDocument doc;
     if (!LoadXml(path, doc)) return preloads;
@@ -179,7 +181,7 @@ ScenePreloads ReadScenePreloads(const std::string& path) {
     return preloads;
 }
 
-bool LoadScene(Scene& scene, const std::string& path) {
+bool LoadScene(Scene& scene, const Path& path) {
     LOG_INFOF("Scene", "Loading scene from XML: %s", path.c_str());
     XMLDocument doc;
 
@@ -195,7 +197,7 @@ bool LoadScene(Scene& scene, const std::string& path) {
     }
 
     World* world_ = scene.GetWorld();
-    scene.SetSource(std::filesystem::path(path).stem().string(), path);
+    scene.SetSource(std::filesystem::path(path.GetRelativePath()).stem().string(), path.GetFullPath());
 
     ReadPreloads(root, scene.GetPreloads());
 
@@ -207,7 +209,7 @@ bool LoadScene(Scene& scene, const std::string& path) {
 
     LoadLayers(root, scene);
     LoadEntities(root, world_, scene.GetServices());
-    PrefabInstances::Load(root, world_, DirectoryOf(path), scene.GetServices());
+    PrefabInstances::Load(root, world_, DirectoryOf(path.GetFullPath()), scene.GetServices());
     ResolveHierarchy(world_);
     LoadSystems(root, scene);
 

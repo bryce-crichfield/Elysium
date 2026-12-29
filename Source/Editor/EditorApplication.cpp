@@ -2,23 +2,25 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
-#include <functional>
-#include <optional>
 #include <filesystem>
 #include <fstream>
-#include "Core/Components/PrefabInstanceComponent.h"
-#include "Core/Xml.h"
+#include <functional>
+#include <optional>
 #include "Core/Common.h"
 #include "Core/ComponentRegistry.h"
 #include "Core/Components.h"
+#include "Core/Components/PrefabInstanceComponent.h"
 #include "Core/Entity.h"
 #include "Core/EntitySerializer.h"
 #include "Core/Log.h"
+#include "Core/Packaging.h"
 #include "Core/Path.h"
 #include "Core/Prefab.h"
-#include "Core/Project.h"
 #include "Core/PrefabInstance.h"
-#include "imgui.h"
+#include "Core/Project.h"
+#include "Core/Scene.h"
+#include "Core/World.h"
+#include "Core/Xml.h"
 #include "Editor/Commands/EditorCommands.h"
 #include "Editor/Editor.h"
 #include "Editor/EditorUI.h"
@@ -26,9 +28,8 @@
 #include "Editor/PrefabEditing.h"
 #include "Editor/Style/Theme.h"
 #include "Interfaces/IAssetService.h"
-#include "Core/Scene.h"
-#include "Core/World.h"
 #include "Interfaces/ISceneService.h"
+#include "imgui.h"
 
 namespace Elysium {
 
@@ -389,7 +390,7 @@ const Scene* EditorApplication::HostScene(const std::unordered_set<std::string>&
         if (doc->IsScene() && consider(doc->scene.get())) return doc->scene.get();
     }
     const std::string& entry = registry_.Get<ISceneService>().GetEntryScene();
-    const std::string entryPath = entry.empty() ? std::string() : ScenePath(entry);
+    const std::string entryPath = entry.empty() ? std::string() : ScenePath(entry).GetFullPath();
     if (!entryPath.empty() && consider(DiskHost(entryPath))) return DiskHost(entryPath);
 
     std::vector<std::string> paths;
@@ -409,12 +410,15 @@ const Scene* EditorApplication::DiskHost(const std::string& fullPath) {
     auto [it, inserted] = diskHosts_.try_emplace(fullPath);
     if (inserted) {
         auto scene = std::make_shared<Scene>(registry_);
-        if (LoadScene(*scene, fullPath)) it->second = std::move(scene);
+        if (LoadScene(*scene, Path::FromFullPath(fullPath)))
+            it->second = std::move(scene);
     }
     return it->second.get();
 }
 
-void EditorApplication::OpenScene(const std::string& sceneName) { OpenSceneFile(ScenePath(sceneName)); }
+void EditorApplication::OpenScene(const std::string& sceneName) {
+    OpenSceneFile(ScenePath(sceneName).GetFullPath());
+}
 
 void EditorApplication::OpenSceneFile(const std::string& fullPath) {
     std::error_code ec;
@@ -431,7 +435,8 @@ void EditorApplication::OpenSceneFile(const std::string& fullPath) {
     doc->kind = AssetKind::Scene;
     doc->fullPath = fullPath;
     doc->scene = std::make_shared<Scene>(registry_);
-    if (!LoadScene(*doc->scene, doc->fullPath)) return;
+    if (!LoadScene(*doc->scene, Path::FromFullPath(doc->fullPath)))
+        return;
     doc->title = doc->scene->GetName();
     ReadGrid(*doc->scene, editState_[doc->fullPath].grid);
     AddDocument(std::move(doc));
@@ -686,6 +691,26 @@ void EditorApplication::PruneSelection() {
         std::remove_if(selectedEntities_.begin(), selectedEntities_.end(),
                        [world](Entity e) { return !world->IsAlive(e); }),
         selectedEntities_.end());
+}
+
+// --- Packing ----------------------------------------------------------------------------
+
+void EditorApplication::PackProject(const std::string& packPath) {
+    std::string error;
+    if (!WritePacks(Path::GetAssetsRoot(), Path::GetEngineRoot(), packPath, error)) {
+        LOG_ERRORF("Editor", "Packing failed: %s", error.c_str());
+        return;
+    }
+    LOG_INFOF("Editor", "Packed the project (as saved) to %s", packPath.c_str());
+}
+
+void EditorApplication::ExportGame(const std::string& outDir) {
+    std::string error;
+    if (!Elysium::ExportGame(Path::GetAssetsRoot(), ExecutablePath(), Path::GetEngineRoot(), outDir, error)) {
+        LOG_ERRORF("Editor", "Export failed: %s", error.c_str());
+        return;
+    }
+    LOG_INFOF("Editor", "Exported the game (as saved) to %s", outDir.c_str());
 }
 
 // --- Stable entity references -------------------------------------------------------------

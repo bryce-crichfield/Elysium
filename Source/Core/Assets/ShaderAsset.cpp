@@ -1,20 +1,18 @@
 #include "Core/Assets/ShaderAsset.h"
 
-#include <fstream>
-#include <sstream>
 #include "Core/Asset.h"
+#include "Core/FileSystem.h"
 #include "Core/Log.h"
 
 namespace Elysium {
 
 namespace {
 
-bool ReadTextFile(const std::string& path, std::string& out) {
-    std::ifstream file(path, std::ios::in | std::ios::binary);
-    if (!file.is_open()) return false;
-    std::ostringstream buffer;
-    buffer << file.rdbuf();
-    out = buffer.str();
+bool ReadTextFile(const Path& path, std::string& out) {
+    auto text = ReadFile(path);
+    if (!text)
+        return false;
+    out = std::move(*text);
     return true;
 }
 
@@ -28,7 +26,8 @@ std::string SiblingVertexPath(const std::string& fragmentPath) {
 // "<dir>/RoundedRect+Stroke.sdf": the fragment source is assembled from GLSL chunks in
 // <dir> (Prelude.glsl, Geometry/RoundedRect.glsl, Material/Stroke.glsl, Main.glsl)
 // instead of read from a file. Nothing exists on disk at the key path itself.
-bool ComposeSdfSource(const std::string& keyPath, std::string& out) {
+bool ComposeSdfSource(const Path& key, std::string& out) {
+    const std::string& keyPath = key.GetRelativePath();
     size_t slash = keyPath.find_last_of("/\\");
     std::string dir = slash == std::string::npos ? "" : keyPath.substr(0, slash + 1);
     std::string stem = keyPath.substr(dir.size());
@@ -50,7 +49,7 @@ bool ComposeSdfSource(const std::string& keyPath, std::string& out) {
     out.clear();
     for (const std::string& chunk : chunks) {
         std::string text;
-        if (!ReadTextFile(chunk, text)) {
+        if (!ReadTextFile(Path(chunk, key.GetRoot()), text)) {
             LOG_ERRORF("ShaderAsset", "Missing SDF shader chunk: %s", chunk.c_str());
             return false;
         }
@@ -74,17 +73,16 @@ Path ComposedShaderPath(const std::string& geometry, const std::string& material
 bool IsComposedShaderPath(const Path& path) { return EndsWith(path.GetRelativePath(), ".sdf"); }
 
 bool ShaderAsset::Load() {
-    const std::string fragmentPath = GetPath().GetFullPath();
     if (IsComposedShaderPath(GetPath())) {
         vertexSource_.clear();
-        return ComposeSdfSource(fragmentPath, fragmentSource_);
+        return ComposeSdfSource(GetPath(), fragmentSource_);
     }
-    if (!ReadTextFile(fragmentPath, fragmentSource_)) {
-        LOG_ERRORF("ShaderAsset", "Failed to read shader source: %s", fragmentPath.c_str());
+    if (!ReadTextFile(GetPath(), fragmentSource_)) {
+        LOG_ERRORF("ShaderAsset", "Failed to read shader source: %s", GetPath().c_str());
         return false;
     }
     // Optional — most 2D effects are fragment-only.
-    ReadTextFile(SiblingVertexPath(fragmentPath), vertexSource_);
+    ReadTextFile(Path(SiblingVertexPath(GetPath().GetRelativePath()), GetPath().GetRoot()), vertexSource_);
     return true;
 }
 

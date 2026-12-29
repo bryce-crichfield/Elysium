@@ -1,6 +1,7 @@
 #include "Core/Xml.h"
 #include <tinyxml2.h>
 #include <cstdio>
+#include "Core/FileSystem.h"
 #include "Core/Log.h"
 #include "Core/Math/Polygon.h"
 
@@ -48,15 +49,12 @@ Color ParseHexColor(const std::string& hex, Color defaultColor) {
     return defaultColor;
 }
 
-bool LoadXml(const std::string& filePath, tinyxml2::XMLDocument& doc) {
-    tinyxml2::XMLError result = doc.LoadFile(filePath.c_str());
-    if (result != tinyxml2::XML_SUCCESS) {
-        LOG_ERRORF("Xml", "Failed to load xml file: %s", filePath.c_str());
+bool LoadXml(const Path& path, tinyxml2::XMLDocument& doc) {
+    auto text = ReadFile(path);
+    if (!text || doc.Parse(text->data(), text->size()) != tinyxml2::XML_SUCCESS) {
+        LOG_ERRORF("Xml", "Failed to load xml file: %s", path.c_str());
         return false;
-    } else {
-        LOG_INFO("Xml", "XML file loaded successfully");
     }
-
     return true;
 }
 

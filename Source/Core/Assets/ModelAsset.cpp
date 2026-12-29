@@ -1,17 +1,16 @@
 #include "Core/Assets/ModelAsset.h"
 #include "Core/Asset.h"
+#include "Core/FileSystem.h"
 #include "Core/Log.h"
+#include "external/cgltf.h"  // compiled into raylib (rmodels.c)
 #include "raylib.h"
 #include "raymath.h"
 #include "rlgl.h"
-#include "external/cgltf.h"  // compiled into raylib (rmodels.c)
 
 #include <algorithm>
-#include <cctype>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <unordered_map>
 
 namespace Elysium {
@@ -57,20 +56,40 @@ struct ModelAsset::BakedMesh {
 
 namespace {
 
-std::string Extension(const std::string& path) {
-    std::string ext = std::filesystem::path(path).extension().string();
-    std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return std::tolower(c); });
-    return ext;
+::Image LoadImageFile(const Path& path) {
+    auto bytes = ReadFile(path);
+    if (!bytes)
+        return ::Image{};
+    return ::LoadImageFromMemory(path.GetExtension().c_str(),
+                                 reinterpret_cast<const unsigned char*>(bytes->data()), (int)bytes->size());
 }
 
-bool IsBakedMesh(const std::string& path) { return Extension(path) == ".mesh"; }
-bool IsGltf(const std::string& path) {
-    const std::string ext = Extension(path);
-    return ext == ".glb" || ext == ".gltf";
+// A file beside the model: `name` relative to its folder, under the same root.
+Path Beside(const Path& model, const std::string& name) {
+    const std::filesystem::path folder = std::filesystem::path(model.GetRelativePath()).parent_path();
+    return Path((folder / name).generic_string(), model.GetRoot());
+}
+
+// cgltf reads external buffers (.bin) through the project's files. `user_data` is the model's Path.
+cgltf_result ReadGltfFile(const cgltf_memory_options*, const cgltf_file_options* file, const char* path, cgltf_size* size, void** data) {
+    const auto* model = static_cast<const Path*>(file->user_data);
+    auto bytes = ReadFile(Path(path, model->GetRoot()));
+    if (!bytes)
+        return cgltf_result_file_not_found;
+    if (bytes->size() < *size)
+        return cgltf_result_io_error;  // *size: what the glTF declares
+    *data = std::malloc(bytes->size());
+    std::memcpy(*data, bytes->data(), bytes->size());
+    *size = bytes->size();
+    return cgltf_result_success;
+}
+
+void ReleaseGltfFile(const cgltf_memory_options*, const cgltf_file_options*, void* data) {
+    std::free(data);
 }
 
 // One glTF image, decoded (embedded in a buffer, or a file beside the model). Empty on failure.
-::Image DecodeGltfImage(const cgltf_image* image, const std::filesystem::path& folder) {
+::Image DecodeGltfImage(const cgltf_image* image, const Path& model) {
     if (image->buffer_view) {
         const auto* bytes = reinterpret_cast<const unsigned char*>(cgltf_buffer_view_data(image->buffer_view));
         const std::string mime = image->mime_type ? image->mime_type : "";
@@ -78,7 +97,7 @@ bool IsGltf(const std::string& path) {
         return ::LoadImageFromMemory(ext, bytes, (int)image->buffer_view->size);
     }
     if (image->uri && std::strncmp(image->uri, "data:", 5) != 0) {
-        return ::LoadImage((folder / image->uri).string().c_str());
+        return LoadImageFile(Beside(model, image->uri));
     }
     return ::Image{};
 }
@@ -88,24 +107,28 @@ bool IsGltf(const std::string& path) {
 // A .glb/.gltf read as raylib's LoadGLTF reads it (every node's mesh, its transform baked
 // into the vertices; each triangle primitive a submesh with its base colour and texture),
 // but all on the calling thread: nothing here touches the GPU.
-std::unique_ptr<ModelAsset::BakedMesh> ModelAsset::ReadGltf(const std::string& path) {
+std::unique_ptr<ModelAsset::BakedMesh> ModelAsset::ReadGltf() {
+    // cgltf points into `file` (a .glb's binary chunk) until cgltf_free.
+    auto file = ReadFile(GetPath());
     cgltf_options options{};
+    options.file.read = ReadGltfFile;
+    options.file.release = ReleaseGltfFile;
+    options.file.user_data = const_cast<Path*>(&GetPath());
     cgltf_data* data = nullptr;
-    if (cgltf_parse_file(&options, path.c_str(), &data) != cgltf_result_success) {
+    if (!file || cgltf_parse(&options, file->data(), file->size(), &data) != cgltf_result_success) {
         LOG_ERRORF("ModelAsset", "Can't parse glTF: %s", GetPath().c_str());
         return nullptr;
     }
-    if (cgltf_load_buffers(&options, data, path.c_str()) != cgltf_result_success) {
+    if (cgltf_load_buffers(&options, data, GetPath().GetRelativePath().c_str()) != cgltf_result_success) {
         LOG_ERRORF("ModelAsset", "Can't load glTF buffers: %s", GetPath().c_str());
         cgltf_free(data);
         return nullptr;
     }
 
     auto baked = std::make_unique<BakedMesh>();
-    const std::filesystem::path folder = std::filesystem::path(path).parent_path();
     std::vector<int> imageIndex(data->images_count, -1);  // glTF image -> baked->images
     for (cgltf_size i = 0; i < data->images_count; ++i) {
-        ::Image image = DecodeGltfImage(&data->images[i], folder);
+        ::Image image = DecodeGltfImage(&data->images[i], GetPath());
         if (image.data) {
             imageIndex[i] = (int)baked->images.size();
             baked->images.push_back(image);
@@ -189,20 +212,21 @@ ModelAsset::ModelAsset(Path path) : AssetBase(std::move(path)) {}
 ModelAsset::~ModelAsset() = default;
 
 bool ModelAsset::Load() {
-    const std::string path = GetPath().GetFullPath();
-    std::error_code ec;
-    if (!std::filesystem::exists(path, ec)) {
+    if (!FileExists(GetPath())) {
         LOG_ERRORF("ModelAsset", "Model file not found: %s", GetPath().c_str());
         return false;
     }
-    if (IsGltf(path)) {
-        baked_ = ReadGltf(path);
+    const std::string extension = GetPath().GetExtension();
+    if (extension == ".glb" || extension == ".gltf") {
+        baked_ = ReadGltf();
         return baked_ != nullptr;
     }
-    if (!IsBakedMesh(path)) return true;  // raylib reads it (an .obj) in Finalize
+    if (extension != ".mesh") {
+        LOG_ERRORF("ModelAsset", "Not a model format the engine reads: %s", GetPath().c_str());
+        return false;
+    }
 
-    std::ifstream file(path, std::ios::binary);
-    std::vector<char> bytes((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    const std::string bytes = ReadFile(GetPath()).value_or(std::string());
     size_t at = 0;
     bool ok = true;
     auto raw = [&](void* out, size_t size) {
@@ -263,8 +287,8 @@ bool ModelAsset::Load() {
 
     // The skeleton beside it, if it's skinned.
     if (baked->boneCount > 0) {
-        const std::string skelPath = std::filesystem::path(path).replace_extension(".skel").string();
-        if (std::filesystem::exists(skelPath, ec)) {
+        const Path skelPath = Beside(GetPath(), std::filesystem::path(GetPath().GetRelativePath()).stem().string() + ".skel");
+        if (FileExists(skelPath)) {
             auto skeleton = std::make_unique<Skeleton>();
             std::string error;
             if (!skeleton->Load(skelPath, error)) {
@@ -281,22 +305,20 @@ bool ModelAsset::Load() {
     }
 
     // Its textures, files beside it, decoded now so Finalize only uploads them.
-    const std::filesystem::path folder = std::filesystem::path(path).parent_path();
     std::unordered_map<std::string, int> decoded;
     for (auto& sub : baked->submeshes) {
         if (sub.texture.empty()) continue;
         auto it = decoded.find(sub.texture);
         if (it == decoded.end()) {
-            const std::string file = (folder / sub.texture).string();
+            const Path texturePath = Beside(GetPath(), sub.texture);
             int index = -1;
-            if (std::filesystem::exists(file, ec)) {
-                ::Image image = ::LoadImage(file.c_str());
-                if (image.data) {
-                    index = (int)baked->images.size();
-                    baked->images.push_back(image);
-                }
+            ::Image image = LoadImageFile(texturePath);
+            if (image.data) {
+                index = (int)baked->images.size();
+                baked->images.push_back(image);
+            } else {
+                LOG_WARNINGF("ModelAsset", "Can't load texture %s (for %s)", texturePath.c_str(), GetPath().c_str());
             }
-            if (index < 0) LOG_WARNINGF("ModelAsset", "Texture %s (for %s) not found", file.c_str(), GetPath().c_str());
             it = decoded.emplace(sub.texture, index).first;
         }
         sub.image = it->second;
@@ -306,100 +328,100 @@ bool ModelAsset::Load() {
 }
 
 bool ModelAsset::Finalize() {
+    if (!baked_)
+        return false;
     ::Model model{};
-    if (baked_) {
-        // One raylib mesh per submesh, holding just the vertices it uses: raylib's indices
-        // are 16 bit, so a submesh with more than 65535 of them is drawn unindexed.
-        const BakedMesh& baked = *baked_;
-        const bool skinned = skeleton_ != nullptr;
-        std::vector<const BakedMesh::Submesh*> subs;
-        for (const auto& sub : baked.submeshes) {
-            if (sub.indexCount >= 3 && (size_t)sub.firstIndex + sub.indexCount <= baked.indices.size()) subs.push_back(&sub);
-        }
-        if (subs.empty()) {
-            LOG_ERRORF("ModelAsset", "No triangles in %s", GetPath().c_str());
-            return false;
-        }
 
-        model.transform = MatrixIdentity();
-        model.meshCount = model.materialCount = (int)subs.size();
-        model.meshes = (::Mesh*)MemAlloc(sizeof(::Mesh) * subs.size());
-        model.materials = (::Material*)MemAlloc(sizeof(::Material) * subs.size());
-        model.meshMaterial = (int*)MemAlloc(sizeof(int) * subs.size());
-        std::vector<::Texture2D> textures(baked.images.size());  // uploaded as first used
-        bool clampedBones = false;
-
-        for (size_t k = 0; k < subs.size(); ++k) {
-            const BakedMesh::Submesh& sub = *subs[k];
-            const uint32_t* first = baked.indices.data() + sub.firstIndex;
-            std::unordered_map<uint32_t, uint32_t> remap;
-            std::vector<uint32_t> used;  // baked vertex per mesh vertex
-            for (uint32_t i = 0; i < sub.indexCount; ++i) {
-                if (remap.try_emplace(first[i], (uint32_t)used.size()).second) used.push_back(first[i]);
-            }
-            const bool indexed = used.size() <= 65535;
-            if (!indexed) {
-                used.assign(first, first + sub.indexCount);
-            }
-
-            ::Mesh& mesh = model.meshes[k];
-            mesh.vertexCount = (int)used.size();
-            mesh.triangleCount = (int)(sub.indexCount / 3);
-            mesh.vertices = (float*)MemAlloc(sizeof(float) * 3 * used.size());
-            mesh.normals = (float*)MemAlloc(sizeof(float) * 3 * used.size());
-            mesh.texcoords = (float*)MemAlloc(sizeof(float) * 2 * used.size());
-            if (skinned) {
-                mesh.boneIds = (unsigned char*)MemAlloc(4 * used.size());
-                mesh.boneWeights = (float*)MemAlloc(sizeof(float) * 4 * used.size());
-                mesh.boneCount = (int)skeleton_->bones.size();
-            }
-            for (size_t v = 0; v < used.size(); ++v) {
-                const BakedMesh::Vertex& in = baked.vertices[used[v]];
-                std::memcpy(mesh.vertices + v * 3, in.position, sizeof(in.position));
-                std::memcpy(mesh.normals + v * 3, in.normal, sizeof(in.normal));
-                std::memcpy(mesh.texcoords + v * 2, in.uv, sizeof(in.uv));
-                if (skinned) {
-                    for (int j = 0; j < 4; ++j) {
-                        if (in.joints[j] > 255) clampedBones = true;
-                        mesh.boneIds[v * 4 + j] = (unsigned char)std::min<uint16_t>(in.joints[j], 255);
-                    }
-                    std::memcpy(mesh.boneWeights + v * 4, in.weights, sizeof(in.weights));
-                }
-            }
-            if (indexed) {
-                mesh.indices = (unsigned short*)MemAlloc(sizeof(unsigned short) * sub.indexCount);
-                for (uint32_t i = 0; i < sub.indexCount; ++i) mesh.indices[i] = (unsigned short)remap[first[i]];
-            }
-            UploadMesh(&mesh, false);
-
-            ::Material& material = model.materials[k];
-            material = LoadMaterialDefault();
-            material.maps[MATERIAL_MAP_DIFFUSE].color = ::Color{
-                (unsigned char)std::clamp(sub.color[0] * 255.0f, 0.0f, 255.0f),
-                (unsigned char)std::clamp(sub.color[1] * 255.0f, 0.0f, 255.0f),
-                (unsigned char)std::clamp(sub.color[2] * 255.0f, 0.0f, 255.0f),
-                (unsigned char)std::clamp(sub.color[3] * 255.0f, 0.0f, 255.0f)};
-            if (sub.image >= 0) {
-                ::Texture2D& texture = textures[sub.image];
-                if (texture.id == 0) {
-                    texture = LoadTextureFromImage(baked.images[sub.image]);
-                    GenTextureMipmaps(&texture);
-                    SetTextureFilter(texture, TEXTURE_FILTER_TRILINEAR);
-                }
-                if (texture.id != 0) material.maps[MATERIAL_MAP_DIFFUSE].texture = texture;
-            }
-            model.meshMaterial[k] = (int)k;
-        }
-        if (clampedBones) LOG_WARNINGF("ModelAsset", "%s uses bones past 255; they're clamped", GetPath().c_str());
-        baked_.reset();
-    } else {
-        model = ::LoadModel(GetPath().c_str());
-        if (model.meshCount == 0) {
-            LOG_ERRORF("ModelAsset", "Failed to load model: %s", GetPath().c_str());
-            ::UnloadModel(model);
-            return false;
-        }
+    // One raylib mesh per submesh, holding just the vertices it uses: raylib's indices
+    // are 16 bit, so a submesh with more than 65535 of them is drawn unindexed.
+    const BakedMesh& baked = *baked_;
+    const bool skinned = skeleton_ != nullptr;
+    std::vector<const BakedMesh::Submesh*> subs;
+    for (const auto& sub : baked.submeshes) {
+        if (sub.indexCount >= 3 && (size_t)sub.firstIndex + sub.indexCount <= baked.indices.size())
+            subs.push_back(&sub);
     }
+    if (subs.empty()) {
+        LOG_ERRORF("ModelAsset", "No triangles in %s", GetPath().c_str());
+        return false;
+    }
+
+    model.transform = MatrixIdentity();
+    model.meshCount = model.materialCount = (int)subs.size();
+    model.meshes = (::Mesh*)MemAlloc(sizeof(::Mesh) * subs.size());
+    model.materials = (::Material*)MemAlloc(sizeof(::Material) * subs.size());
+    model.meshMaterial = (int*)MemAlloc(sizeof(int) * subs.size());
+    std::vector<::Texture2D> textures(baked.images.size());  // uploaded as first used
+    bool clampedBones = false;
+
+    for (size_t k = 0; k < subs.size(); ++k) {
+        const BakedMesh::Submesh& sub = *subs[k];
+        const uint32_t* first = baked.indices.data() + sub.firstIndex;
+        std::unordered_map<uint32_t, uint32_t> remap;
+        std::vector<uint32_t> used;  // baked vertex per mesh vertex
+        for (uint32_t i = 0; i < sub.indexCount; ++i) {
+            if (remap.try_emplace(first[i], (uint32_t)used.size()).second)
+                used.push_back(first[i]);
+        }
+        const bool indexed = used.size() <= 65535;
+        if (!indexed) {
+            used.assign(first, first + sub.indexCount);
+        }
+
+        ::Mesh& mesh = model.meshes[k];
+        mesh.vertexCount = (int)used.size();
+        mesh.triangleCount = (int)(sub.indexCount / 3);
+        mesh.vertices = (float*)MemAlloc(sizeof(float) * 3 * used.size());
+        mesh.normals = (float*)MemAlloc(sizeof(float) * 3 * used.size());
+        mesh.texcoords = (float*)MemAlloc(sizeof(float) * 2 * used.size());
+        if (skinned) {
+            mesh.boneIds = (unsigned char*)MemAlloc(4 * used.size());
+            mesh.boneWeights = (float*)MemAlloc(sizeof(float) * 4 * used.size());
+            mesh.boneCount = (int)skeleton_->bones.size();
+        }
+        for (size_t v = 0; v < used.size(); ++v) {
+            const BakedMesh::Vertex& in = baked.vertices[used[v]];
+            std::memcpy(mesh.vertices + v * 3, in.position, sizeof(in.position));
+            std::memcpy(mesh.normals + v * 3, in.normal, sizeof(in.normal));
+            std::memcpy(mesh.texcoords + v * 2, in.uv, sizeof(in.uv));
+            if (skinned) {
+                for (int j = 0; j < 4; ++j) {
+                    if (in.joints[j] > 255)
+                        clampedBones = true;
+                    mesh.boneIds[v * 4 + j] = (unsigned char)std::min<uint16_t>(in.joints[j], 255);
+                }
+                std::memcpy(mesh.boneWeights + v * 4, in.weights, sizeof(in.weights));
+            }
+        }
+        if (indexed) {
+            mesh.indices = (unsigned short*)MemAlloc(sizeof(unsigned short) * sub.indexCount);
+            for (uint32_t i = 0; i < sub.indexCount; ++i)
+                mesh.indices[i] = (unsigned short)remap[first[i]];
+        }
+        UploadMesh(&mesh, false);
+
+        ::Material& material = model.materials[k];
+        material = LoadMaterialDefault();
+        material.maps[MATERIAL_MAP_DIFFUSE].color = ::Color{
+            (unsigned char)std::clamp(sub.color[0] * 255.0f, 0.0f, 255.0f),
+            (unsigned char)std::clamp(sub.color[1] * 255.0f, 0.0f, 255.0f),
+            (unsigned char)std::clamp(sub.color[2] * 255.0f, 0.0f, 255.0f),
+            (unsigned char)std::clamp(sub.color[3] * 255.0f, 0.0f, 255.0f)};
+        if (sub.image >= 0) {
+            ::Texture2D& texture = textures[sub.image];
+            if (texture.id == 0) {
+                texture = LoadTextureFromImage(baked.images[sub.image]);
+                GenTextureMipmaps(&texture);
+                SetTextureFilter(texture, TEXTURE_FILTER_TRILINEAR);
+            }
+            if (texture.id != 0)
+                material.maps[MATERIAL_MAP_DIFFUSE].texture = texture;
+        }
+        model.meshMaterial[k] = (int)k;
+    }
+    if (clampedBones)
+        LOG_WARNINGF("ModelAsset", "%s uses bones past 255; they're clamped", GetPath().c_str());
+    baked_.reset();
 
     native_ = std::make_unique<Native>();
     native_->model = model;

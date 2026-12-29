@@ -1,10 +1,11 @@
 #pragma once
 
+#include <tinyxml2.h>
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include <tinyxml2.h>
 #include "Core/Entity.h"
+#include "Core/Path.h"
 
 namespace Elysium {
 
@@ -85,7 +86,7 @@ class Prefab {
 
     // Parses the file. Logs and returns false if missing or malformed. Thread-safe (runs
     // on an asset worker thread for async loads).
-    bool Load(const std::string& fullPath);
+    bool Load(const Path& path);
 
     const std::string& GetFullPath() const { return fullPath_; }
     const std::vector<PrefabParameter>& GetParameters() const { return parameters_; }

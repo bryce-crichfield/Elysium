@@ -12,9 +12,9 @@ namespace Elysium {
         constexpr int SampleRate = 48000;
         constexpr int Channels = 2;  // interleaved stereo
 
-        // Decodes a .wav, .mp3, .flac or .ogg file to Audio's format (Core/Audio.cpp). Returns
-        // false, with `samples` empty, if the file can't be read or isn't a format we know.
-        bool DecodeFile(const std::string& path, std::vector<float>& samples);
+        // Decodes the bytes of a .wav, .mp3, .flac or .ogg file to Audio's format. `extension`
+        // says which, as Path::GetExtension gives it. Returns false, with `samples` empty, if they don't decode.
+        bool Decode(const std::string& extension, const std::string& bytes, std::vector<float>& samples);
     }
 
     // A decoded clip. The samples are shared so a playing voice keeps them alive even if the

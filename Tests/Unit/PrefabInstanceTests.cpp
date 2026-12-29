@@ -1,11 +1,12 @@
 #include <doctest/doctest.h>
+#include <tinyxml2.h>
 #include <filesystem>
 #include <fstream>
-#include <tinyxml2.h>
 #include "Core/Assets/PrefabAsset.h"
 #include "Core/ComponentRegistry.h"
 #include "Core/Components.h"
 #include "Core/EntitySerializer.h"
+#include "Core/FileSystem.h"
 #include "Core/PrefabInstance.h"
 #include "Core/Scene.h"
 #include "Core/World.h"
@@ -41,11 +42,13 @@ struct PrefabFixture {
     PrefabFixture() {
         std::filesystem::create_directories(dir);
         Path::SetAssetsRoot(dir);
+        MountProjectFiles(std::make_shared<DirectoryFileSystem>(dir));
         Add("Wall.xml", kWall);
         Add("Room.xml", kRoom);
     }
     ~PrefabFixture() {
         Path::SetAssetsRoot(oldRoot);
+        MountProjectFiles(nullptr);
         std::filesystem::remove_all(dir);
     }
 

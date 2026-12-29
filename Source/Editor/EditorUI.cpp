@@ -1,13 +1,17 @@
 #include "Editor/EditorUI.h"
 
+#include <filesystem>
+
+#include "Core/Packaging.h"
+#include "Core/Path.h"
 #include "Editor/AssetEditor.h"
 #include "Editor/EditorApplication.h"
 #include "Editor/HierarchyEditor.h"
 #include "Editor/InspectorEditor.h"
 #include "Editor/LogEditor.h"
-#include "Editor/TimelineEditor.h"
 #include "Editor/NetworkEditor.h"
 #include "Editor/Style/Theme.h"
+#include "Editor/TimelineEditor.h"
 #include "Editor/ViewportEditor.h"
 #include "Interfaces/IApplicationService.h"
 #include "imgui.h"
@@ -79,6 +83,10 @@ void EditorUI::DrawMenuBar(AppMode mode) {
         if (ImGui::MenuItem(ICON_FA_FLOPPY_DISK "  Save As...", "Ctrl+Shift+S", false, viewport && hasDocument)) viewport->BeginSaveAs();
         ImGui::Separator();
         if (ImGui::MenuItem(ICON_FA_FOLDER_OPEN "  Open Project...")) projectDialog_.Open();
+        if (ImGui::MenuItem(ICON_FA_BOX_ARCHIVE "  Pack Project...", nullptr, false, !packDialog_.IsOpen()))
+            BeginPack();
+        if (ImGui::MenuItem(ICON_FA_FILE_EXPORT "  Export Game...", nullptr, false, !exportDialog_.IsOpen()))
+            BeginExport();
         ImGui::EndMenu();
     }
 
@@ -157,6 +165,19 @@ void EditorUI::DrawMenuBar(AppMode mode) {
     ImGui::EndMainMenuBar();
 }
 
+void EditorUI::BeginPack() {
+    std::filesystem::path start = std::filesystem::absolute(DefaultPackPath(Path::GetAssetsRoot())).make_preferred();
+    // Windows may refuse to start in a folder that isn't there; a bare name lets it choose one.
+    if (!std::filesystem::exists(start.parent_path()))
+        start = start.filename();
+    packDialog_.SaveFile("Pack Project", start.string(), {"Pack", "*.pack"});
+}
+
+void EditorUI::BeginExport() {
+    const std::filesystem::path start = std::filesystem::absolute(DefaultExportPath(Path::GetAssetsRoot())).parent_path();
+    exportDialog_.SelectFolder("Export Game: choose where its folder goes", start.lexically_normal().make_preferred().string());
+}
+
 void EditorUI::BuildDockLayout() {
     // Full-window dockspace
     ImGuiID dockspaceId = ImGui::DockSpaceOverViewport(0, nullptr, ImGuiDockNodeFlags_PassthruCentralNode);
@@ -209,6 +230,12 @@ void EditorUI::Draw(AppMode mode) {
         // Unsaved edits are dropped, like quitting: the new project starts from what's on disk.
         if (std::optional<std::string> project = projectDialog_.Draw()) {
             editor_.GetServices().Get<Services::IApplicationService>().RequestOpenProject(*project);
+        }
+        if (std::optional<std::string> pack = packDialog_.Poll()) {
+            editor_.PackProject(IsPack(*pack) ? *pack : *pack + ".pack");
+        }
+        if (std::optional<std::string> folder = exportDialog_.Poll()) {
+            editor_.ExportGame((std::filesystem::path(*folder) / ProjectFolderName(Path::GetAssetsRoot())).generic_string());
         }
     }
 

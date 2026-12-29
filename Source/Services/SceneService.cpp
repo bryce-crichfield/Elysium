@@ -1,29 +1,29 @@
 #include "Services/SceneService.h"
-#include "Core/RenderContext.h"
 #include <algorithm>
-#include <filesystem>
 #include <typeinfo>
+#include "Core/Animation.h"
+#include "Core/AssetKind.h"
+#include "Core/Audio.h"
 #include "Core/Common.h"
 #include "Core/Event.h"
-#include "Core/Path.h"
-#include "Core/AssetKind.h"
-#include "Core/Animation.h"
-#include "Core/Audio.h"
+#include "Core/FileSystem.h"
+#include "Core/Framebuffer.h"
 #include "Core/Graphics.h"
+#include "Core/Input.h"
+#include "Core/Path.h"
 #include "Core/Prefab.h"
+#include "Core/RaylibConvert.h"
+#include "Core/RenderContext.h"
 #include "Core/Script.h"
 #include "Core/Sprite.h"
+#include "Core/System.h"
 #include "Core/Timeline.h"
-#include "Interfaces/IAssetService.h"
 #include "Interfaces/IApplicationService.h"
+#include "Interfaces/IAssetService.h"
 #include "Interfaces/IScriptService.h"
 #include "Services/LogService.h"
 #include "Services/ScriptService.h"
-#include "Core/System.h"
-#include "Core/Framebuffer.h"
-#include "Core/Input.h"
 #include "raylib.h"
-#include "Core/RaylibConvert.h"
 #include "tinyxml2.h"
 
 using namespace tinyxml2;
@@ -159,17 +159,16 @@ std::optional<Future<IAsset*>> Preload(IAssetService& assets, const std::string&
 // A preload entry is a file, or a folder standing for every asset file directly in it (not
 // its subfolders: name those too, so a big Music/ under Sounds/ isn't swept in by accident).
 void ExpandPreload(const std::string& entry, std::vector<std::string>& out) {
-    namespace fs = std::filesystem;
-    std::error_code ec;
-    const fs::path full(Path(entry).GetFullPath());
-    if (!fs::is_directory(full, ec)) {
+    if (FileExists(Path(entry))) {
         out.push_back(entry);
         return;
     }
-    for (fs::directory_iterator it(full, ec), end; !ec && it != end; it.increment(ec)) {
-        if (!it->is_regular_file(ec)) continue;
-        std::string relative = (fs::path(entry) / fs::relative(it->path(), full, ec)).generic_string();
-        if (AssetKindOf(relative)) out.push_back(std::move(relative));
+    const std::vector<Path> files = ListFiles(Path(entry));
+    if (files.empty())
+        LOG_WARNINGF("SceneService", "Preload '%s' matches no files", entry.c_str());
+    for (const Path& file : files) {
+        if (AssetKindOf(file.GetRelativePath()))
+            out.push_back(file.GetRelativePath());
     }
 }
 
@@ -178,9 +177,9 @@ void ExpandPreload(const std::string& entry, std::vector<std::string>& out) {
 bool SceneService::StartLoading(const SceneOperation& op) {
     const bool opens = op.type == SceneOperationType::Push || op.type == SceneOperationType::Replace;
     if (!opens || loadingSceneName_.empty() || op.name == loadingSceneName_) return false;
-    const std::string path = ScenePath(op.name);
-    std::error_code ec;
-    if (!std::filesystem::exists(path, ec)) return false;  // LoadNamed reports it
+    const Path path = ScenePath(op.name);
+    if (!FileExists(path))
+        return false;  // LoadNamed reports it
 
     const ScenePreloads declared = ReadScenePreloads(path);
     LoadingJob job;
@@ -215,13 +214,11 @@ void SceneService::AddScriptPreloads(LoadingJob& job) {
 }
 
 Scene* SceneService::LoadLoadingScene() {
-    std::string path = ScenePath(loadingSceneName_);
-    std::error_code ec;
-    if (!std::filesystem::exists(path, ec)) {
-        path = Path("Scenes/" + loadingSceneName_ + ".xml", PathRoot::Engine).GetFullPath();
-    }
+    Path path = ScenePath(loadingSceneName_);
+    if (!FileExists(path))
+        path = Path("Scenes/" + loadingSceneName_ + ".xml", PathRoot::Engine);
     auto* scene = new Scene(registry_);
-    if (!std::filesystem::exists(path, ec) || !LoadScene(*scene, path)) {
+    if (!FileExists(path) || !LoadScene(*scene, path)) {
         LOG_WARNINGF("SceneService", "No loading scene '%s': loading without one", loadingSceneName_.c_str());
         delete scene;
         return nullptr;
@@ -299,9 +296,8 @@ Scene* SceneService::GetTopScene() const {
 
 Scene* SceneService::LoadNamed(const std::string& name) {
     ProfileN("SceneService LoadNamed");
-    const std::string path = ScenePath(name);
-    std::error_code ec;
-    if (!std::filesystem::exists(path, ec)) {
+    const Path path = ScenePath(name);
+    if (!FileExists(path)) {
         LOG_ERRORF("SceneService", "Scene not found: %s (%s)", name.c_str(), path.c_str());
         return nullptr;
     }

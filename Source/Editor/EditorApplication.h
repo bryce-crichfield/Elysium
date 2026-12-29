@@ -198,6 +198,11 @@ class EditorApplication : public IEditor {
     void BeginGesture(const std::string& label);
     void EndGesture();
 
+    // --- Packing ------------------------------------------------------------------------
+    // Both work on the open project as saved on disk.
+    void PackProject(const std::string& packPath);
+    void ExportGame(const std::string& outDir);
+
     // --- Stable entity references -------------------------------------------------------
     // See EditorDocument. Commands store the id, never the Entity.
     // Assigns one on first use; 0 for INVALID_ENTITY.

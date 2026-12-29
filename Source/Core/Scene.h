@@ -176,9 +176,9 @@ protected:
 };
 
 // The file of the scene called `name`: Scenes/<name>.xml under the project.
-std::string ScenePath(const std::string& name);
+Path ScenePath(const std::string& name);
 
-bool LoadScene(Scene& scene, const std::string& path);
+bool LoadScene(Scene& scene, const Path& path);
 // What the scene file at `path` asks to have loaded before it opens, read without loading
 // the scene: its <Preload> list, and its SceneScript (which can name more, see
 // IScriptService::GetScenePreloads).
@@ -186,7 +186,7 @@ struct ScenePreloads {
     std::vector<std::string> assets;
     std::string script;
 };
-ScenePreloads ReadScenePreloads(const std::string& path);
+ScenePreloads ReadScenePreloads(const Path& path);
 bool SaveScene(Scene& scene, const std::string& path);
 
 // Loads every child component of one <Entity> onto `entity` through the ComponentRegistry,

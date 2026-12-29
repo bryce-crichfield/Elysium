@@ -5,7 +5,7 @@ namespace Elysium {
 
 bool TimelineAsset::Load() {
     std::string error;
-    if (!timeline_.Load(GetPath().GetFullPath(), error)) {
+    if (!timeline_.Load(GetPath(), error)) {
         LOG_ERRORF("TimelineAsset", "Failed to load timeline %s: %s", GetPath().c_str(), error.c_str());
         return false;
     }

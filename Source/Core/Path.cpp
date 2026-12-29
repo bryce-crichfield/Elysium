@@ -1,16 +1,28 @@
 #include "Core/Path.h"
+#include <algorithm>
+#include <cctype>
 #include <filesystem>
 #include <string>
-#include <vector>
+#include "raylib.h"
 
 namespace Elysium {
 
 namespace {
 std::string& AssetsRootMutable() {
-    static std::string root = ASSETS_PATH;
+    static std::string root = Path::GetEngineRoot();
     return root;
 }
 }  // namespace
+
+const std::string& Path::GetEngineRoot() {
+    static const std::string root = [] {
+        const std::filesystem::path assets(ASSETS_PATH);
+        if (assets.has_root_directory())
+            return assets.generic_string();  // the Web build's /Assets/
+        return (std::filesystem::path(::GetApplicationDirectory()) / assets).generic_string();
+    }();
+    return root;
+}
 
 void Path::SetAssetsRoot(const std::string& root) {
     AssetsRootMutable() = root;
@@ -43,33 +55,19 @@ std::string Path::GetFilename(const std::string& extension) const {
     return "";
 }
 
-std::vector<Path> Path::GetFiles() const {
-    std::vector<Path> files;
-    std::string fullPath = GetFullPath();
-    for (const auto& entry : std::filesystem::directory_iterator(fullPath)) {
-        if (entry.is_regular_file()) {
-            files.emplace_back(entry.path().string());
-        }
-    }
-    return files;
-}
-
-std::vector<Path> Path::GetFolders() const {
-    std::vector<Path> folders;
-    std::string fullPath = GetFullPath();
-    for (const auto& entry : std::filesystem::directory_iterator(fullPath)) {
-        if (entry.is_directory()) {
-            folders.emplace_back(entry.path().string());
-        }
-    }
-    return folders;
+std::string Path::GetExtension() const {
+    std::string extension = std::filesystem::path(relativePath_).extension().string();
+    std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return extension;
 }
 
 void Path::UpdateFullPath() const {
     if (!fullPathCached_) {
         std::string base;
         switch (root_) {
-            case PathRoot::Engine: base = ASSETS_PATH; break;
+            case PathRoot::Engine:
+                base = GetEngineRoot();
+                break;
             default:               base = AssetsRootMutable(); break;
         }
         cachedFullPath_ = base + relativePath_;

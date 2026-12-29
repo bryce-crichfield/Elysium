@@ -1,7 +1,6 @@
 #include <emscripten.h>
 #include <memory>
 #include "Core/Common.h"
-#include "Core/Path.h"
 #include "Core/Project.h"
 #include "Interfaces/ISceneService.h"
 #include "Runtime/Application.h"
@@ -50,10 +49,9 @@ void Frame() {
 // The project is baked into the page's preloaded filesystem at build time (ELYSIUM_WEB_PROJECT).
 int main() {
     ProjectConfig project;
-    if (!ProjectConfig::FromXML(ELYSIUM_WEB_PROJECT, project)) {
+    if (!OpenProject(ELYSIUM_WEB_PROJECT, project)) {
         return -1;
     }
-    Path::SetAssetsRoot(project.rootDir);
 
     g_app = new Application();
     RegisterServices(*g_app);

@@ -20,6 +20,10 @@
         <Asset path="Animations/Archer"/>
         <Asset path="Animations/Hulk"/>
         <Asset path="Animations/Vampire"/>
+        <Asset path="Prefabs"/>
+        <Asset path="Prefabs/Encounters"/>
+        <Asset path="Prefabs/Props"/>
+        <Asset path="Scripts/Components"/>
         <Asset path="Sounds"/>
         <Asset path="Textures/Cards"/>
         <Asset path="Textures/Ui"/>

@@ -32,6 +32,10 @@ CommandLineArgs CommandLine::Parse(int argc, char** argv) {
             args.projectPath = value;
         } else if (key == "--editor") {
             args.editor = value.empty() || ToLower(value) == "true";
+        } else if (key == "--pack") {
+            args.packPath = value;
+        } else if (key == "--export") {
+            args.exportPath = value;
         }
     }
 

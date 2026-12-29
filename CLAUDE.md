@@ -39,6 +39,8 @@ MSYS2/MinGW + Ninja via CMake, driven by `elysium.ps1` (`elysium.sh` on Linux/Ma
 .\elysium.ps1 --Clean --Build                        # wipe Build/ and Binary/, rebuild
 .\elysium.ps1 --Build --Mode=Release --Tracy         # -O2 build with the profiler
 .\elysium.ps1 --Run --Project=Projects\Battler [--Editor]
+.\elysium.ps1 --Pack --Project=Projects\Battler        # Binary\Packs\Battler.pack + Engine.pack; --Run --Project=<it> plays it
+.\elysium.ps1 --Export --Project=Projects\Battler      # Binary\Dist\Battler: exe + Engine.pack + game pack, to hand to someone
 .\elysium.ps1 --Build --Test                         # build, then run the unit tests
 .\elysium.ps1 --Setup --Platform=Web                 # install Emscripten into Tools/emsdk (once)
 .\elysium.ps1 --Build --Platform=Web [--Project=Projects\Battler]  # Build/Web -> Binary/Web/Elysium.html

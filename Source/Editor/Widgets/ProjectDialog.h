@@ -16,7 +16,7 @@ class ProjectDialog {
     std::optional<std::string> Draw();
 
    private:
-    OsOpenFileDialog browser_;
+    OsFileDialog browser_;
     char path_[512] = "";
     std::string failedPath_;  // last path that didn't load, so it isn't retried every frame
     bool pendingOpen_ = false;

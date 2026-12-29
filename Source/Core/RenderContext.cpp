@@ -1,13 +1,13 @@
 #include "Core/RenderContext.h"
+#include <cmath>
+#include <string>
+#include <unordered_map>
+#include "Core/FileSystem.h"
+#include "Core/Log.h"
 #include "Core/Path.h"
 #include "Core/RaylibConvert.h"
 #include "Core/Shader.h"
-#include "Core/Log.h"
 #include "rlgl.h"
-#include <cmath>
-#include <filesystem>
-#include <string>
-#include <unordered_map>
 
 namespace Elysium {
 
@@ -152,9 +152,11 @@ static const ::Font* FindFont(const std::string& name) {
     if (it == fonts.end()) {
         ::Font font{};
         const bool projectFont = name.find('/') != std::string::npos;
+        const Path base = projectFont ? Path(name) : Path("Fonts/" + name, PathRoot::Engine);
         for (const char* ext : {"", ".ttf", ".otf"}) {
-            std::string path = projectFont ? Path(name).GetFullPath() + ext : "Assets/Fonts/" + name + ext;
-            if (!std::filesystem::is_regular_file(path)) continue;
+            const Path path(base.GetRelativePath() + ext, base.GetRoot());
+            if (!FileExists(path))
+                continue;
             font = ::LoadFontEx(path.c_str(), 96, nullptr, 0);
             if (font.texture.id != 0) {
                 ::GenTextureMipmaps(&font.texture);
@@ -164,7 +166,7 @@ static const ::Font* FindFont(const std::string& name) {
         }
         if (font.texture.id == 0) {
             LOG_WARNINGF("RenderContext", "Font '%s' not found or failed to load (looked for %s); using the default font",
-                         name.c_str(), projectFont ? Path(name).GetFullPath().c_str() : ("Assets/Fonts/" + name).c_str());
+                         name.c_str(), base.c_str());
         }
         it = fonts.emplace(name, font).first;
     }

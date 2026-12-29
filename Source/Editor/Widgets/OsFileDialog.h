@@ -7,18 +7,20 @@
 
 namespace Elysium {
 
-// The OS's own open-file dialog. It runs alongside the editor rather than blocking the frame,
-// so the window keeps drawing while it's up.
-class OsOpenFileDialog {
+// The OS's own file dialogs, one at a time. They run alongside the editor rather than blocking the frame,
+// so the window keeps drawing while one is up.
+class OsFileDialog {
    public:
-    OsOpenFileDialog();
-    ~OsOpenFileDialog();
+    OsFileDialog();
+    ~OsFileDialog();
 
     // `filters` pairs a label with its patterns: {"Project", "Project.xml"}.
-    void Open(const std::string& title, const std::string& startPath, const std::vector<std::string>& filters);
+    void OpenFile(const std::string& title, const std::string& startPath, const std::vector<std::string>& filters);
+    void SaveFile(const std::string& title, const std::string& startPath, const std::vector<std::string>& filters);
+    void SelectFolder(const std::string& title, const std::string& startPath);
     bool IsOpen() const { return pending_ != nullptr; }
 
-    // The chosen file, on the frame the dialog closes with one; nothing while it's open or if cancelled.
+    // The chosen path, on the frame the dialog closes with one; nothing while it's open or if cancelled.
     std::optional<std::string> Poll();
 
    private:

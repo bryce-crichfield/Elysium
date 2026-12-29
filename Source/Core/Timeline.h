@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "Core/Entity.h"
+#include "Core/Path.h"
 #include "Core/Value.h"
 
 namespace tinyxml2 {
@@ -75,7 +76,7 @@ struct Timeline {
     std::vector<TimelineTrack> tracks;
     std::vector<TimelineEvent> events;
 
-    bool Load(const std::string& path, std::string& error);
+    bool Load(const Path& path, std::string& error);
     bool Parse(const std::string& xml, std::string& error);
     bool Save(const std::string& path, std::string& error) const;  // drops comments
     std::string ToXml() const;

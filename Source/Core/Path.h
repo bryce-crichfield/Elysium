@@ -1,18 +1,16 @@
 #pragma once
 #include <string>
-#include <vector>
 
 #ifndef ASSETS_PATH
-#define ASSETS_PATH "./Assets/"
+#define ASSETS_PATH "Assets/"
 #endif
 
 namespace Elysium {
 
 // Determines which root directory a Path resolves relative to.
 enum class PathRoot {
-    Assets,   // Resolves relative to the current project's asset root (read-only game content)
-    Engine,   // Resolves relative to the compile-time ASSETS_PATH, regardless of
-              // which project is loaded (editor-only resources: fonts, icons, etc.)
+    Assets,  // Resolves relative to the current project's asset root (read-only game content)
+    Engine,  // Resolves under GetEngineRoot(), whichever project is loaded
 };
 
 class Path {
@@ -29,22 +27,23 @@ class Path {
     const std::string& GetRelativePath() const { return relativePath_; }
     PathRoot GetRoot() const { return root_; }
 
-    // Overrides the root that PathRoot::Assets resolves against (defaults to the
-    // compile-time ASSETS_PATH). Must end in a trailing '/', and should be set
+    // Overrides the root that PathRoot::Assets resolves against (defaults to
+    // the engine's). Must end in a trailing '/', and should be set
     // before any Path is resolved — e.g. from the project manifest at startup.
     static void SetAssetsRoot(const std::string& root);
     static const std::string& GetAssetsRoot();
+    // The engine's own assets: ASSETS_PATH, beside the exe when it's relative. Ends in '/'.
+    static const std::string& GetEngineRoot();
 
     std::string GetFilename(const std::string& extension = "") const;
+    // Lowercase, with its dot: ".png".
+    std::string GetExtension() const;
 
     const char* c_str() const;
 
     bool operator==(const Path& other) const {
         return GetFullPath() == other.GetFullPath();
     }
-
-    std::vector<Path> GetFiles() const;
-    std::vector<Path> GetFolders() const;
 
    private:
     std::string relativePath_;

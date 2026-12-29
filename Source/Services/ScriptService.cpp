@@ -1,22 +1,53 @@
 #define SOL_HEADER_ONLY 1
 #define SOL_ALL_SAFETIES_ON 1
 #include "Services/ScriptService.h"
+#include <algorithm>
+#include <memory>
+#include <optional>
+#include <tuple>
 #include "Core/Common.h"
+#include "Core/ComponentRegistry.h"
+#include "Core/FileSystem.h"
+#include "Core/Graphics.h"
+#include "Core/Input.h"
+#include "Core/Path.h"
 #include "Core/Script.h"
 #include "Interfaces/IAssetService.h"
 #include "Interfaces/IAudioService.h"
 #include "Interfaces/ISceneService.h"
 #include "Services/LogService.h"
-#include "Core/ComponentRegistry.h"
-#include "Core/Path.h"
-#include "Core/Input.h"
-#include "Core/Graphics.h"
-#include <memory>
-#include <optional>
-#include <tuple>
-
 
 namespace Elysium::Services {
+
+namespace {
+
+// A package searcher: the compiled chunk, or a string saying where it looked.
+sol::object SearchProjectFiles(const std::string& module, sol::this_state state) {
+    sol::state_view lua(state);
+    std::string name = module;
+    std::replace(name.begin(), name.end(), '.', '/');
+
+    std::string tried;
+    for (PathRoot root : {PathRoot::Assets, PathRoot::Engine}) {
+        for (const char* suffix : {".lua", "/init.lua"}) {
+            const Path file(name + suffix, root);
+            auto source = ReadFile(file);
+            if (!source) {
+                tried += "\n\tno file '" + file.GetFullPath() + "'";
+                continue;
+            }
+            sol::load_result chunk = lua.load(*source, "@" + file.GetFullPath());
+            if (!chunk.valid()) {
+                sol::error error = chunk;
+                luaL_error(state, "error loading module '%s': %s", module.c_str(), error.what());
+            }
+            return chunk.get<sol::object>();
+        }
+    }
+    return sol::make_object(lua, tried);
+}
+
+}  // namespace
 
 ScriptService::ScriptService(ServiceLocator& registry) : services_(registry), module_(registry) {
 }
@@ -121,14 +152,8 @@ std::vector<Entity> ScriptService::FilterEntities(const std::string& filterFunct
 void ScriptService::InitLuaContext() {
     lua.open_libraries(sol::lib::base, sol::lib::package, sol::lib::table, sol::lib::string, sol::lib::math, sol::lib::coroutine, sol::lib::debug);
 
-    // Configure package.path so require("Scripts/Foo") resolves Lua modules two ways:
-    // first against the current project's own asset root (game scripts), falling
-    // back to the engine's compile-time ASSETS_PATH (shared Lua helpers like
-    // Scripts/Elysium/Component.lua that ship with the engine, not the project).
-    std::string projectAssetsPath = Path::GetAssetsRoot();
-    std::string engineAssetsPath = ASSETS_PATH;
-    lua["package"]["path"] = projectAssetsPath + "?.lua;" + projectAssetsPath + "?/init.lua;" +
-                              engineAssetsPath + "?.lua;" + engineAssetsPath + "?/init.lua";
+    // `require` reads through the mounts; slot 2 is Lua's own file searcher, which only knows the disk.
+    lua["package"]["searchers"][2] = &SearchProjectFiles;
 }
 
 void ScriptService::SetActiveWorld(World* w) {

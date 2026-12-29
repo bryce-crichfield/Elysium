@@ -189,7 +189,8 @@ if(EMSCRIPTEN)
     # Engine assets are preloaded into the page's virtual filesystem at /Assets (Source/Runtime).
     target_compile_definitions(ElysiumBuild INTERFACE ASSETS_PATH="/Assets/")
 else()
-    target_compile_definitions(ElysiumBuild INTERFACE ASSETS_PATH="${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/Assets/")
+    # Relative to the exe's folder (Core/Path), so an exported game runs anywhere.
+    target_compile_definitions(ElysiumBuild INTERFACE ASSETS_PATH="Assets/")
 endif()
 if(TRACY_ENABLE)
     target_compile_definitions(ElysiumBuild INTERFACE TRACY_ENABLE)
@@ -197,6 +198,13 @@ if(TRACY_ENABLE)
 endif()
 if(MINGW)
     target_compile_options(ElysiumBuild INTERFACE -Wa,-mbig-obj)  # Handle large object files
+endif()
+
+# Linked into each exe, to make its paths UTF-8.
+if(WIN32)
+    enable_language(RC)
+    set(ELYSIUM_MANIFEST ${CMAKE_SOURCE_DIR}/Source/Runtime/Windows/Elysium.rc)
+    set_source_files_properties(${ELYSIUM_MANIFEST} PROPERTIES OBJECT_DEPENDS ${CMAKE_SOURCE_DIR}/Source/Runtime/Windows/Elysium.manifest)
 endif()
 
 # The engine's layers, each with its own vendor dependencies. Core reaches services only through

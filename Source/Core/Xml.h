@@ -11,8 +11,9 @@
 #include <unordered_map>
 #include <variant>
 #include <vector>
-#include "Core/System.h"
 #include "Core/Graphics.h"
+#include "Core/Path.h"
+#include "Core/System.h"
 
 using namespace tinyxml2;
 
@@ -70,7 +71,8 @@ void ForEachChild(tinyxml2::XMLElement* parent, Func func) {
     }
 }
 
-bool LoadXml(const std::string& filePath, tinyxml2::XMLDocument& doc);
+// Parses a file read through ReadFile (the mounted project, or the engine's own files).
+bool LoadXml(const Path& path, tinyxml2::XMLDocument& doc);
 
 bool SaveXml(const std::string& filePath, tinyxml2::XMLDocument& doc);
 

@@ -3,8 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
-#include <fstream>
-#include <iterator>
+#include "Core/FileSystem.h"
 
 namespace Elysium {
 
@@ -16,10 +15,10 @@ struct Reader {
     size_t at = 0;
     bool ok = true;
 
-    bool Open(const std::string& path) {
-        std::ifstream file(path, std::ios::binary);
+    bool Open(const Path& path) {
+        auto file = ReadFile(path);
         if (!file) return false;
-        bytes.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+        bytes.assign(file->begin(), file->end());
         return true;
     }
     void Raw(void* out, size_t size) {
@@ -113,7 +112,7 @@ int Skeleton::Find(const std::string& name) const {
     return -1;
 }
 
-bool Skeleton::Load(const std::string& path, std::string& error) {
+bool Skeleton::Load(const Path& path, std::string& error) {
     Reader in;
     if (!in.Open(path)) {
         error = "can't open";
@@ -150,7 +149,7 @@ bool Skeleton::Load(const std::string& path, std::string& error) {
     return true;
 }
 
-bool Animation::Load(const std::string& path, std::string& error) {
+bool Animation::Load(const Path& path, std::string& error) {
     Reader in;
     if (!in.Open(path)) {
         error = "can't open";
