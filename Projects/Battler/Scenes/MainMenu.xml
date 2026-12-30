@@ -36,29 +36,34 @@
         </Entity>
     </Entities>
     <PrefabInstance src="../Prefabs/Button.xml" id="Adventure">
-        <Param name="Label" value="Adventure"/>
+        <Param name="Label" value="New Adventure"/>
         <Override entity="0" component="TransformComponent" field="x" value="480"/>
-        <Override entity="0" component="TransformComponent" field="y" value="300"/>
+        <Override entity="0" component="TransformComponent" field="y" value="336"/>
     </PrefabInstance>
     <PrefabInstance src="../Prefabs/MenuBackground.xml" id="Background"/>
+    <PrefabInstance src="../Prefabs/Button.xml" id="Continue">
+        <Param name="Label" value="Continue"/>
+        <Override entity="0" component="TransformComponent" field="x" value="480"/>
+        <Override entity="0" component="TransformComponent" field="y" value="270"/>
+    </PrefabInstance>
     <PrefabInstance src="../Prefabs/Button.xml" id="Quit">
         <Param name="Label" value="Quit"/>
         <Override entity="0" component="TransformComponent" field="x" value="480"/>
-        <Override entity="0" component="TransformComponent" field="y" value="588"/>
+        <Override entity="0" component="TransformComponent" field="y" value="600"/>
     </PrefabInstance>
     <PrefabInstance src="../Prefabs/Button.xml" id="Settings">
         <Param name="Label" value="Settings"/>
         <Override entity="0" component="TransformComponent" field="x" value="480"/>
-        <Override entity="0" component="TransformComponent" field="y" value="516"/>
+        <Override entity="0" component="TransformComponent" field="y" value="534"/>
     </PrefabInstance>
     <PrefabInstance src="../Prefabs/Button.xml" id="Skirmish">
         <Param name="Label" value="Skirmish"/>
         <Override entity="0" component="TransformComponent" field="x" value="480"/>
-        <Override entity="0" component="TransformComponent" field="y" value="372"/>
+        <Override entity="0" component="TransformComponent" field="y" value="402"/>
     </PrefabInstance>
     <PrefabInstance src="../Prefabs/Button.xml" id="Versus">
         <Param name="Label" value="Versus"/>
         <Override entity="0" component="TransformComponent" field="x" value="480"/>
-        <Override entity="0" component="TransformComponent" field="y" value="444"/>
+        <Override entity="0" component="TransformComponent" field="y" value="468"/>
     </PrefabInstance>
 </Scene>

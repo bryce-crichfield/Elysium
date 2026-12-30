@@ -3,7 +3,7 @@
 -- stamina (refilled every phase), and plays cards from its own deck (Scripts/Battler/Cards.lua)
 -- with mana. Every phase a side's units grow a mana crystal, regain one mana and draw a card.
 --   Click a blue-ringed unit, then Move (pick a spot in the blue area), Attack (pick a foe) or
---   a card from its hand (Prefabs/Hand.xml): Bolt asks for a spot to blast. Right-click / Esc
+--   a card from its hand (Prefabs/Hand.xml), which asks for a spot to land on. Right-click / Esc
 --   backs out. Wait (or Space) finishes the selected unit; once every unit has waited it's
 --   End Turn, which ends the phase. Middle-drag pans, right-drag
 --   turns, wheel zooms (and tilts). R restarts.
@@ -39,8 +39,6 @@ local SFX = {
     hit = "Sounds/sfx_battle_unit_hit.wav",          -- a melee attack landing
     release = "Sounds/sfx_archer_release.mp3",       -- a ranged attack's arrow leaving the bow
     arrowHit = "Sounds/sfx_arrow_hit.wav",           -- the arrow landing
-    cast = "Sounds/sfx_spell_cast_mage.wav",         -- a spell cast
-    boltImpact = "Sounds/sfx_spell_bolt_impact.wav", -- the bolt landing
     phasePlayer = "Sounds/sfx_battle_phase_player.wav",  -- our phase begins
     phaseEnemy = "Sounds/sfx_battle_phase_enemy.wav",    -- the enemy's / opponent's phase begins
     victory = "Sounds/sfx_battle_victory.wav",
@@ -57,14 +55,14 @@ local CELL = 8             -- the navmesh's cellSize (Battle.xml), for drawing r
 local COS = Board.PITCH_COS
 
 
--- The kinds of card that ask for a target before they're played (Scripts/Battler/Cards.lua).
-local AIMED = { attack = true, bolt = true }
+-- The modes that wait for a target, which clicking a unit's hero frame picks.
+local AIMED = { attack = true, card = true }
 
 local COLORS = {
     move = {r = 60, g = 140, b = 255, a = 60}, moveFar = {r = 60, g = 140, b = 255, a = 35},
     moveEdge = {r = 120, g = 190, b = 255, a = 200},
     attack = {r = 255, g = 60, b = 50, a = 45}, attackEdge = {r = 255, g = 110, b = 90, a = 200},
-    bolt = {r = 170, g = 90, b = 255, a = 40}, boltEdge = {r = 200, g = 150, b = 255, a = 200},
+    card = {r = 170, g = 90, b = 255, a = 40}, cardEdge = {r = 200, g = 150, b = 255, a = 200},
     splash = {r = 255, g = 170, b = 60, a = 90}, splashEdge = {r = 255, g = 200, b = 120, a = 220},
     target = {r = 255, g = 230, b = 120, a = 230}, bad = {r = 255, g = 80, b = 70, a = 200},
     path = {r = 255, g = 255, b = 255, a = 200}, ghost = {r = 255, g = 255, b = 255, a = 120},
@@ -249,6 +247,7 @@ function Battle:StartBattle()
                 self.units[#self.units + 1] = u
                 u.index = #self.units  -- how commands name it; the roster spawns the same on both sides
                 u.piles = Cards.NewPiles(u.class.deck, rng)
+                if Run.Active() and u.team == PLAYER then Run.Restore(u) end
             end
         end
     end
@@ -307,7 +306,7 @@ function Battle:Previews()
     if not u or not self.mode or self:Busy() then return previews end
     local function Hit(v, dmg)
         local p = previews[v] or {}
-        p.hp = math.max(0, (p.hp or v.hp) - dmg)
+        p.hp = math.max(0, math.min(v.maxHp, (p.hp or v.hp) - dmg))
         previews[v] = p
     end
     if self.mode == "move" then
@@ -321,14 +320,12 @@ function Battle:Previews()
         if v and v.team ~= u.team and Rules.Reaches(Rules.Range(Rules.ATTACK), u, v) then
             Hit(v, Rules.Damage(u, v, Rules.Power(u, Rules.ATTACK)))
         end
-    elseif self.mode == "bolt" then
+    elseif self.mode == "card" then
         local card = self.card.card
         previews[u] = { mana = u.mana - Cards.Cost(card) }
-        local at = self:BoltTarget()
-        if at then
-            for _, v in ipairs(Rules.Splash(self.units, at, Rules.SplashRadius(card))) do
-                if v.team ~= u.team then Hit(v, Rules.Damage(u, v, Rules.SplashPower(u, card, v, at))) end
-            end
+        local at = self:CardTarget()
+        for _, o in ipairs(at and Rules.Outcomes(self.units, u, card, at) or {}) do
+            Hit(o.unit, o.type == "damage" and o.amount or -o.amount)
         end
     end
     return previews
@@ -613,6 +610,13 @@ function Battle:Living(team)
     return list
 end
 
+-- Our units, the fallen included.
+function Battle:Party()
+    local list = {}
+    for _, u in ipairs(self.units) do if u.team == self.me then list[#list + 1] = u end end
+    return list
+end
+
 -- The banner across the middle. A `timed` one (a turn's) fades in and out
 -- (Timelines/PhaseBanner.xml), and AwaitBanner waits for it; otherwise it stays up.
 function Battle:ShowBanner(text, sub, timed)
@@ -636,12 +640,14 @@ end
 function Battle:CheckOver()
     local again = self.net and "R  Rematch     Esc  Leave" or "R  Fight again     Esc  Menu"
     if #self:Living(self.them) == 0 then
-        self.state, self.won = "over", true
+        self.state = "over"
+        if Run.Active() then Run.Won(self:Party()) end
         Play(SFX.victory)
         self:ShowBanner("VICTORY", Run.Active() and "Click to go on" or again)
         return true
     elseif #self:Living(self.me) == 0 then
-        self.state, self.won = "over", false
+        self.state = "over"
+        if Run.Active() then Run.Lost() end
         Play(SFX.defeat)
         self:ShowBanner("DEFEAT", Run.Active() and "Click to return to town" or again)
         return true
@@ -652,7 +658,7 @@ end
 -- In an adventure, once it's over: back to the Town.
 function Battle:Continue()
     self:StopSteps()
-    SceneReplace(self.won and Run.Won() or Run.Lost())
+    SceneReplace("Town")
 end
 
 -- Starts `team`'s phase: ours takes input, the other side's is the AI's (solo) or replays the
@@ -743,16 +749,11 @@ function Battle:Replay(cmd)
         end
         self:HoldFrame(u, function()
             self:PlayOut(u, cmd.slot)
-            self:Perform(u, card, cmd)
+            self:Cast(u, cmd.at, card)
         end)
     end
     u.x, u.y, u.z = cmd.x, cmd.y, cmd.z
     Wait(0.2)
-end
-
--- Plays `card` for `u` on its target, already paid for: cmd.at for a bolt.
-function Battle:Perform(u, card, cmd)
-    if card.kind == "bolt" and cmd.at then self:CastBolt(u, cmd.at, card) end
 end
 
 -- A move (cmd.path) or basic attack (cmd.target, a unit index) for `u`, by cmd.action: pays its
@@ -789,12 +790,12 @@ function Battle:CanAct(u)
 end
 
 -- What `u` can attack with now, for Rules.Plan: the basic attack if it has the stamina, and the
--- attack cards in its hand it can pay for, one of each.
+-- cards in its hand that do damage and it can pay for, one of each.
 function Battle:AiOptions(u)
     local list, seen = {}, {}
     if self:HasStamina(u, "attack") then list[1] = { card = Rules.ATTACK } end
     for _, card in ipairs(u.piles.hand) do
-        if AIMED[card.kind] and not seen[card.id] and Cards.Affordable(u, card) then
+        if Rules.Power(u, card) > 0 and not seen[card.id] and Cards.Affordable(u, card) then
             seen[card.id] = true
             list[#list + 1] = { card = card }
         end
@@ -873,7 +874,7 @@ function Battle:EnemyPhase()
                 elseif option and option ~= Rules.ATTACK then
                     local card = self:AiPlay(u, option.id)
                     if card then
-                        self:Perform(u, card, { at = { x = plan.target.x, y = plan.target.y, z = plan.target.z } })
+                        self:Cast(u, plan.target, card)
                         acted = true
                     end
                 end
@@ -943,6 +944,14 @@ function Battle:Hurt(target, dmg, from)
     end
 end
 
+function Battle:Heal(target, amount)
+    amount = math.min(amount, target.maxHp - target.hp)
+    target.hp = target.hp + amount
+    target.shownHp = target.hp
+    target.flashUntil = self.time + HURT_FLASH
+    self:Float("+" .. amount, target.x, target.y, target.z, {r = 130, g = 255, b = 140, a = 255})
+end
+
 function Battle:Attack(att, def, card)
     def.flashUntil = math.huge  -- its frame stays open through the blow (Hurt starts the close)
     local home = self:ActionShot(att, def)
@@ -966,23 +975,36 @@ function Battle:Attack(att, def, card)
     self:EndShot(home)
 end
 
-function Battle:CastBolt(caster, at, card)
-    -- Whoever the blast will catch has their frame open from the cast (Hurt starts the close).
-    for _, v in ipairs(Rules.Splash(self.units, at, Rules.SplashRadius(card))) do
-        if v.team ~= caster.team then v.flashUntil = math.huge end
-    end
+-- Plays `card`, already paid for, on the spot `at`.
+function Battle:Cast(caster, at, card)
+    local outcomes = Rules.Outcomes(self.units, caster, card, at)
+    -- Whoever it will touch has their frame open from the cast (Hurt or Heal starts the close).
+    for _, o in ipairs(outcomes) do o.unit.flashUntil = math.huge end
     local home = self:ActionShot(caster, at)
     Units.Face(caster, at.x, at.y)
     Units.Play(caster, caster.class.cast or "Attack")
-    Play(SFX.cast)
+    if card.castSound then Play(card.castSound) end
     self:Float(card.name .. "!", caster.x, caster.y, caster.z + 20, {r = 170, g = 210, b = 255, a = 255})
     Wait(0.35)
+    if card.projectile then self:FlyProjectile(caster, at, card.projectile) end
+    if card.impactSound then Play(card.impactSound) end
 
+    for _, o in ipairs(outcomes) do
+        if o.unit.alive then
+            if o.type == "damage" then self:Hurt(o.unit, o.amount, at) else self:Heal(o.unit, o.amount) end
+        end
+    end
+    Wait(0.8)
+    self:EndShot(home)
+end
+
+-- Flies `prefab` from the caster to `at` in an arc.
+function Battle:FlyProjectile(caster, at, prefab)
     local sx, sy, sz = caster.x, caster.y, caster.z + 55
     local ex, ey, ez = at.x, at.y, at.z + 30
-    local bolt = SpawnPrefab("Prefabs/Bolt.xml", sx, sy, sz)
+    local projectile = SpawnPrefab(prefab, sx, sy, sz)
     local flight = 0.35 + Rules.Distance(caster, at) / 1100
-    -- Ride along: the camera leans from the shot's middle toward where the bolt lands.
+    -- Ride along: the camera leans from the shot's middle toward where it lands.
     local mid = { x = (sx + ex) / 2, y = (sy + ey) / 2 }
     local eye = { x = mid.x, y = mid.y }
     self:Follow(eye)
@@ -991,22 +1013,13 @@ function Battle:CastBolt(caster, at, card)
         t = t + coroutine.yield()
         local k = math.min(1, t / flight)
         eye.x, eye.y = Lerp(mid.x, ex, k * 0.6), Lerp(mid.y, ey, k * 0.6)
-        local tr = bolt and GetComponent(bolt, "Transform")
+        local tr = projectile and GetComponent(projectile, "Transform")
         if tr then
             tr.localX, tr.localY = Lerp(sx, ex, k), Lerp(sy, ey, k)
             tr.localZ = Lerp(sz, ez, k) + math.sin(k * math.pi) * 70
         end
     end
-    if bolt then DestroyEntity(bolt) end
-    Play(SFX.boltImpact)
-
-    for _, v in ipairs(Rules.Splash(self.units, at, Rules.SplashRadius(card))) do
-        if v.team ~= caster.team then
-            self:Hurt(v, Rules.Damage(caster, v, Rules.SplashPower(caster, card, v, at)), at)
-        end
-    end
-    Wait(0.8)
-    self:EndShot(home)
+    if projectile then DestroyEntity(projectile) end
 end
 
 -- --- Input --------------------------------------------------------------------------------
@@ -1064,7 +1077,7 @@ function Battle:PlayCard(slot)
     end
     Play(SFX.click)
     self:ClearOrders()
-    self.card, self.mode = { slot = slot, card = card }, card.kind
+    self.card, self.mode = { slot = slot, card = card }, "card"
     self.cover = self:BuildCover(u, Rules.Range(card))
 end
 
@@ -1118,12 +1131,11 @@ function Battle:WaitEndsTurn()
     return true
 end
 
--- Plays the card being held on its target: pays for it, discards it, plays it out, then tells
--- the opponent (`extra`: the target, as Battle:Perform reads it, plus where the unit ended up).
-function Battle:Commit(extra)
+-- Plays the card being held on the spot `at`: pays for it, discards it, plays it out, then tells
+-- the opponent, with where the unit ended up.
+function Battle:Commit(at)
     local u, held = self.selected, self.card
-    local cmd = { kind = "play", unit = u.index, slot = held.slot, card = held.card.id }
-    for k, v in pairs(extra) do cmd[k] = v end
+    local cmd = { kind = "play", unit = u.index, slot = held.slot, card = held.card.id, at = at }
     Play(SFX.order)
     -- The card flies from where it waits to the middle of the screen and burns: then it lands.
     local _, flight = self:Launch(u, held.slot)
@@ -1132,7 +1144,7 @@ function Battle:Commit(extra)
     self:Run(function()
         self:HoldFrame(u, function()
             self:AwaitFlight(flight)
-            self:Perform(u, held.card, cmd)
+            self:Cast(u, at, held.card)
         end)
         cmd.x, cmd.y, cmd.z = u.x, u.y, u.z
         self:Send(cmd)
@@ -1166,8 +1178,8 @@ function Battle:Back()
     end
 end
 
--- Where a bolt aimed at the hovered point would land, if it's in range.
-function Battle:BoltTarget()
+-- Where the card being aimed would land, if the hovered point is in range.
+function Battle:CardTarget()
     local u = self.selected
     local p = self.hoverUnit and { x = self.hoverUnit.x, y = self.hoverUnit.y, z = self.hoverUnit.z } or self.hoverPoint
     if u and p and self.card and Rules.Reaches(Rules.Range(self.card.card), u, p) then return p end
@@ -1194,9 +1206,9 @@ function Battle:Click()
         if there and there.team ~= u.team and Rules.Reaches(Rules.Range(Rules.ATTACK), u, there) then
             self:CommitAction({ target = there.index })
         end
-    elseif self.mode == "bolt" then
-        local at = self:BoltTarget()
-        if at then self:Commit({ at = { x = at.x, y = at.y, z = at.z } }) end
+    elseif self.mode == "card" then
+        local at = self:CardTarget()
+        if at then self:Commit({ x = at.x, y = at.y, z = at.z }) end
     end
 end
 
@@ -1340,16 +1352,16 @@ function Battle:Render()
                 GroundCircle(v.x, v.y, v.z, Rules.UNIT_RADIUS + 6, COLORS.target)
             end
         end
-    elseif u and self.mode == "bolt" then
-        self:DrawCover(COLORS.bolt)
-        local at = self:BoltTarget()
+    elseif u and self.mode == "card" then
+        self:DrawCover(COLORS.card)
+        local at = self:CardTarget()
         if at then
             local radius = Rules.SplashRadius(self.card.card)
             GroundDisc(at.x, at.y, at.z, radius, COLORS.splash)
             GroundCircle(at.x, at.y, at.z, radius, COLORS.splashEdge)
             local sx, sy = Board.Lift(u.x, u.y, u.z)
             local tx, ty = Board.Lift(at.x, at.y, at.z)
-            DrawLine(sx, sy, tx, ty, COLORS.boltEdge, "overlay")
+            DrawLine(sx, sy, tx, ty, COLORS.cardEdge, "overlay")
         elseif self.hoverPoint then
             local p = self.hoverPoint
             local sx, sy = Board.Lift(u.x, u.y, u.z)
@@ -1379,17 +1391,20 @@ function Battle:Forecast()
             return string.format("%s -> %s: %d damage", attack.name, v.name, Rules.Damage(u, v, Rules.Power(u, attack)))
         end
         return string.format("%s: %d stamina", attack.name, attack.stamina)
-    elseif self.mode == "bolt" then
+    elseif self.mode == "card" then
         local card = self.card.card
-        local at = self:BoltTarget()
+        local at = self:CardTarget()
         if not at then return nil end
-        local total, n = 0, 0
-        for _, w in ipairs(Rules.Splash(self.units, at, Rules.SplashRadius(card))) do
-            if w.team ~= u.team then
-                total, n = total + Rules.Damage(u, w, Rules.SplashPower(u, card, w, at)), n + 1
-            end
+        local damage, heal, touched, n = 0, 0, {}, 0
+        for _, o in ipairs(Rules.Outcomes(self.units, u, card, at)) do
+            if o.type == "damage" then damage = damage + o.amount else heal = heal + o.amount end
+            if not touched[o.unit] then touched[o.unit], n = true, n + 1 end
         end
-        return n > 0 and string.format("%s hits %d for %d total", card.name, n, total) or "No targets"
+        if n == 0 then return "No targets" end
+        local parts = {}
+        if damage > 0 then parts[#parts + 1] = damage .. " damage" end
+        if heal > 0 then parts[#parts + 1] = heal .. " healing" end
+        return string.format("%s on %d: %s", card.name, n, table.concat(parts, ", "))
     elseif self.mode == "move" and self.preview then
         if self.preview.out then return "Too far" end
         local cost = Rules.MoveCost(u, self.preview.path)

@@ -59,7 +59,7 @@ local function WithAlpha(c, a) return { r = c.r, g = c.g, b = c.b, a = a } end
 
 function Town:Initialize()
     Music.Play(Music.MENU)
-    if not Run.Active() then Run.New() end   -- opened straight from the editor
+    if not Run.Active() then Run.Resume() end   -- opened straight from the editor
     self.time = 0
     self.party, self.units = {}, {}
     self.intro = nil   -- { t }: the Portal just walked into, before the fight
@@ -67,7 +67,7 @@ function Town:Initialize()
     self.sinceOrbit, self.snapCamera, self.forward = RECENTER_DELAY, true, false
 
     -- Back from a fight, the party stands where it left; otherwise at the start.
-    local at = Run.State().at
+    local at = Run.At()
     for k, name in ipairs(Run.PARTY) do
         local x, y = START[k][1], START[k][2]
         if at then
@@ -91,6 +91,7 @@ end
 function Town:Spawn(name, x, y)
     local u = Units.Spawn(name, PLAYER, { x = x, y = y, z = NavFloorHeight(x, y, 0) or 0 })
     if not u then return end
+    Run.Restore(u)
     u.path, u.leg = nil, 0
     self.party[#self.party + 1] = u
     self.units[#self.units + 1] = u
@@ -173,7 +174,10 @@ function Town:Render()
     FillRect(0, 0, sw, 32, PANEL, "ui")
     DrawText("Town", 16, 6, 22, TEXT, "ui", FONT)
     DrawText(string.format("Victories %d", Run.Wins()), 110, 8, 18, GOLD, "ui", FONT)
-    DrawText("WASD: move   Right-drag: look   Wheel: zoom   Left-click: lead   Esc: leave", 420, 9, 16, DIM, "ui", FONT)
+    local health = {}
+    for k, u in ipairs(self.party) do health[k] = string.format("%s %d/%d", u.name, u.hp, u.maxHp) end
+    DrawText(table.concat(health, "   "), 230, 8, 18, TEXT, "ui", FONT)
+    DrawText("WASD: move   Right-drag: look   Wheel: zoom   Left-click: lead   Esc: leave", 620, 9, 16, DIM, "ui", FONT)
 
     -- The encounter's intro, before the fight.
     local intro, e = self.intro, Run.Next()
@@ -190,7 +194,7 @@ end
 function Town:OnEvent(event)
     if event.type == "KeyPressed" and event.key == KEY_ESCAPE then
         Sfx.Play(Sfx.CANCEL)
-        Run.Clear()
+        Run.Leave()
         SceneReplace("MainMenu")
         return true
     end

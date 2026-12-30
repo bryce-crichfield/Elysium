@@ -41,10 +41,29 @@ class PackFileSystem final : public IFileSystem {
     std::map<std::string, Entry, CaseInsensitiveLess> entries_;
 };
 
+// A packed project's files: the pack, with Data/ read from the loose folder beside it.
+class PackedProjectFileSystem final : public IFileSystem {
+   public:
+    PackedProjectFileSystem(std::shared_ptr<const PackFileSystem> pack, const std::string& packPath);
+
+    std::optional<std::string> Read(const std::string& path) const override;
+    bool Exists(const std::string& path) const override;
+    std::vector<std::string> List(const std::string& folder) const override;
+
+   private:
+    std::shared_ptr<const PackFileSystem> pack_;
+    DirectoryFileSystem data_;
+};
+
+// Where the data of the project packed at `packPath` goes, to stay editable: Battler.pack's is
+// in BattlerData, beside it.
+std::string DataFolder(const std::string& packPath);
+
 // Packing
 
-// Writes everything in `projectDir` but Docs/, hidden files and packs. Refuses the engine pack's
-// name. A write that fails leaves any pack already at `packPath` alone.
+// Writes everything in `projectDir` but Docs/, hidden files and packs, and copies Data/ to the
+// pack's DataFolder instead. Refuses the engine pack's name. A pack that can't be written leaves
+// any already at `packPath` alone.
 bool WriteProjectPack(const std::string& projectDir, const std::string& packPath, std::string& error);
 
 // Writes the engine's assets, leaving out the editor's. Refuses to put an Engine.pack beside

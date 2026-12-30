@@ -1,0 +1,24 @@
+<!--
+    The unit classes, by id: str, int and agi (health comes from str, the mana cap from int), the
+    stamina to walk and swing with each phase, and the deck it fights with (Decks.xml).
+    rig names a 3D character in Scripts/Battler/Units.lua, and cast the clip it casts with.
+    The Skeletons, Wizard, Warlock and Flesh Golem borrow a portrait; they have none of their own yet.
+-->
+<Units>
+    <Knight label="Knight" deck="Warrior" str="6" int="1" agi="3" stamina="5"
+        prefab="Prefabs/Character.xml" rig="Knight" portrait="Textures/Portraits/Knight.jpg"/>
+    <Skeleton label="Skeleton" deck="Warrior" str="6" int="1" agi="3" stamina="5"
+        prefab="Prefabs/Character.xml" rig="Skeleton" portrait="Textures/Portraits/Knight.jpg"/>
+    <Wizard label="Wizard" deck="Mage" str="1" int="6" agi="3" stamina="4"
+        prefab="Prefabs/Character.xml" rig="Wizard" portrait="Textures/Portraits/Vampire.jpg" cast="Cast1"/>
+    <Warlock label="Warlock" deck="Mage" str="1" int="6" agi="3" stamina="4"
+        prefab="Prefabs/Character.xml" rig="Warlock" portrait="Textures/Portraits/Vampire.jpg" cast="Cast1"/>
+    <Archer label="Archer" deck="Rogue" str="3" int="1" agi="6" stamina="7"
+        prefab="Prefabs/Character.xml" rig="Archer" portrait="Textures/Portraits/Archer.jpg"/>
+    <SkeletonArcher label="Skeleton Archer" deck="Rogue" str="3" int="1" agi="6" stamina="7"
+        prefab="Prefabs/Character.xml" rig="SkeletonArcher" portrait="Textures/Portraits/Archer.jpg"/>
+    <Hulk label="Hulk" deck="Warrior" str="8" int="0" agi="1" stamina="4"
+        prefab="Prefabs/Character.xml" rig="Hulk" portrait="Textures/Portraits/Hulk.jpg"/>
+    <FleshGolem label="Flesh Golem" deck="Warrior" str="8" int="0" agi="1" stamina="4"
+        prefab="Prefabs/Character.xml" rig="FleshGolem" portrait="Textures/Portraits/Hulk.jpg"/>
+</Units>

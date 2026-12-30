@@ -64,7 +64,7 @@ Color ParseHexColor(const std::string& hex, Color defaultColor) {
 bool LoadXml(const Path& path, tinyxml2::XMLDocument& doc) {
     auto text = ReadFile(path);
     if (!text || doc.Parse(text->data(), text->size()) != tinyxml2::XML_SUCCESS) {
-        LOG_ERRORF("Xml", "Failed to load xml file: %s", path.c_str());
+        LOG_ERRORF("Xml", "Failed to load xml file: %s (%s)", path.c_str(), text ? doc.ErrorStr() : "not found");
         return false;
     }
     return true;

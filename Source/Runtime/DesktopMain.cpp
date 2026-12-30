@@ -34,7 +34,7 @@ bool MountEnginePack() {
     return true;
 }
 
-void RegisterServices(Application& app) {
+void RegisterServices(Application& app, const ProjectConfig& project) {
     ServiceLocator& services = app.GetServiceLocator();
     services.Register<ApplicationService, IApplicationService>(std::make_unique<ApplicationService>(services, app));
     services.Register<LogService, ILogService>(std::make_unique<LogService>(services));
@@ -45,6 +45,7 @@ void RegisterServices(Application& app) {
     services.Register<AssetService, IAssetService>(std::make_unique<AssetService>(services));
     services.Register<AudioService, IAudioService>(std::make_unique<AudioService>(services));
     services.Register<SceneService, ISceneService>(std::make_unique<SceneService>(services));
+    services.Register<SaveService, ISaveService>(std::make_unique<SaveService>(UserSaveFolder(project.name)));
     services.Register<ScriptService, IScriptService>(std::make_unique<ScriptService>(services));
 }
 
@@ -64,7 +65,7 @@ bool RunProject(const std::string& projectPath, bool editor, std::optional<std::
     }
 
     Elysium::Application app;
-    RegisterServices(app);
+    RegisterServices(app, project);
     if (!app.Initialize(project.configPath)) {
         return false;
     }

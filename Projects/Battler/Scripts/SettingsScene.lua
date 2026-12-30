@@ -8,22 +8,35 @@ local Sfx = require("Scripts/Menu/Sfx")
 
 local SettingsScene = {}
 
-local function BindVolume(id, key)
-    Widgets.Bind(id, function() return Settings[key] end, function(v) Settings.SetVolume(key, v) end)
-end
-
 function SettingsScene:Initialize()
+    self.changed = false
+    local function BindVolume(id, key)
+        Widgets.Bind(id, function() return Settings[key] end, function(v)
+            Settings.SetVolume(key, v)
+            self.changed = true
+        end)
+    end
     Music.Play(Music.MENU)
     BindVolume("MasterVolume", "masterVolume")
     BindVolume("MusicVolume", "musicVolume")
     BindVolume("EffectsVolume", "effectsVolume")
     BindVolume("AmbientVolume", "ambientVolume")
     BindVolume("DialogueVolume", "dialogueVolume")
-    Widgets.Bind("Msaa", IsMsaaEnabled, SetMsaaEnabled)
+    Widgets.Bind("Msaa", IsMsaaEnabled, function(on)
+        SetMsaaEnabled(on)
+        self.changed = true
+    end)
     Widgets.BindButton("Back", function() SceneReplace("MainMenu") end)
 end
 
-function SettingsScene:Update(dt) Widgets.CenterLayout("Background") end
+function SettingsScene:Update(dt)
+    Widgets.CenterLayout("Background")
+    -- Once per change: a slider being dragged is still changing.
+    if self.changed and not IsMouseButtonDown(MOUSE_LEFT) then
+        Settings.Store()
+        self.changed = false
+    end
+end
 
 function SettingsScene:Render() end
 

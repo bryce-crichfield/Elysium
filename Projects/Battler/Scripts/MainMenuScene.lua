@@ -13,9 +13,10 @@ function MainMenu:Initialize()
     Settings.Apply()  -- the volume settings, not the engine's default of 1
     self.time = 0
     -- An adventure starts in the Town; Skirmish and Versus are one-off battles outside one.
+    Widgets.BindButton("Continue", function() Run.Resume() SceneReplace("Town") end, Run.Saved)
     Widgets.BindButton("Adventure", function() Run.New() SceneReplace("Town") end)
-    Widgets.BindButton("Skirmish", function() Run.Clear() SceneReplace("Battle") end)
-    Widgets.BindButton("Versus", function() Run.Clear() SceneReplace("Lobby") end)
+    Widgets.BindButton("Skirmish", function() Run.Leave() SceneReplace("Battle") end)
+    Widgets.BindButton("Versus", function() Run.Leave() SceneReplace("Lobby") end)
     Widgets.BindButton("Settings", function() SceneReplace("Settings") end)
     Widgets.BindButton("Quit", function() Quit() end)
 end

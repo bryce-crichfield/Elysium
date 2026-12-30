@@ -205,6 +205,23 @@ function SceneReplace(sceneName) end
 ---@return SceneLoading?
 function SceneLoading() end
 
+-- Data ========================================================================
+
+--- The project's data, one table per file in its Data folder: Data/Cards.xml is Data.Cards.
+--- Read-only. An element's attributes and child elements are its fields, <Item> children its list.
+---@type table<string, any>
+Data = {}
+
+--- The player's save, loaded when the game starts. Change it freely, then SaveCommit(). It holds
+--- numbers, strings, booleans and plain tables of them.
+---@type table<string, any>
+Save = {}
+
+--- Store all of Save, or if that fails, none of it.
+---@return boolean ok
+---@return string? error  what couldn't be saved
+function SaveCommit() end
+
 -- Network =====================================================================
 
 ---@class NetEvent

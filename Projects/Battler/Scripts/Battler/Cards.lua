@@ -1,29 +1,48 @@
--- The cards: what each one costs and does, the decks the classes start with, and a unit's
--- piles (draw, hand, discard). Everything random goes through a seeded generator, so both sides
+-- The cards and the decks units start with (Data/Cards.xml, Data/Decks.xml), and a unit's piles
+-- (draw, hand, discard). Everything random goes through a seeded generator, so both sides
 -- of a versus game shuffle the same way (lockstep).
 --
 -- A card costs mana (`cost`), paid from its user's crystals. Walking and the basic attack aren't
 -- cards: they cost stamina (Scripts/Battler/Rules.lua).
--- `kind` is what playing it asks for:
---   bolt   - pick a spot within `range` tiles; everyone within `splash` tiles takes the hit
+local Rules = require("Scripts/Battler/Rules")
+
 local Cards = {}
 
 Cards.HAND_START = 3
 Cards.HAND_MAX = 10
 
--- `art` is the picture on its face (Textures/Cards).
-Cards.Catalog = {
-    Bolt = { name = "Bolt", class = "Mage", kind = "bolt", range = {2, 5}, splash = 1, power = 3, stat = "int",
-             cost = 2, text = "Blast a spot 2-5 tiles\naway for 3 + INT.", art = "Textures/Cards/magic_missile.png" },
-}
-for id, card in pairs(Cards.Catalog) do card.id = id end
+-- The card `id` from its data, or nil if it's no use: these files are meant to be edited.
+local function LoadCard(id, data)
+    local effects = data.Effects or {}
+    if #effects == 0 then
+        Log("Cards.xml: " .. id .. " has no effects")
+        return nil
+    end
+    for _, effect in ipairs(effects) do
+        if not Rules.EFFECTS[effect.type] or type(effect.amount) ~= "number" then
+            Log("Cards.xml: " .. id .. " has an effect with no amount or an unknown type: " .. tostring(effect.type))
+            return nil
+        end
+    end
+    return {
+        id = id, name = tostring(data.name or id), text = tostring(data.text or ""), cost = data.cost or 0,
+        range = { data.minRange or 0, data.maxRange or 1 }, splash = data.splash or 0, effects = effects,
+        art = data.art, projectile = data.projectile, castSound = data.castSound, impactSound = data.impactSound,
+    }
+end
 
--- The cards each class starts with. For now every class fights with Bolts, for testing.
-Cards.Decks = {
-    Warrior = { Bolt = 10 },
-    Mage = { Bolt = 10 },
-    Rogue = { Bolt = 10 },
-}
+Cards.Catalog = {}
+for id, data in pairs(Data.Cards) do Cards.Catalog[id] = LoadCard(id, data) end
+
+-- Deck name -> card id -> how many.
+Cards.Decks = {}
+for name, counts in pairs(Data.Decks) do
+    local deck = {}
+    for id, count in pairs(counts) do
+        if Cards.Catalog[id] then deck[id] = count else Log("Decks.xml: " .. name .. " has no such card: " .. id) end
+    end
+    Cards.Decks[name] = deck
+end
 
 -- --- Random ---------------------------------------------------------------------------------
 

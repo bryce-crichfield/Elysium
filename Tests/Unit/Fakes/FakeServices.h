@@ -1,12 +1,14 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
 #include "Core/ServiceLocator.h"
 #include "Interfaces/IApplicationService.h"
 #include "Interfaces/IAssetService.h"
+#include "Interfaces/ISaveService.h"
 
 namespace Elysium::Tests {
 
@@ -67,6 +69,29 @@ class FakeApplicationService : public Services::IApplicationService {
     int GetWindowHeight() const override { return config.windowHeight; }
 
     ApplicationConfig config;
+};
+
+// Keeps the save in memory.
+class FakeSaveService : public Services::ISaveService {
+   public:
+    void Initialize() override {}
+    void Shutdown() override {}
+    void Update(float) override {}
+
+    std::optional<std::string> Load() override { return text; }
+    bool Store(const std::string& saved) override {
+        if (!full)
+            text = saved;
+        return !full;
+    }
+    void SetAside() override {
+        aside = text;
+        text.reset();
+    }
+
+    std::optional<std::string> text;
+    std::optional<std::string> aside;
+    bool full = false;  // makes Store fail
 };
 
 // A ServiceLocator with the fakes Core code reaches for while loading.

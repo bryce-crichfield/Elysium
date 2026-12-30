@@ -15,7 +15,10 @@ local function Levels(from, to) return math.floor((from.z - to.z) / LEVEL + 0.5)
 
 -- Stamina pays for walking (a point per tile begun) and the basic attack; it refills every
 -- phase. The basic attack is shaped like a card, so everything that reads a card reads it too.
-Rules.ATTACK = { name = "Attack", kind = "attack", range = {1, 1}, power = 2, stat = "str", stamina = 2 }
+Rules.ATTACK = { name = "Attack", range = {1, 1}, stamina = 2, effects = { { type = "damage", amount = 2, stat = "str" } } }
+
+-- What a card's effects can do (Data/Cards.xml), and which side they land on.
+Rules.EFFECTS = { damage = "foes", heal = "allies" }
 
 -- How far `u` can walk on the stamina it has, in ground units.
 function Rules.MoveBudget(u) return u.stamina * Rules.TILE end
@@ -35,7 +38,7 @@ function Rules.MoveCost(from, path)
 end
 
 -- Everything below reads the card being played (Scripts/Battler/Cards.lua): its reach in
--- tiles, its power, and the stat of the user's that adds to it.
+-- tiles and its effects, each an amount and the stat of the user's that adds to it.
 
 -- A card's reach, in ground units: {min, max}. A reach of one tile is melee.
 function Rules.Range(card)
@@ -45,7 +48,16 @@ end
 
 function Rules.SplashRadius(card) return card.splash * Rules.TILE * 0.8 + 30 end
 
-function Rules.Power(u, card) return card.power + (card.stat and u.class[card.stat] or 0) end
+function Rules.EffectPower(u, effect) return effect.amount + (effect.stat and u.class[effect.stat] or 0) end
+
+-- The damage `card` does in `u`'s hands, before height; 0 for one that does none.
+function Rules.Power(u, card)
+    local power = 0
+    for _, effect in ipairs(card.effects) do
+        if effect.type == "damage" then power = power + Rules.EffectPower(u, effect) end
+    end
+    return power
+end
 
 Rules.EYE = 44      -- where an attacker looks from, above its floor
 Rules.AIM = 24      -- where it aims at, above the target's floor
@@ -106,10 +118,25 @@ function Rules.Splash(units, center, radius)
     return hit
 end
 
--- A blast's damage to `v` from `center`: full near the middle, half at the edge.
-function Rules.SplashPower(caster, card, v, center)
-    local power = Rules.Power(caster, card)
+-- What an effect landing at `center` does to `v`: full near the middle, half at the edge.
+function Rules.SplashPower(caster, effect, v, center)
+    local power = Rules.EffectPower(caster, effect)
     return Rules.Distance(v, center) <= 30 and power or math.floor(power / 2)
+end
+
+-- Everything `caster` playing `card` at `at` would do, in order: a list of { unit, type, amount }.
+function Rules.Outcomes(units, caster, card, at)
+    local list = {}
+    for _, effect in ipairs(card.effects) do
+        for _, v in ipairs(Rules.Splash(units, at, Rules.SplashRadius(card))) do
+            if (v.team ~= caster.team) == (Rules.EFFECTS[effect.type] == "foes") then
+                local amount = Rules.SplashPower(caster, effect, v, at)
+                if effect.type == "damage" then amount = Rules.Damage(caster, v, amount) end
+                list[#list + 1] = { unit = v, type = effect.type, amount = amount }
+            end
+        end
+    end
+    return list
 end
 
 -- Cuts a waypoint path to the first `budget` ground units of it.

@@ -37,6 +37,7 @@ function Lobby:Join()
         self.status = "Type the host's address first"
     elseif Net.Join(address) then
         self.state, self.status = "joining", "Connecting to " .. address
+        Settings.Store()  -- the address, for next time
     else
         self.status = "Couldn't reach " .. address
     end

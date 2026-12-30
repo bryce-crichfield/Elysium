@@ -1,0 +1,6 @@
+<!-- The decks units fight with (deck in Units.xml): how many of each card in Cards.xml. -->
+<Decks>
+    <Warrior Bolt="10"/>
+    <Mage Bolt="8" HealingTouch="2"/>
+    <Rogue Bolt="10"/>
+</Decks>

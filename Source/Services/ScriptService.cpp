@@ -2,6 +2,7 @@
 #define SOL_ALL_SAFETIES_ON 1
 #include "Services/ScriptService.h"
 #include <algorithm>
+#include <filesystem>
 #include <memory>
 #include <optional>
 #include <tuple>
@@ -12,8 +13,10 @@
 #include "Core/Input.h"
 #include "Core/Path.h"
 #include "Core/Script.h"
+#include "Core/Xml.h"
 #include "Interfaces/IAssetService.h"
 #include "Interfaces/IAudioService.h"
+#include "Interfaces/ISaveService.h"
 #include "Interfaces/ISceneService.h"
 #include "Services/LogService.h"
 
@@ -62,6 +65,8 @@ void ScriptService::Initialize() {
     BindEntityAPI();
     BindInputConstants();
     BindNetwork();
+    BindData();
+    BindSave();
     LOG_INFO("ScriptService", "Lua VM Initialized with sol2 and component usertypes");
 }
 
@@ -85,6 +90,75 @@ void ScriptService::BindNetwork() {
         }
         return events;
     });
+}
+
+// Data: what the project's Data folder holds, Data/Cards.xml as Data.Cards.
+void ScriptService::BindData() {
+    sol::table data = lua.create_table();
+    for (const Path& file : ListFiles(Path("Data"))) {
+        tinyxml2::XMLDocument doc;
+        if (file.GetExtension() != ".xml" || !LoadXml(file, doc) || !doc.RootElement())
+            continue;
+        const std::string name = std::filesystem::path(file.GetRelativePath()).stem().string();
+        data[name] = TableFromDataXml(lua, *doc.RootElement(), file.GetRelativePath());
+    }
+    lua["Data"] = ReadOnlyTable(lua, data, "Data");
+}
+
+// Save: the player's saved table, which scripts change freely; SaveCommit() stores it.
+void ScriptService::BindSave() {
+    lua["Save"] = LoadSave();
+
+    // SaveCommit() -> true, or false and what went wrong.
+    lua.set_function("SaveCommit", [this]() -> std::tuple<bool, sol::object> {
+        std::string error;
+        if (CommitSave(error))
+            return {true, sol::nil};
+        LOG_ERRORF("ScriptService", "Save not committed: %s", error.c_str());
+        return {false, sol::make_object(lua, error)};
+    });
+}
+
+sol::table ScriptService::LoadSave() {
+    if (!services_.Has<ISaveService>())
+        return lua.create_table();
+    auto& service = services_.Get<ISaveService>();
+    const auto text = service.Load();
+    if (!text)
+        return lua.create_table();
+
+    tinyxml2::XMLDocument doc;
+    if (doc.Parse(text->data(), text->size()) == tinyxml2::XML_SUCCESS && doc.RootElement()) {
+        if (auto save = TableFromSaveXml(lua, *doc.RootElement()))
+            return *save;
+    }
+    service.SetAside();
+    return lua.create_table();
+}
+
+bool ScriptService::CommitSave(std::string& error) {
+    if (!services_.Has<ISaveService>()) {
+        error = "saving isn't available on this platform";
+        return false;
+    }
+    const sol::object save = lua["Save"];
+    if (save.get_type() != sol::type::table) {
+        error = "Save isn't a table";
+        return false;
+    }
+    tinyxml2::XMLDocument doc;
+    tinyxml2::XMLElement* root = doc.NewElement("Save");
+    doc.InsertEndChild(root);
+    if (!TableToSaveXml(save.as<sol::table>(), *root, "Save", error))
+        return false;
+
+    tinyxml2::XMLPrinter printer;
+    doc.Print(&printer);
+    if (!services_.Get<ISaveService>().Store(printer.CStr())) {
+        error = "the save can't be written";
+        return false;
+    }
+    return true;
 }
 
 void ScriptService::Shutdown() {

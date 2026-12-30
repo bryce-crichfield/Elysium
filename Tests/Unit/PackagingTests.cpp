@@ -198,6 +198,37 @@ TEST_CASE("A project opens from its folder or from its pack") {
     }
 }
 
+TEST_CASE("A project's data stays out of its pack, as files beside it that can be edited") {
+    PackFixture f;
+    f.Add("Data/Cards.xml", "<Cards/>");
+    auto files = f.Packed();
+    const fs::path data = f.base / "out" / "GameData";
+
+    CHECK_FALSE(files->Exists("Data/Cards.xml"));
+    CHECK(fs::is_regular_file(data / "Cards.xml"));
+
+    ProjectConfig project;
+    REQUIRE(OpenProject(f.pack, project));
+    f.Add("../out/GameData/Cards.xml", "<Cards edited=\"true\"/>");
+    f.Add("../out/GameData/Items.xml", "<Items/>");
+    CHECK(ReadFile(Path("Data/Cards.xml")) == std::string("<Cards edited=\"true\"/>"));
+    CHECK(FileExists(Path("Data/Items.xml")));
+    CHECK(ListFiles(Path("Data")).size() == 2);
+    CHECK(ListFiles(Path("Data")).front().GetRelativePath().rfind("Data/", 0) == 0);
+    CHECK(ReadFile(Path("Scenes/Town.xml")) == std::string("<Scene/>"));
+}
+
+TEST_CASE("Packing again replaces the data beside the pack") {
+    PackFixture f;
+    f.Add("Data/Cards.xml", "<Cards/>");
+    f.Packed();
+    f.Add("Data/Cards.xml", "<Cards new=\"true\"/>");
+    f.Packed();
+
+    CHECK(DirectoryFileSystem((f.base / "out" / "GameData").generic_string() + "/").Read("Cards.xml") ==
+          std::string("<Cards new=\"true\"/>"));
+}
+
 TEST_CASE("A project that can't be opened leaves the open one in place") {
     PackFixture f;
     ProjectConfig project;
@@ -261,6 +292,14 @@ TEST_CASE("An export holds the exe, the engine's pack and the game's") {
     CHECK_FALSE(fs::exists(f.out / "Assets"));
     CHECK(PackFileSystem::Open((f.out / "Game.pack").generic_string(), f.error));
     CHECK(FindProjectPack(f.out.generic_string()) == (f.out / "Game.pack").generic_string());
+}
+
+TEST_CASE("An export holds the game's data as loose files") {
+    ExportFixture f;
+    f.Add(f.base / "Game" / "Data" / "Cards.xml", "<Cards/>");
+    REQUIRE(f.Export());
+
+    CHECK(fs::is_regular_file(f.out / "GameData" / "Cards.xml"));
 }
 
 TEST_CASE("An export carries the runtime DLL a Tracy build needs") {

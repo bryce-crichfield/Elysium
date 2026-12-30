@@ -118,9 +118,33 @@ fs::path AbsoluteFolder(const fs::path& folder) {
     return absolute.has_filename() ? absolute : absolute.parent_path();
 }
 
+bool SameIgnoringCase(const std::string& a, const std::string& b) {
+    return !CaseInsensitiveLess()(a, b) && !CaseInsensitiveLess()(b, a);
+}
+
+// The part of `path` under the project's Data folder, or nothing if it's elsewhere.
+std::optional<std::string> DataPath(const std::string& path) {
+    static const std::string kPrefix = "Data/";
+    if (!SameIgnoringCase(path.substr(0, kPrefix.size()), kPrefix))
+        return std::nullopt;
+    return path.substr(kPrefix.size());
+}
+
 bool IsEnginePackName(const std::string& packPath) {
-    const std::string name = fs::path(packPath).filename().string();
-    return !CaseInsensitiveLess()(name, kEnginePackName) && !CaseInsensitiveLess()(kEnginePackName, name);
+    return SameIgnoringCase(fs::path(packPath).filename().string(), kEnginePackName);
+}
+
+bool CopyFiles(const fs::path& from, const fs::path& to, std::string& error) {
+    std::error_code ec;
+    for (const std::string& file : FilesUnder(from, [](const std::string&) { return true; }, ec)) {
+        fs::create_directories((to / file).parent_path(), ec);
+        fs::copy_file(from / file, to / file, fs::copy_options::overwrite_existing, ec);
+        if (ec)
+            break;
+    }
+    if (ec)
+        error = "can't copy " + from.generic_string() + " to " + to.generic_string() + ": " + ec.message();
+    return !ec;
 }
 
 }  // namespace
@@ -155,12 +179,16 @@ bool WriteProjectPack(const std::string& projectDir, const std::string& packPath
         return false;
     }
     const std::vector<std::string> files = FilesUnder(
-        root, [](const std::string& file) { return file.rfind("Docs/", 0) != 0 && !IsPack(file); }, ec);
+        root, [](const std::string& file) { return file.rfind("Docs/", 0) != 0 && !DataPath(file) && !IsPack(file); }, ec);
     if (ec) {
         error = "can't list " + projectDir + ": " + ec.message();
         return false;
     }
-    return WriteFiles(root, files, packPath, error);
+    if (!WriteFiles(root, files, packPath, error))
+        return false;
+
+    const fs::path data = root / "Data";
+    return !fs::is_directory(data, ec) || CopyFiles(data, DataFolder(packPath), error);
 }
 
 bool WriteEnginePack(const std::string& assetsDir, const std::string& packPath, std::string& error) {
@@ -256,6 +284,34 @@ std::vector<std::string> PackFileSystem::List(const std::string& folder) const {
         if (it->first.find('/', prefix.size()) == std::string::npos)
             files.push_back(prefix + it->first.substr(prefix.size()));
     }
+    return files;
+}
+
+std::string DataFolder(const std::string& packPath) {
+    const fs::path pack(packPath);
+    return (pack.parent_path() / (pack.stem().string() + "Data")).generic_string();
+}
+
+PackedProjectFileSystem::PackedProjectFileSystem(std::shared_ptr<const PackFileSystem> pack, const std::string& packPath)
+    : pack_(std::move(pack)), data_(DataFolder(packPath) + "/") {}
+
+std::optional<std::string> PackedProjectFileSystem::Read(const std::string& path) const {
+    const auto data = DataPath(path);
+    return data ? data_.Read(*data) : pack_->Read(path);
+}
+
+bool PackedProjectFileSystem::Exists(const std::string& path) const {
+    const auto data = DataPath(path);
+    return data ? data_.Exists(*data) : pack_->Exists(path);
+}
+
+std::vector<std::string> PackedProjectFileSystem::List(const std::string& folder) const {
+    const auto data = DataPath(folder + "/");
+    if (!data)
+        return pack_->List(folder);
+    std::vector<std::string> files = data_.List(*data);
+    for (std::string& file : files)
+        file = "Data/" + file;
     return files;
 }
 

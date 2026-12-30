@@ -58,28 +58,9 @@ Units.Rigs = {
     },
 }
 
--- The classes: three stats, red Strength, blue Intellect and green Agility, and the deck the
--- unit fights with (Cards.Decks). stamina: what it has to walk and swing with each phase.
--- rig: a 3D character (Units.Rigs). The other vitals come from the stats (Units.Vitals).
-Units.Classes = {
-    Knight  = { prefab = "Prefabs/Character.xml", rig = "Knight", label = "Knight", role = "Warrior", deck = "Warrior",
-                str = 6, int = 1, agi = 3, stamina = 5, portrait = "Textures/Portraits/Knight.jpg" },
-    -- Placeholder portraits: the Skeletons, Wizard, Warlock and Flesh Golem have none of their own yet.
-    Skeleton = { prefab = "Prefabs/Character.xml", rig = "Skeleton", label = "Skeleton", role = "Warrior", deck = "Warrior",
-                str = 6, int = 1, agi = 3, stamina = 5, portrait = "Textures/Portraits/Knight.jpg" },
-    Wizard  = { prefab = "Prefabs/Character.xml", rig = "Wizard", label = "Wizard", role = "Mage", deck = "Mage",
-                str = 1, int = 6, agi = 3, stamina = 4, portrait = "Textures/Portraits/Vampire.jpg", cast = "Cast1" },
-    Warlock = { prefab = "Prefabs/Character.xml", rig = "Warlock", label = "Warlock", role = "Mage", deck = "Mage",
-                str = 1, int = 6, agi = 3, stamina = 4, portrait = "Textures/Portraits/Vampire.jpg", cast = "Cast1" },
-    Archer  = { prefab = "Prefabs/Character.xml", rig = "Archer", label = "Archer", role = "Rogue", deck = "Rogue",
-                str = 3, int = 1, agi = 6, stamina = 7, portrait = "Textures/Portraits/Archer.jpg" },
-    SkeletonArcher = { prefab = "Prefabs/Character.xml", rig = "SkeletonArcher", label = "Skeleton Archer", role = "Rogue", deck = "Rogue",
-                str = 3, int = 1, agi = 6, stamina = 7, portrait = "Textures/Portraits/Archer.jpg" },
-    Hulk    = { prefab = "Prefabs/Character.xml", rig = "Hulk", label = "Hulk", role = "Warrior", deck = "Warrior",
-                str = 8, int = 0, agi = 1, stamina = 4, portrait = "Textures/Portraits/Hulk.jpg" },
-    FleshGolem = { prefab = "Prefabs/Character.xml", rig = "FleshGolem", label = "Flesh Golem", role = "Warrior", deck = "Warrior",
-                str = 8, int = 0, agi = 1, stamina = 4, portrait = "Textures/Portraits/Hulk.jpg" },
-}
+-- The classes: three stats, red Strength, blue Intellect and green Agility, stamina, a deck and
+-- a rig (Units.Rigs). The other vitals come from the stats (Units.Vitals).
+Units.Classes = Data.Units
 
 -- What a class's stats make of its vitals: health (from Strength) and how many mana crystals it grows to (from Intellect, at most 10).
 -- Mana starts at one crystal and grows by one a turn, refilling, until it reaches the cap.
@@ -112,7 +93,7 @@ function Units.Spawn(className, team, tile)
     end
     local v = Units.Vitals(c)
     local u = {
-        entity = e, class = c, name = c.label, team = team,
+        entity = e, class = c, classId = className, name = c.label, team = team,
         hp = v.hp, maxHp = v.hp, tile = tile,
         mana = 0, manaMax = 0, manaCap = v.manaCap,   -- the first turn grows the first crystal
         stamina = 0, staminaMax = c.stamina,  -- filled when its first phase begins

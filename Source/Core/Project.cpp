@@ -97,7 +97,7 @@ bool OpenProject(const std::string& path, ProjectConfig& out) {
     // Project files are addressed as if the pack were their folder.
     out.rootDir = std::filesystem::path(path).generic_string() + "/";
     Path::SetAssetsRoot(out.rootDir);
-    MountProjectFiles(std::move(pack));
+    MountProjectFiles(std::make_shared<PackedProjectFileSystem>(std::move(pack), path));
     return true;
 }
 

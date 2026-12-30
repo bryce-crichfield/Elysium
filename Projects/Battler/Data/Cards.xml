@@ -1,0 +1,27 @@
+<!--
+    Every card, by id. Playing one asks for a spot between minRange and maxRange tiles away, and its
+    effects land on the units within splash tiles of it (full in the middle, half at the edge).
+
+    Effects, in order:
+        damage   hurts foes by amount + the user's stat (str, int or agi; leave stat out for none)
+        heal     heals allies the same way
+    art, projectile (a prefab that flies to the spot), castSound and impactSound name files in the
+    game; all but art can be left out.
+-->
+<Cards>
+    <Bolt name="Bolt" cost="2" minRange="2" maxRange="5" splash="1"
+          text="Blast a spot 2-5 tiles&#10;away for 3 + INT."
+          art="Textures/Cards/magic_missile.png" projectile="Prefabs/Bolt.xml"
+          castSound="Sounds/sfx_spell_cast_mage.wav" impactSound="Sounds/sfx_spell_bolt_impact.wav">
+        <Effects>
+            <Item type="damage" amount="3" stat="int"/>
+        </Effects>
+    </Bolt>
+    <HealingTouch name="Healing Touch" cost="2" minRange="0" maxRange="4" splash="0"
+                  text="Heal an ally within&#10;4 tiles for 2 + INT."
+                  art="Textures/Cards/healing_touch.png" castSound="Sounds/sfx_spell_cast_mage.wav">
+        <Effects>
+            <Item type="heal" amount="2" stat="int"/>
+        </Effects>
+    </HealingTouch>
+</Cards>

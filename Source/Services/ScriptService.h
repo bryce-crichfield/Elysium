@@ -76,6 +76,12 @@ private:
     void BindInputConstants();
     void BindComponents();
     void BindNetwork();
+    void BindData();
+    void BindSave();
+    // The stored save, or an empty table when there is none that reads back.
+    sol::table LoadSave();
+    // Stores the Lua table Save. False, with why, if it holds something that can't be saved.
+    bool CommitSave(std::string& error);
 
     // Loads the script if not already loaded, returns the table
     sol::table GetOrLoadScript(Path path);
