@@ -19,6 +19,7 @@ const std::vector<AssetKindFolder>& AssetKindFolders() {
         {"Animations", AssetKind::Animation, {".anim"}},
         {"Fonts", AssetKind::Font, {".ttf", ".otf"}},
         {"Timelines", AssetKind::Timeline, {".xml"}},
+        {"Particles", AssetKind::ParticleEffect, {".xml"}},
     };
     return folders;
 }

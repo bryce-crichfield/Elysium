@@ -10,6 +10,7 @@
 #include "Core/Framebuffer.h"
 #include "Core/Graphics.h"
 #include "Core/Input.h"
+#include "Core/Particles.h"
 #include "Core/Path.h"
 #include "Core/Prefab.h"
 #include "Core/RaylibConvert.h"
@@ -150,6 +151,7 @@ std::optional<Future<IAsset*>> Preload(IAssetService& assets, const std::string&
         case AssetKind::Prefab:    return assets.LoadAsset<Elysium::Prefab>(path);
         case AssetKind::Script:    return assets.LoadAsset<Elysium::Script>(path);
         case AssetKind::Timeline:  return assets.LoadAsset<Elysium::Timeline>(path);
+        case AssetKind::ParticleEffect: return assets.LoadAsset<Elysium::ParticleEffect>(path);
         default:
             LOG_WARNINGF("SceneService", "Preload: can't preload %s", relative.c_str());
             return std::nullopt;

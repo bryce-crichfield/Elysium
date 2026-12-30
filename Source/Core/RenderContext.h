@@ -10,6 +10,8 @@
 
 namespace Elysium {
 
+struct Particle;
+struct ParticleEmitter;
 class ServiceLocator;
 class World;
 class Shader;
@@ -81,6 +83,10 @@ public:
     void DrawShaderQuad(const Vector2 (&corners)[4], const Texture* texture, Color tint);
     // Blits a framebuffer's color texture into dest (V-flipped for GL origin).
     void DrawFramebuffer(const Framebuffer& fb, Rectangle dest, Color tint);
+
+    // One emitter's particles, each a quad facing the camera, whose GL axes are `right` and `up`.
+    void DrawParticles(const ParticleEmitter& emitter, const std::vector<Particle>& particles, const Texture& texture,
+                       Vector3 right, Vector3 up);
 
     // Render target
     void BeginRenderTarget(const Framebuffer& target);

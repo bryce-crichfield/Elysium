@@ -21,6 +21,7 @@
 #include "Core/World.h"  // IWorldListener; needs Entity.h and Event.h ahead of it
 #include "Editor/Commands/CommandHistory.h"
 #include "Editor/Commands/EditorCommand.h"
+#include "Editor/Panes/ContentPane.h"
 
 namespace Elysium {
 
@@ -58,6 +59,7 @@ struct EditorDocument {
     std::string fullPath;
     std::string title;
     std::shared_ptr<Scene> scene;  // scenes and prefabs only
+    std::unique_ptr<ContentPane> pane;  // the other kinds; see GetActivePane
     // Prefab only:
     std::unordered_map<Entity, int> localIds;     // entity -> <Entity id> in the file
     std::unordered_set<uint64_t> hidden;          // stable ids hidden in the editor; never saved
@@ -286,6 +288,8 @@ class EditorApplication : public IEditor {
         const int index = GetActiveDocument();
         return index >= 0 ? GetDocuments()[index].get() : nullptr;
     }
+    // The active tab's content pane, made on first use. Null if it has a world, or no pane.
+    ContentPane* GetActivePane();
     // Saves the active scene or prefab back to its file (other kinds save from their pane).
     bool SaveActiveDocument();
     // Places a prefab into the active tab's world at the editor camera. Returns the root entity.

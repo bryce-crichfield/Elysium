@@ -19,6 +19,7 @@
             </MaterialComponent>
             <LayerComponent name="entity"/>
             <NameComponent name="Flame"/>
+            <ParticleComponent effect="Particles/Torch.xml"/>
             <ParentComponent target="0"/>
             <TransformComponent x="-20.8581" y="10.429" z="53.3877"/>
         </Entity>

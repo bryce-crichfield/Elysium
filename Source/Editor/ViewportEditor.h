@@ -3,7 +3,6 @@
 #include <memory>
 #include <set>
 #include <string>
-#include <unordered_map>
 #include <vector>
 #include "Editor/Editor.h"
 #include "Core/Entity.h"
@@ -58,7 +57,6 @@ class ViewportEditor : public Editor {
     void DrawFooter(EditorApplication& editor, bool isSceneTab);
     // The rendered world of a scene or prefab tab (or the empty hint when nothing is open).
     void DrawWorld(Services::ISceneService& sceneService, EditorApplication& editor);
-    void Save(EditorApplication& editor, ContentPane* pane);
 
     // --- Tools ---------------------------------------------------------------------------
     // Exactly one tool owns the viewport's left mouse button. Before this, paint mode and
@@ -79,8 +77,6 @@ class ViewportEditor : public Editor {
     // Keys 1-4 pick a tool; Esc returns to Select.
     void HandleToolShortcuts(EditorApplication& editor, bool isScene);
     void HandleFileDialog(EditorApplication& editor);
-    // The pane for a tab without a world, made on first use; drops those of closed tabs.
-    ContentPane* PaneFor(EditorApplication& editor, const EditorDocument& document);
     // W/E/R pick the move, rotate and scale tools, as aliases for keys 2-4.
     void HandleGizmoShortcuts(EditorApplication& editor);
 
@@ -180,8 +176,6 @@ class ViewportEditor : public Editor {
     // Entities under the cursor at the last right-click, in click order.
     std::vector<Entity> pickMenuHits_;
 
-    // Content panes of open tabs without a world, by file.
-    std::unordered_map<std::string, std::unique_ptr<ContentPane>> panes_;
     // Scene and prefab tabs showing their settings instead of the world, by file.
     std::set<std::string> settingsOpen_;
     SceneSettings sceneSettings_{editor_};

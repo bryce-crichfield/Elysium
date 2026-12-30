@@ -614,6 +614,26 @@ void EditorApplication::CloseDocument(int index) {
     SetActiveDocument(active);
 }
 
+std::unique_ptr<ContentPane> MakeContentPane(ServiceLocator& services, const EditorDocument& document) {
+    switch (document.kind) {
+        case AssetKind::Script:
+        case AssetKind::Shader: return MakeCodePane(services, document);
+        case AssetKind::ParticleEffect: return MakeParticlePane(services, document);
+        case AssetKind::Texture: return MakeTexturePane(services, document);
+        case AssetKind::Sprite: return MakeSpritePane(services, document);
+        case AssetKind::Model: return MakeModelPane(services, document);
+        case AssetKind::Sound: return MakeSoundPane(services, document);
+        default: return nullptr;
+    }
+}
+
+ContentPane* EditorApplication::GetActivePane() {
+    EditorDocument* doc = ActiveDocument();
+    if (!doc || doc->HasWorld()) return nullptr;
+    if (!doc->pane) doc->pane = MakeContentPane(registry_, *doc);
+    return doc->pane.get();
+}
+
 bool EditorApplication::SaveActiveDocument() {
     auto* doc = ActiveDocument();
     if (!doc) {
@@ -1370,6 +1390,11 @@ const char* StarterText(AssetKind kind, const std::string& name) {
                    "{\n"
                    "    finalColor = texture(texture0, fragTexCoord) * colDiffuse * fragColor;\n"
                    "}\n";
+            break;
+        case AssetKind::ParticleEffect:
+            text = "<ParticleEffect>\n"
+                   "    <Emitter name=\"Emitter\" rate=\"20\" speed=\"20 40\" spread=\"20\"/>\n"
+                   "</ParticleEffect>\n";
             break;
         default: return nullptr;
     }

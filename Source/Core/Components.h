@@ -31,3 +31,4 @@
 #include "Core/Components/TeamComponent.h"
 #include "Core/Components/SoundComponent.h"
 #include "Core/Components/TimelineComponent.h"
+#include "Core/Components/ParticleComponent.h"

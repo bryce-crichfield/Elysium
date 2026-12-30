@@ -4,7 +4,6 @@
 #include <cstring>
 #include <functional>
 #include <optional>
-#include <unordered_map>
 #include <ImGuizmo.h>
 #include "Interfaces/IApplicationService.h"
 #include "Editor/EditorApplication.h"
@@ -389,12 +388,11 @@ void ViewportEditor::Draw() {
     if (BeginWindow(ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse, false)) {
         DrawDocumentTabs(sceneService, editor);
         const EditorDocument* document = editor.GetActiveDocumentInfo();
-        ContentPane* pane = document && !document->HasWorld() ? PaneFor(editor, *document) : nullptr;
-
-        if (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) && ImGui::GetIO().KeyCtrl &&
-            ImGui::IsKeyPressed(ImGuiKey_S, false)) {
-            Save(editor, pane);
-        }
+        ContentPane* pane = editor.GetActivePane();
+        std::erase_if(settingsOpen_, [&](const std::string& fullPath) {
+            const auto& documents = editor.GetDocuments();
+            return std::none_of(documents.begin(), documents.end(), [&](const auto& doc) { return doc->fullPath == fullPath; });
+        });
 
         // Toolbar sits on a raised band spanning the window, bordered off from the content.
         const ImGuiStyle& style = ImGui::GetStyle();
@@ -419,16 +417,17 @@ void ViewportEditor::Draw() {
     }
     EndWindow();
 
-    // Ctrl+S is the Viewport's own (above); these apply wherever focus is.
+    // Wherever focus is: what's being saved may be edited in the Inspector.
+    if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_S)) SaveActive();
     if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_S)) BeginSaveAs();
     if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_N)) BeginNew();
     HandleFileDialog(editor);
 }
 
 void ViewportEditor::SaveActive() {
-    auto& editor = editor_;
-    const EditorDocument* document = editor.GetActiveDocumentInfo();
-    if (document) Save(editor, document->HasWorld() ? nullptr : PaneFor(editor, *document));
+    if (!editor_.GetActiveDocumentInfo()) return;
+    if (ContentPane* pane = editor_.GetActivePane()) pane->Save();
+    else editor_.SaveActiveDocument();
 }
 
 void ViewportEditor::BeginSaveAs() {
@@ -451,7 +450,7 @@ void ViewportEditor::HandleFileDialog(EditorApplication& editor) {
     if (!document) return;
     if (document->HasWorld()) {
         editor.SaveActiveDocumentAs(result->fullPath);
-    } else if (ContentPane* pane = PaneFor(editor, *document); pane && pane->SaveAs(result->fullPath)) {
+    } else if (ContentPane* pane = editor.GetActivePane(); pane && pane->SaveAs(result->fullPath)) {
         editor.ReplaceActiveDocument(result->fullPath);
     }
 }
@@ -727,39 +726,6 @@ void ViewportEditor::DrawFooter(EditorApplication& editor, bool isSceneTab) {
     ImGui::SameLine();
     DrawOverlayToggles(overlays_);
     ImGui::PopID();
-}
-
-void ViewportEditor::Save(EditorApplication& editor, ContentPane* pane) {
-    if (pane) pane->Save();
-    else editor.SaveActiveDocument();
-}
-
-ContentPane* ViewportEditor::PaneFor(EditorApplication& editor, const EditorDocument& document) {
-    // Forget panes (and settings toggles) of tabs that have closed.
-    auto isOpen = [&](const std::string& fullPath) {
-        for (const auto& doc : editor.GetDocuments()) {
-            if (doc->fullPath == fullPath) return true;
-        }
-        return false;
-    };
-    std::erase_if(panes_, [&](const auto& entry) { return !isOpen(entry.first); });
-    std::erase_if(settingsOpen_, [&](const std::string& fullPath) { return !isOpen(fullPath); });
-
-    auto& pane = panes_[document.fullPath];
-    if (!pane) pane = MakeContentPane(services_, document);
-    return pane.get();
-}
-
-std::unique_ptr<ContentPane> MakeContentPane(ServiceLocator& services, const EditorDocument& document) {
-    switch (document.kind) {
-        case AssetKind::Script:
-        case AssetKind::Shader: return MakeCodePane(services, document);
-        case AssetKind::Texture: return MakeTexturePane(services, document);
-        case AssetKind::Sprite: return MakeSpritePane(services, document);
-        case AssetKind::Model: return MakeModelPane(services, document);
-        case AssetKind::Sound: return MakeSoundPane(services, document);
-        default: return nullptr;
-    }
 }
 
 void ViewportEditor::HandleGizmoShortcuts(EditorApplication& editor) {

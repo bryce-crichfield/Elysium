@@ -18,6 +18,7 @@
 #include "Core/Components/MaterialComponent.h"
 #include "Core/Components/ModelComponent.h"
 #include "Core/Components/ParentComponent.h"
+#include "Core/Components/ParticleComponent.h"
 #include "Core/Components/PolygonComponent.h"
 #include "Core/Components/RectangleComponent.h"
 #include "Core/Components/ShaderComponent.h"
@@ -91,16 +92,17 @@ static bool HasTextImpl(const World& world, Entity entity)      { return world.H
 static bool HasEllipseImpl(const World& world, Entity entity)   { return world.HasComponent<EllipseComponent>(entity); }
 static bool HasLineImpl(const World& world, Entity entity)      { return world.HasComponent<LineComponent>(entity); }
 static bool HasPolygonImpl(const World& world, Entity entity)   { return world.HasComponent<PolygonComponent>(entity); }
+static bool HasParticlesImpl(const World& world, Entity entity) { return world.HasComponent<ParticleComponent>(entity); }
 
 // A bare ShaderComponent is its own renderable: it emits one record with the component's
 // authored box as bounds and draws nothing itself, so RenderShadedEntity blits an empty
 // (transparent) buffer through the shader and the shader generates every pixel. Only
-// claims entities no other renderable does, otherwise the authored box would widen the
-// union of the real shape's bounds.
+// claims entities no other renderable does (particles aside, which draw apart from it),
+// otherwise the authored box would widen the union of the real shape's bounds.
 static bool HasShaderImpl(const World& world, Entity entity) {
     if (!world.HasComponent<ShaderComponent>(entity)) return false;
     for (const RenderableType& type : RenderableRegistry::Instance().All()) {
-        if (!type.Has || type.Has == &HasShaderImpl) continue;
+        if (!type.Has || type.Has == &HasShaderImpl || type.Has == &HasParticlesImpl) continue;
         if (type.Has(world, entity)) return false;
     }
     return true;
@@ -1356,7 +1358,8 @@ void RenderCompositor::Render3D(RenderContext& ctx, const CameraView& view,
         float groundY;  // 2D y of its anchor's ground position
         float height;   // its anchor's Transform z
         float groundX;
-        bool flat = false;  // lies on the ground (LayerComponent::flat)
+        bool flat = false;       // lies on the ground (LayerComponent::flat)
+        bool particles = false;  // the entity's particles rather than its records
     };
     std::vector<Card> cards;
     rlSetMatrixModelview(viewMatrix);
@@ -1368,6 +1371,16 @@ void RenderCompositor::Render3D(RenderContext& ctx, const CameraView& view,
         }
         const std::span<const RenderRecord> group = records.subspan(index, end - index);
         index = end;
+
+        if (entity != INVALID_ENTITY && world.HasComponent<ParticleComponent>(entity)) {
+            const auto& transform = world.GetComponent<TransformComponent>(entity);
+            cards.push_back({.entity = entity,
+                             .groundY = transform.worldY,
+                             .height = transform.worldZ,
+                             .groundX = transform.worldX,
+                             .particles = true});
+            if (group.size() == 1) continue;  // nothing but particles
+        }
 
         if (entity != INVALID_ENTITY && world.HasComponent<ModelComponent>(entity)) {
             // The cast is for the runtime `loaded` cache, which picking reads.
@@ -1467,6 +1480,19 @@ void RenderCompositor::Render3D(RenderContext& ctx, const CameraView& view,
     auto& registry = RenderableRegistry::Instance();
     const Framebuffer& sceneFramebuffer = ctx.GetServices().Get<Services::ISceneService>().GetFramebuffer();
     for (const Card& card : cards) {
+        if (card.particles) {
+            const auto& component = world.GetComponent<ParticleComponent>(card.entity);
+            const ParticleEffect* effect = assets.Get<ParticleEffect>(Path(component.effect));
+            if (!effect || component.stateEffect != component.effect) continue;
+            // The effect can have been reloaded, with other emitters, since the state was updated.
+            const size_t count = std::min(effect->emitters.size(), component.state.emitters.size());
+            for (size_t i = 0; i < count; ++i) {
+                const ParticleEmitter& emitter = effect->emitters[i];
+                const Texture* texture = assets.Get<Texture>(emitter.TexturePath());
+                if (texture) ctx.DrawParticles(emitter, component.state.emitters[i].particles, *texture, view3D.right, view3D.up);
+            }
+            continue;
+        }
         const Vector3 a = World3D::ToGL(card.groundX, card.groundY, card.height);
         const Vector3 r = view3D.right, u = view3D.up;
         // GL = a + r (x - groundX) - u (y - groundY).
@@ -1972,6 +1998,8 @@ static bool GeometryPolygonImpl(const World& world, const RenderRecord& rec, Sdf
 static bool HasModelImpl(const World& world, Entity entity) { return world.HasComponent<ModelComponent>(entity); }
 static void RenderModelImpl(RenderContext&, const RenderRecord&) {}  // only World3D layers draw models (Render3D)
 
+static void RenderParticlesImpl(RenderContext&, const RenderRecord&) {}  // only World3D layers draw particles (Render3D)
+
 static std::optional<Rectangle> BoundsModelImpl(const World& world, const RenderRecord& rec) {
     const auto& component = world.GetComponent<ModelComponent>(rec.entity);
     if (!component.loaded || !component.loaded->native || !world.HasComponent<TransformComponent>(rec.entity)) return std::nullopt;
@@ -1998,6 +2026,7 @@ REGISTER_RENDERABLE(HasPolygonImpl,   nullptr,             PickPolygonImpl,   Bo
 REGISTER_RENDERABLE(HasShaderImpl,    RenderShaderImpl,    PickShaderImpl,    BoundsShaderImpl,    false, nullptr)
 // Models can be far larger than the cull margin around their position.
 REGISTER_RENDERABLE(HasModelImpl,     RenderModelImpl,     PickModelImpl,     BoundsModelImpl,     true,  nullptr)
+REGISTER_RENDERABLE(HasParticlesImpl, RenderParticlesImpl, nullptr,           nullptr,             false, nullptr)
 
 namespace {
 bool RegisterDrawCommandRenderables() {

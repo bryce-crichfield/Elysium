@@ -1,6 +1,7 @@
 #include "Core/Xml.h"
 #include <tinyxml2.h>
 #include <cstdio>
+#include <cstdlib>
 #include "Core/FileSystem.h"
 #include "Core/Log.h"
 #include "Core/Math/Polygon.h"
@@ -12,6 +13,17 @@ std::string ColorToHex(Color color) {
     snprintf(hex, sizeof(hex), "#%02X%02X%02X%02X", color.r, color.g, color.b, color.a);
     return std::string(hex);
 }
+
+std::string FloatText(float value) {
+    char text[32];
+    for (int precision = 6; precision <= 9; ++precision) {
+        snprintf(text, sizeof(text), "%.*g", precision, value);
+        if (std::strtof(text, nullptr) == value)
+            break;
+    }
+    return text;
+}
+
 std::string ReadPolygonAttribute(tinyxml2::XMLElement* el, const char* name) {
     if (const char* points = el->Attribute(name)) return points;
     if (el->Attribute("diamondW") && el->Attribute("diamondH")) {

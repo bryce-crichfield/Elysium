@@ -1,0 +1,13 @@
+<!-- A torch's fire: smoke behind, flames over it, embers thrown off. -->
+<ParticleEffect>
+    <Emitter name="Smoke" rate="7" radius="2"
+             lifetime="1.2 2" speed="22 34" spread="20" drag="0.3"
+             startSize="10" endSize="34" startColor="#4A4038FF" endColor="#2A262400" fadeIn="0.4"/>
+    <Emitter name="Flames" blend="Additive" rate="45" radius="3"
+             lifetime="0.35 0.75" speed="24 48" spread="10"
+             startSize="15" endSize="3" startColor="#FF9A30B0" endColor="#E0280000" fadeIn="0.15"/>
+    <Emitter name="Embers" blend="Additive" rate="6" radius="4"
+             lifetime="0.8 1.6" speed="30 65" spread="28" gravity="-6" drag="0.6"
+             startSize="4" endSize="1.5" startColor="#FFD070FF" endColor="#FF4A1000"/>
+</ParticleEffect>
+

@@ -28,6 +28,7 @@ inline AssetStyle StyleOf(AssetKind kind) {
         case AssetKind::Animation: return {"Animation", ICON_FA_PERSON_RUNNING, palette.AssetAnimation};
         case AssetKind::Font: return {"Font", ICON_FA_FONT, palette.AssetFont};
         case AssetKind::Timeline: return {"Timeline", ICON_FA_TIMELINE, palette.AssetAnimation};
+        case AssetKind::ParticleEffect: return {"Particle", ICON_FA_FIRE, palette.AssetShader};
     }
     return {"Folder", ICON_FA_FOLDER, palette.AssetFolder};
 }

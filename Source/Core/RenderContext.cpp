@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include "Core/FileSystem.h"
 #include "Core/Log.h"
+#include "Core/Particles.h"
 #include "Core/Path.h"
 #include "Core/RaylibConvert.h"
 #include "Core/Shader.h"
@@ -209,6 +210,38 @@ void RenderContext::DrawTriangleList(const std::vector<Vector2>& triangleVerts, 
 void RenderContext::DrawFramebuffer(const Framebuffer& fb, Rectangle dest, Color tint) {
     ::Rectangle src{0, 0, (float)fb.Width(), -(float)fb.Height()};
     ::DrawTexturePro(ToRaylibColorTexture(fb), src, ToRaylib(dest), ::Vector2{0, 0}, 0.0f, ToRaylib(tint));
+}
+
+void RenderContext::DrawParticles(const ParticleEmitter& emitter, const std::vector<Particle>& particles, const Texture& texture,
+                                  Vector3 right, Vector3 up) {
+    if (particles.empty()) return;
+
+    rlDrawRenderBatchActive();  // rlBegin drops the texture if the batch held another kind of shape
+    PushMatrix();
+    rlLoadIdentity();
+    PushBlendMode(emitter.blend);
+    rlSetTexture(texture.id);
+    rlBegin(RL_QUADS);
+    for (const Particle& p : particles) {
+        const float life = p.age / p.lifetime;
+        const float half = emitter.SizeAt(life) * 0.5f;
+        const Color color = emitter.ColorAt(life);
+        const Vector3 r{right.x * half, right.y * half, right.z * half};
+        const Vector3 u{up.x * half, up.y * half, up.z * half};
+        auto corner = [&](float x, float y) {
+            rlTexCoord2f(x * 0.5f + 0.5f, 0.5f - y * 0.5f);
+            rlVertex3f(p.position.x + r.x * x + u.x * y, p.position.y + r.y * x + u.y * y, p.position.z + r.z * x + u.z * y);
+        };
+        rlColor4ub(color.r, color.g, color.b, color.a);
+        corner(-1, 1);
+        corner(-1, -1);
+        corner(1, -1);
+        corner(1, 1);
+    }
+    rlEnd();
+    rlSetTexture(0);
+    PopBlendMode();
+    PopMatrix();
 }
 
 void RenderContext::BeginRenderTarget(const Framebuffer& target) {

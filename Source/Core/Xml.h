@@ -37,6 +37,9 @@ concept XmlSavable = requires(const T& c, XMLBuilder& builder) {
 
 std::string ColorToHex(Color color);
 
+// The shortest text that reads back as `value`, so a hand-written 0.3967 stays 0.3967.
+std::string FloatText(float value);
+
 Color ParseHexColor(const std::string& hex, Color defaultColor = Colors::Blank);
 
 // A polygon attribute ("x,y x,y ..."), or the diamondW/diamondH shorthand for an isometric

@@ -27,6 +27,7 @@
         <Asset path="Sounds"/>
         <Asset path="Textures/Cards"/>
         <Asset path="Textures/Ui"/>
+        <Asset path="Particles"/>
         <Asset path="Timelines/CardCast.xml"/>
         <Asset path="Timelines/CrystalPop.xml"/>
         <Asset path="Timelines/PhaseBanner.xml"/>
@@ -40,6 +41,7 @@
         <System type="AnimationSystem"/>
         <System type="SoundSystem"/>
         <System type="TransformSystem"/>
+        <System type="ParticleSystem"/>
         <System type="NavigationSystem" cellSize="8.000000" debugDraw="false" stepHeight="20.000000"/>
         <System type="RenderSystem"/>
     </Systems>

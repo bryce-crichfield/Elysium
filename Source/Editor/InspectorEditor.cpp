@@ -35,9 +35,12 @@ void InspectorEditor::Draw() {
     const Entity entity = GetPrimarySelection(editor);
 
     if (BeginWindow()) {
-        // Only scenes and prefabs have entities; other tabs leave this panel dark.
+        // Only scenes and prefabs have entities; other tabs show their pane's settings, or go dark.
         if (const EditorDocument* doc = editor.GetActiveDocumentInfo(); doc && !doc->HasWorld()) {
-            UnavailableState((std::string(StyleOf(doc->kind).label) + "s have no entities").c_str());
+            ContentPane* pane = editor.GetActivePane();
+            if (!pane || !pane->DrawInspector()) {
+                UnavailableState((std::string(StyleOf(doc->kind).label) + "s have no entities").c_str());
+            }
         } else if (!world) {
             EmptyState("No world loaded");
         } else if (entity == INVALID_ENTITY) {

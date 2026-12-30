@@ -155,6 +155,21 @@ inline void AlignRight(float width) {
     ImGui::SameLine(std::max(x, ImGui::GetCursorPosX()));
 }
 
+// Scrolls the current child, a row wider than its window with no scrollbar, by the mouse: the
+// wheel anywhere over it, or resting near either end. Call it after the row's items.
+inline void ScrollRowUnderMouse() {
+    if (ImGui::GetScrollMaxX() <= 0.0f || !ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem)) return;
+    const ImGuiIO& io = ImGui::GetIO();
+    const float edge = ImGui::GetFrameHeight() * 1.5f, left = ImGui::GetWindowPos().x, right = left + ImGui::GetWindowWidth();
+
+    float move = -(io.MouseWheel + io.MouseWheelH) * ImGui::GetFrameHeight() * 3.0f;
+    // Faster the nearer the end.
+    const float perSecond = ImGui::GetFrameHeight() * 25.0f;
+    if (io.MousePos.x < left + edge) move -= (left + edge - io.MousePos.x) / edge * perSecond * io.DeltaTime;
+    if (io.MousePos.x > right - edge) move += (io.MousePos.x - (right - edge)) / edge * perSecond * io.DeltaTime;
+    if (move != 0.0f) ImGui::SetScrollX(std::clamp(ImGui::GetScrollX() + move, 0.0f, ImGui::GetScrollMaxX()));
+}
+
 // A frame-height, full-width selectable list row: a colored icon, the label, and optional
 // muted text pinned right, and a hover tooltip. Returns true when clicked;
 // ImGui::IsMouseDoubleClicked after it tells a double-click apart.

@@ -10,7 +10,8 @@ namespace Elysium {
 struct EditorDocument;
 
 // What the Viewport shows for an open asset that has no world (scripts, shaders, textures,
-// sprites, models, sounds): one per open tab, created when the tab first shows and kept until it closes.
+// sprites, models, sounds, particle effects): one per open tab, created when the tab first
+// shows and owned by its document.
 // Scenes and prefabs are drawn by the Viewport itself.
 class ContentPane {
    public:
@@ -19,6 +20,8 @@ class ContentPane {
     virtual void DrawToolbar() {}
     // The rest of the Viewport below the toolbar.
     virtual void Draw() = 0;
+    // The asset's settings, in the Inspector panel. False if it has none to show.
+    virtual bool DrawInspector() { return false; }
     // Writes the edited asset back to its file. False if there's nothing to save or it fails.
     virtual bool Save() { return false; }
     virtual bool CanSave() const { return false; }
@@ -32,6 +35,7 @@ std::unique_ptr<ContentPane> MakeContentPane(ServiceLocator& services, const Edi
 
 // Each kind's pane, in its own file.
 std::unique_ptr<ContentPane> MakeCodePane(ServiceLocator& services, const EditorDocument& document);
+std::unique_ptr<ContentPane> MakeParticlePane(ServiceLocator& services, const EditorDocument& document);
 std::unique_ptr<ContentPane> MakeTexturePane(ServiceLocator& services, const EditorDocument& document);
 std::unique_ptr<ContentPane> MakeSpritePane(ServiceLocator& services, const EditorDocument& document);
 std::unique_ptr<ContentPane> MakeModelPane(ServiceLocator& services, const EditorDocument& document);

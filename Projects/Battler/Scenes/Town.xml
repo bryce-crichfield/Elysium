@@ -17,6 +17,7 @@
         <Asset path="Animations/Hulk"/>
         <Asset path="Animations/Vampire"/>
         <Asset path="Sounds"/>
+        <Asset path="Particles"/>
     </Preload>
     <EditorMetadata gridDivisor="1" gridHeight="32" gridLattice="Isometric" gridShow="false" gridSnap="true" gridWidth="64"/>
     <Systems>
@@ -30,6 +31,7 @@
         <System type="FollowSystem"/>
         <System type="GroundSystem"/>
         <System type="TransformSystem"/>
+        <System type="ParticleSystem"/>
         <System type="NavigationSystem" agentRadius="12.000000" cellSize="3.000000"/>
         <System type="VisibilitySystem"/>
         <System type="UiSystem"/>

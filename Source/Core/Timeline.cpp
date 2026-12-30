@@ -3,7 +3,6 @@
 #include <tinyxml2.h>
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
 #include <cstdlib>
 #include <map>
 #include <set>
@@ -58,17 +57,6 @@ const char* WrapName(TimelineWrap wrap) {
             return "PingPong";
     }
     return "Once";
-}
-
-// The shortest text that reads back as `value`, so a hand-written 0.3967 stays 0.3967.
-std::string FloatText(float value) {
-    char text[32];
-    for (int precision = 6; precision <= 9; ++precision) {
-        snprintf(text, sizeof(text), "%.*g", precision, value);
-        if (std::strtof(text, nullptr) == value)
-            break;
-    }
-    return text;
 }
 
 bool IsValueType(const std::string& type) {

@@ -3,6 +3,7 @@
 #include "Core/Audio.h"
 #include "Core/Animation.h"
 #include "Core/Graphics.h"
+#include "Core/Particles.h"
 #include "Core/Asset.h"
 #include "Core/Script.h"
 #include "Core/Shader.h"
@@ -299,6 +300,8 @@ void AssetEditor::DrawChips() {
         for (const auto& file : files) ++counts[(int)file.kind];
     }
 
+    ImGui::BeginChild("Chips", ImVec2(0.0f, ImGui::GetFrameHeight()), ImGuiChildFlags_None,
+                      ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
     for (const AssetKindFolder& type : AssetKindFolders()) {
         // Lit while browsing anywhere inside the type's folder.
         const bool active = currentFolder_ == type.folder || currentFolder_.starts_with(std::string(type.folder) + "/");
@@ -307,6 +310,8 @@ void AssetEditor::DrawChips() {
         ImGui::SameLine();
     }
     ImGui::NewLine();
+    ScrollRowUnderMouse();
+    ImGui::EndChild();
 }
 
 std::vector<const DiskFile*> AssetEditor::VisibleFiles() const {
@@ -460,6 +465,7 @@ void AssetEditor::HandleItem(const DiskFile& file, IAsset* asset, bool clicked, 
                     case AssetKind::Model: assetService.LoadAsset<Model>(path); break;
                     case AssetKind::Animation: assetService.LoadAsset<Animation>(path); break;
                     case AssetKind::Timeline: assetService.LoadAsset<Timeline>(path); break;
+                    case AssetKind::ParticleEffect: assetService.LoadAsset<ParticleEffect>(path); break;
                     default: break;
                 }
             }
